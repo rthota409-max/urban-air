@@ -8,6 +8,7 @@ import type { UserProfile } from '../types/profile';
 import {
   getAqiCategory,
   getHourlyPointAqi,
+  getLocalDateKey,
   type AqiCategoryMeta,
 } from './aqiAdvisory';
 
@@ -48,15 +49,20 @@ export function getBestVentilationWindow(
 ): BestOutdoorWindow | null {
   if (!hourlyData || hourlyData.length === 0) return null;
 
+  // Scope strictly to today's local hours so 5-day forecast hours don't bleed into today's window
+  const todayStr = getLocalDateKey();
+  const todayPoints = hourlyData.filter((p) => p.timeIso.startsWith(todayStr));
+  const todayHours = todayPoints.length > 0 ? todayPoints : hourlyData.slice(0, 24);
+
   const nowHour = new Date().getHours();
-  const remainingDaytime = hourlyData
+  const remainingDaytime = todayHours
     .filter((p) => p.hour24 >= Math.max(6, nowHour) && p.hour24 <= 20)
     .map((p) => ({ point: p, val: getHourlyPointAqi(p, standard) }))
     .filter((item): item is { point: OpenMeteoHourlyPoint; val: number } =>
       typeof item.val === 'number'
     );
 
-  const fallbackDaytime = hourlyData
+  const fallbackDaytime = todayHours
     .filter((p) => p.hour24 >= 6 && p.hour24 <= 20)
     .map((p) => ({ point: p, val: getHourlyPointAqi(p, standard) }))
     .filter((item): item is { point: OpenMeteoHourlyPoint; val: number } =>

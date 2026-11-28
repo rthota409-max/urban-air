@@ -6,6 +6,7 @@ import type {
 import {
   getAqiCategory,
   getDisplayAqi,
+  getLocalDateKey,
   getMultiDayForecastFromHourly,
 } from '../../utils/aqiAdvisory';
 
@@ -16,7 +17,7 @@ interface ForecastSectionProps {
 }
 
 function formatForecastDate(dateStr: string): string {
-  const todayStr = new Date().toISOString().slice(0, 10);
+  const todayStr = getLocalDateKey();
   if (dateStr === todayStr) return 'Today';
   const parsed = new Date(`${dateStr}T00:00:00`);
   if (Number.isNaN(parsed.getTime())) return dateStr;
@@ -39,7 +40,7 @@ export function ForecastSection({
       ? getMultiDayForecastFromHourly(openMeteo.hourly, aqiStandard)
       : [];
 
-  const todayStr = new Date().toISOString().slice(0, 10);
+  const todayStr = getLocalDateKey();
   const upcoming =
     openMeteoDays.length > 0
       ? openMeteoDays

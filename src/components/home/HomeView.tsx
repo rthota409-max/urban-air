@@ -268,11 +268,12 @@ export function HomeView({
     });
   }, [result, aqiStandard, onHeaderSummaryChange]);
 
+  const emergencyThreshold = aqiStandard === 'india_naqi' ? 201 : 151;
   const showEmergencyBanner =
     !bannerDismissed &&
     result !== null &&
-    typeof result.data.aqi === 'number' &&
-    result.data.aqi >= 151 &&
+    typeof displayAqi === 'number' &&
+    displayAqi >= emergencyThreshold &&
     hasHighRiskCondition(profile);
 
   const resolvedLat =
@@ -338,7 +339,7 @@ export function HomeView({
                 <ShieldAlert className="mt-0.5 h-5 w-5 shrink-0 text-[#B3261E]" />
                 <div>
                   <p className="text-sm font-semibold text-[#8C1D18]">
-                    High Air Pollution Alert (AQI {result.data.aqi})
+                    High Air Pollution Alert ({aqiStandard === 'india_naqi' ? 'NAQI' : 'AQI'} {displayAqi})
                   </p>
                   <p className="text-xs text-[#410E0B]">
                     Based on your respiratory/cardiovascular profile, stay indoors with a well-fitted N95 mask if going out. If you feel chest pain or shortness of breath, seek care immediately.

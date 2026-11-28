@@ -621,11 +621,18 @@ export function getBestVentilationWindow(
   };
 }
 
+export function getLocalDateKey(date: Date = new Date()): string {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+}
+
 export function getHourlyTodaySummary(
   hourlyData: OpenMeteoHourlyPoint[],
   standard: AqiStandard
 ): { min: number; avg: number; max: number } | null {
-  const todayStr = new Date().toISOString().slice(0, 10);
+  const todayStr = getLocalDateKey();
   const todayPoints = hourlyData.filter((p) => p.timeIso.startsWith(todayStr));
   const source = todayPoints.length > 0 ? todayPoints : hourlyData.slice(0, 24);
 

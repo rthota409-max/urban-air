@@ -4,7 +4,11 @@ import type {
   BestOutdoorWindow,
   OpenMeteoData,
 } from '../../types/aqi';
-import { getAqiCategory, getHourlyPointAqi } from '../../utils/aqiAdvisory';
+import {
+  getAqiCategory,
+  getHourlyPointAqi,
+  getLocalDateKey,
+} from '../../utils/aqiAdvisory';
 
 interface HourlyTrendCardProps {
   openMeteo: OpenMeteoData | null;
@@ -19,7 +23,7 @@ export function HourlyTrendCard({
 }: HourlyTrendCardProps) {
   if (!openMeteo || openMeteo.hourly.length === 0) return null;
 
-  const todayStr = new Date().toISOString().slice(0, 10);
+  const todayStr = getLocalDateKey();
   const todayOnly = openMeteo.hourly.filter((p) =>
     p.timeIso.startsWith(todayStr)
   );

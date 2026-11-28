@@ -4,10 +4,9 @@ import type { MedicalFacility } from '../types/hospital';
 import type { UserProfile } from '../types/profile';
 import {
   formatPollutantName,
-  getAqiCategory,
   getDisplayAqi,
-  STRICT_AQI_RULES_TEXT,
 } from '../utils/aqiAdvisory';
+import { computeDeterministicAqiPolicy } from '../utils/aqiPolicy';
 import { callGeminiWithFallback, streamGeminiWithFallback } from './geminiClient';
 
 const CHATS_STORAGE_KEY = 'urban_air.chat_sessions.v2';
@@ -167,7 +166,8 @@ function buildSystemInstruction(
   nearestHospital: MedicalFacility | null
 ): string {
   const displayAqi = getDisplayAqi(data.aqi, standard);
-  const category = getAqiCategory(displayAqi, standard);
+  const policy = computeDeterministicAqiPolicy(displayAqi, standard, profile);
+  const category = policy.category;
   const standardLabel = standard === 'india_naqi' ? 'India NAQI' : 'US EPA AQI';
   const pollutants = ['pm25', 'pm10', 'o3', 'no2', 'so2', 'co']
     .filter((k) => data.iaqi[k] !== undefined)
@@ -177,7 +177,9 @@ function buildSystemInstruction(
   const weather = [
     data.iaqi.t !== undefined ? `Temperature: ${data.iaqi.t.v}°C` : null,
     data.iaqi.h !== undefined ? `Humidity: ${data.iaqi.h.v}%` : null,
-    data.iaqi.w !== undefined ? `Wind: ${data.iaqi.w.v} m/s` : null,
+    data.iaqi.w !== undefined
+      ? `Wind: ${(Math.round(data.iaqi.w.v * 3.6 * 10) / 10).toFixed(1)} km/h`
+      : null,
   ]
     .filter(Boolean)
     .join(', ');
@@ -224,7 +226,12 @@ If the user reports severe symptoms such as chest pain, severe wheezing, or diff
 - Share the nearest hospital details below and remind them they can use the "Trouble breathing?" button in the Nearby Hospitals tab for one-tap directions.
 - ${hospitalLine}
 
-${STRICT_AQI_RULES_TEXT}
+MANDATORY DETERMINISTIC POLICY (DO NOT CONTRADICT THESE FACTS):
+- Outdoor Activity: ${policy.outdoorGuidance}
+- Mask Rule: ${policy.maskGuidance}
+- Windows & Ventilation: ${policy.ventilationRule}
+- Key Precaution: ${policy.precautionGuidance}
+- Never claim "completely safe" or "No restrictions" if the user has any health sensitivity.
 
 USER PERSONALIZATION PROFILE (Always keep this in mind):
 - Name: ${profile.fullName}
