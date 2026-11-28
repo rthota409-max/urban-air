@@ -215,7 +215,8 @@ export function App() {
   }
 
   return (
-    <div className="min-h-screen overflow-x-clip bg-[#F0F4F9] text-[#1F1F1F]">
+    <div className="ua-page-blue-bg min-h-screen overflow-x-clip text-[#1F1F1F]">
+      <div aria-hidden="true" className="ua-viewport-edge-glow" />
       <Header
         fullName={profile.fullName}
         onOpenProfile={() => setIsProfileOpen(true)}

@@ -321,9 +321,9 @@ html.dark .leaflet-tile-pane {
 /* Gemini Web Radial Blue Spotlight & Android Edge-Lighting Glow */
 .ua-gemini-canvas {
   background: radial-gradient(
-    ellipse 70% 55% at 50% 44%,
-    rgba(211, 227, 253, 0.42) 0%,
-    rgba(232, 240, 254, 0.18) 45%,
+    ellipse 72% 60% at 50% 42%,
+    rgba(138, 180, 248, 0.34) 0%,
+    rgba(211, 227, 253, 0.24) 45%,
     #FFFFFF 100%
   );
 }
@@ -331,10 +331,68 @@ html.dark .leaflet-tile-pane {
 html.dark .ua-gemini-canvas {
   background: radial-gradient(
     ellipse 68% 58% at 50% 45%,
-    rgba(26, 56, 122, 0.48) 0%,
-    rgba(16, 30, 68, 0.28) 45%,
+    rgba(26, 56, 122, 0.52) 0%,
+    rgba(16, 30, 68, 0.3) 45%,
     #131314 100%
   ) !important;
+}
+
+.ua-page-blue-bg {
+  background-color: #F0F4F9;
+  background-image: radial-gradient(
+    ellipse 80% 55% at 50% 18%,
+    rgba(138, 180, 248, 0.28) 0%,
+    rgba(211, 227, 253, 0.16) 50%,
+    transparent 100%
+  );
+}
+
+html.dark .ua-page-blue-bg {
+  background-color: #131314;
+  background-image: radial-gradient(
+    ellipse 75% 55% at 50% 20%,
+    rgba(26, 56, 122, 0.45) 0%,
+    rgba(16, 30, 68, 0.22) 50%,
+    transparent 100%
+  );
+}
+
+.ua-viewport-edge-glow {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 45;
+  box-shadow:
+    inset 0 0 22px rgba(66, 133, 244, 0.22),
+    inset 0 0 48px rgba(138, 180, 248, 0.12);
+}
+
+.ua-viewport-edge-glow::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  padding: 2.5px;
+  background: linear-gradient(
+    120deg,
+    rgba(66, 133, 244, 0.65),
+    rgba(168, 199, 250, 0.55),
+    rgba(52, 168, 83, 0.42),
+    rgba(251, 188, 4, 0.42),
+    rgba(234, 67, 53, 0.42),
+    rgba(66, 133, 244, 0.65)
+  );
+  background-size: 260% 260%;
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+  animation: edgeGlowShift 7s ease-in-out infinite;
+}
+
+html.dark .ua-viewport-edge-glow {
+  box-shadow:
+    inset 0 0 28px rgba(66, 133, 244, 0.3),
+    inset 0 0 64px rgba(138, 180, 248, 0.16);
 }
 
 @keyframes edgeGlowShift {
@@ -398,7 +456,8 @@ html.dark .ua-edge-glow-inner {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ua-edge-glow-ring::before {
+  .ua-edge-glow-ring::before,
+  .ua-viewport-edge-glow::before {
     animation: none !important;
   }
 }
