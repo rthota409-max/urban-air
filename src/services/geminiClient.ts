@@ -1,7 +1,12 @@
 const GEMINI_PROXY_URL = '/api/gemini';
 const BACKOFF_DELAYS_MS = [1000, 2000] as const;
 const AI_TIMEOUT_MS = 12000;
-const DIRECT_DEV_MODELS = ['gemini-2.5-flash', 'gemini-2.5-flash-lite'] as const;
+const DIRECT_DEV_MODELS = [
+  'gemini-2.5-flash',
+  'gemini-2.5-flash-lite',
+  'gemini-3.1-flash-lite',
+  'gemini-3.5-flash-lite',
+] as const;
 
 function getDirectDevApiKey(): string {
   if (!import.meta.env.DEV) return '';

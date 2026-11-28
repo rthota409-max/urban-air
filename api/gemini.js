@@ -1,6 +1,11 @@
 import { GoogleGenAI } from '@google/genai';
 
-const ALLOWED_MODELS = ['gemini-2.5-flash', 'gemini-2.5-flash-lite'];
+const ALLOWED_MODELS = [
+  'gemini-2.5-flash',
+  'gemini-2.5-flash-lite',
+  'gemini-3.1-flash-lite',
+  'gemini-3.5-flash-lite',
+];
 const MAX_BODY_BYTES = 24 * 1024;
 const RATE_LIMIT_WINDOW_MS = 60 * 1000;
 const RATE_LIMIT_MAX_REQ = 30;
@@ -112,8 +117,11 @@ export default async function handler(req, res) {
 
   const modelsToTry =
     requestedModel === ALLOWED_MODELS[0]
-      ? [ALLOWED_MODELS[0], ALLOWED_MODELS[1]]
-      : [requestedModel, ALLOWED_MODELS[1]];
+      ? [...ALLOWED_MODELS]
+      : [
+          requestedModel,
+          ...ALLOWED_MODELS.filter((m) => m !== requestedModel),
+        ];
 
   const stream = Boolean(body.stream);
   const contents = body.contents;
