@@ -41,6 +41,7 @@ interface HeaderProps {
   onSelectCityLocation?: (loc: AutocompleteLocation) => void;
   onSelectPresetCity?: (preset: PresetCityOption) => void;
   onUseGpsLocation?: () => void;
+  locationPromptRequest?: { id: number; message: string } | null;
 }
 
 const NAV_TABS: ReadonlyArray<{
@@ -67,6 +68,7 @@ export function Header({
   onSelectCityLocation,
   onSelectPresetCity,
   onUseGpsLocation,
+  locationPromptRequest,
 }: HeaderProps) {
   const firstName = fullName.trim().split(/\s+/)[0] || 'User';
   const initial = fullName.trim().charAt(0).toUpperCase() || 'U';
@@ -74,7 +76,16 @@ export function Header({
   const [switcherOpen, setSwitcherOpen] = useState(false);
   const [query, setQuery] = useState('');
   const [results, setResults] = useState<AutocompleteLocation[]>([]);
+  const [gpsFallbackNotice, setGpsFallbackNotice] = useState<string | null>(null);
   const popoverRef = useRef<HTMLDivElement | null>(null);
+  const cityInputRef = useRef<HTMLInputElement | null>(null);
+
+  useEffect(() => {
+    if (!locationPromptRequest) return;
+    setSwitcherOpen(true);
+    setGpsFallbackNotice(locationPromptRequest.message);
+    window.setTimeout(() => cityInputRef.current?.focus(), 50);
+  }, [locationPromptRequest]);
 
   useEffect(() => {
     if (!switcherOpen) return;
@@ -165,13 +176,22 @@ export function Header({
 
               {switcherOpen && (
                 <div className="absolute right-0 mt-2 w-72 rounded-2xl border border-[#E3E3E3] bg-white p-3 shadow-sm">
+                  {gpsFallbackNotice && (
+                    <p className="mb-2 rounded-xl bg-[#FEF7E0] px-2.5 py-1.5 text-[11px] font-medium text-[#B06000]">
+                      {gpsFallbackNotice}
+                    </p>
+                  )}
                   <div className="relative">
                     <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#747775]" />
                     <input
+                      ref={cityInputRef}
                       type="text"
                       value={query}
-                      onChange={(e) => setQuery(e.target.value)}
-                      placeholder="Switch city or PIN code..."
+                      onChange={(e) => {
+                        setQuery(e.target.value);
+                        if (gpsFallbackNotice) setGpsFallbackNotice(null);
+                      }}
+                      placeholder="Type city name or PIN code..."
                       className="w-full rounded-xl border border-[#747775] bg-white py-1.5 pl-8 pr-3 text-xs text-[#1F1F1F] placeholder:text-[#747775] focus:border-[#0B57D0] focus:outline-none focus:ring-1 focus:ring-[#0B57D0]"
                     />
                   </div>

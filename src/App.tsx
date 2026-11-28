@@ -49,6 +49,10 @@ export function App() {
   };
   const [isProfileOpen, setIsProfileOpen] = useState(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const [locationPromptRequest, setLocationPromptRequest] = useState<{
+    id: number;
+    message: string;
+  } | null>(null);
   const [activeTab, setActiveTab] = useState<AppSectionTab>('overview');
   const [slideDirection, setSlideDirection] = useState<'left' | 'right'>('right');
   const [headerSummary, setHeaderSummary] = useState<{
@@ -176,22 +180,27 @@ export function App() {
     if (!profile) return;
     const now = new Date().toISOString();
     const captured = await captureBrowserLocation(profile.location.preference);
-    const updated: UserProfile = {
-      ...profile,
-      location: {
-        ...captured,
-        sourceMode: captured.status === 'granted' ? 'gps' : 'ip',
+    if (captured.status === 'granted' && captured.coordinates) {
+      const updated: UserProfile = {
+        ...profile,
+        location: {
+          ...captured,
+          city: '',
+          stationName: '',
+          sourceMode: 'gps',
+          updatedAt: now,
+        },
         updatedAt: now,
-      },
-      updatedAt: now,
-    };
-    profileRepository.saveProfile(updated);
-    setProfile(updated);
-    setToastMessage(
-      captured.status === 'granted'
-        ? 'Switched to current GPS location'
-        : 'Using nearest IP-detected station'
-    );
+      };
+      profileRepository.saveProfile(updated);
+      setProfile(updated);
+      setToastMessage('Switched to live GPS location');
+    } else {
+      setLocationPromptRequest({
+        id: Date.now(),
+        message: 'Live GPS unavailable — type your city name below.',
+      });
+    }
   };
 
   const handleTogglePurifier = (hasPurifier: boolean) => {
@@ -231,6 +240,7 @@ export function App() {
         onSelectCityLocation={handleSelectCityLocation}
         onSelectPresetCity={handleSelectPresetCity}
         onUseGpsLocation={() => void handleUseGpsLocation()}
+        locationPromptRequest={locationPromptRequest}
       />
 
       <HomeView
