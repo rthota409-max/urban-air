@@ -200,23 +200,23 @@
 }
 
 .ua-hair-sway {
-  transform-origin: 64px 92px;
+  transform-origin: 126px 96px;
   animation: hairSway 2.8s ease-in-out infinite;
 }
 
 .ua-branch-sway {
-  transform-origin: 192px 168px;
-  animation: treeBranchSway 3.8s ease-in-out infinite;
+  transform-origin: 248px 182px;
+  animation: treeBranchSway 4s ease-in-out infinite;
 }
 
 .ua-leaf-sway-a {
-  transform-origin: 192px 72px;
-  animation: treeLeafSway 3.1s ease-in-out infinite;
+  transform-origin: 220px 68px;
+  animation: treeLeafSway 3.2s ease-in-out infinite;
 }
 
 .ua-leaf-sway-b {
-  transform-origin: 200px 62px;
-  animation: treeLeafSway 3.9s ease-in-out infinite 0.5s;
+  transform-origin: 240px 54px;
+  animation: treeLeafSway 4.1s ease-in-out infinite 0.5s;
 }
 
 @media (prefers-reduced-motion: reduce) {
