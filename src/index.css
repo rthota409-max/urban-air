@@ -172,11 +172,62 @@
   will-change: transform, opacity;
 }
 
+@keyframes hairSway {
+  0%, 100% {
+    transform: rotate(0deg) skewX(0deg);
+  }
+  50% {
+    transform: rotate(4.5deg) skewX(3deg);
+  }
+}
+
+@keyframes treeBranchSway {
+  0%, 100% {
+    transform: rotate(0deg);
+  }
+  50% {
+    transform: rotate(2.8deg);
+  }
+}
+
+@keyframes treeLeafSway {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(3px, -1.5px, 0) rotate(3.5deg);
+  }
+}
+
+.ua-hair-sway {
+  transform-origin: 78px 52px;
+  animation: hairSway 2.8s ease-in-out infinite;
+}
+
+.ua-branch-sway {
+  transform-origin: 175px 142px;
+  animation: treeBranchSway 3.6s ease-in-out infinite;
+}
+
+.ua-leaf-sway-a {
+  transform-origin: 175px 86px;
+  animation: treeLeafSway 3.1s ease-in-out infinite;
+}
+
+.ua-leaf-sway-b {
+  transform-origin: 186px 76px;
+  animation: treeLeafSway 3.9s ease-in-out infinite 0.5s;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .ua-wave-a,
   .ua-wave-b,
   .ua-streamline,
   .ua-mote,
+  .ua-hair-sway,
+  .ua-branch-sway,
+  .ua-leaf-sway-a,
+  .ua-leaf-sway-b,
   .ua-gemini-aura,
   .ua-user-pulse {
     animation: none !important;
