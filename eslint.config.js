@@ -21,7 +21,7 @@ export default tseslint.config(
     },
   },
   {
-    files: ['api/**/*.js'],
+    files: ['api/**/*.js', 'tests/**/*.js'],
     languageOptions: {
       globals: {
         process: 'readonly',

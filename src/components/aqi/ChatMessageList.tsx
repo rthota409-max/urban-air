@@ -67,7 +67,13 @@ export function ChatMessageList({
   }
 
   return (
-    <div className="space-y-6">
+    <div
+      role="log"
+      aria-live="polite"
+      aria-busy={isSending}
+      aria-label="Conversation with Urban Air Assistant"
+      className="space-y-6"
+    >
       {activeChat?.messages.map((msg, index) => {
         if (msg.role === 'user') {
           return (

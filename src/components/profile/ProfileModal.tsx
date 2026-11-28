@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Pencil, X } from 'lucide-react';
 import {
   AGE_MAX,
@@ -80,12 +80,19 @@ export function ProfileModal({
   const [isSaving, setIsSaving] = useState(false);
   const [isRefreshingLoc, setIsRefreshingLoc] = useState(false);
   const [confirmReset, setConfirmReset] = useState(false);
+  const closeBtnRef = useRef<HTMLButtonElement | null>(null);
+  const previousFocusRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
     if (isOpen) {
+      previousFocusRef.current = document.activeElement as HTMLElement | null;
       setForm(toEditState(profile));
       setIsEditing(false);
       setConfirmReset(false);
+      window.setTimeout(() => closeBtnRef.current?.focus(), 0);
+    } else if (previousFocusRef.current) {
+      previousFocusRef.current.focus();
+      previousFocusRef.current = null;
     }
   }, [isOpen, profile]);
 
@@ -226,6 +233,7 @@ export function ProfileModal({
           </div>
 
           <button
+            ref={closeBtnRef}
             type="button"
             onClick={onClose}
             disabled={isSaving}

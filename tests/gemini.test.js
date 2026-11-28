@@ -138,4 +138,42 @@ describe('/api/gemini serverless proxy', () => {
     await handler(blockedReq, blockedRes);
     expect(blockedRes.statusCode).toBe(429);
   });
+
+  it('fails immediately on HTTP 400 without retrying all fallback models', async () => {
+    generateContentMock.mockRejectedValueOnce(
+      Object.assign(new Error('400 Bad Request'), { status: 400 })
+    );
+
+    const req = createMockReq({ method: 'POST', ip: '10.0.0.4' });
+    const res = createMockRes();
+    await handler(req, res);
+
+    expect(res.statusCode).toBe(502);
+    expect(generateContentMock).toHaveBeenCalledTimes(1);
+  });
+
+  it('whitelists generationConfig keys and caps maxOutputTokens to 2048', async () => {
+    generateContentMock.mockResolvedValueOnce({ text: 'Sanitized OK' });
+
+    const req = createMockReq({
+      method: 'POST',
+      ip: '10.0.0.5',
+      body: {
+        contents: [{ role: 'user', parts: [{ text: 'Hi' }] }],
+        generationConfig: {
+          temperature: 0.2,
+          maxOutputTokens: 99999,
+          disallowedKey: 'evil',
+        },
+      },
+    });
+    const res = createMockRes();
+    await handler(req, res);
+
+    expect(res.statusCode).toBe(200);
+    const callConfig = generateContentMock.mock.calls[0][0].config;
+    expect(callConfig.temperature).toBe(0.2);
+    expect(callConfig.maxOutputTokens).toBe(2048);
+    expect(callConfig.disallowedKey).toBeUndefined();
+  });
 });

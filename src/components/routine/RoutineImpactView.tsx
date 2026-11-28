@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Check,
   Leaf,
@@ -104,12 +104,16 @@ export function RoutineImpactView({
     };
   }, []);
 
+  const impactBulletsRef = useRef<string[] | null>(null);
+  impactBulletsRef.current = impactBullets;
+  const briefTextRef = useRef<string | null>(null);
+  briefTextRef.current = briefText;
+
   // Mark AI explanation stale when toggles, slider, or city change
   useEffect(() => {
-    if (impactBullets) {
+    if (impactBulletsRef.current) {
       setExplainStale(true);
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [swaps, families, aqiData.city.name, hasPurifier]);
 
   // Mark brief stale and cancel speech when city or language changes
@@ -119,10 +123,9 @@ export function RoutineImpactView({
     }
     setIsSpeaking(false);
     setVoiceWarning(null);
-    if (briefText) {
+    if (briefTextRef.current) {
       setBriefStale(true);
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [aqiData.city.name, briefLanguage]);
 
   const ambientPm25Ug = useMemo(() => {

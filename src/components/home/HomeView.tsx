@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import {
   Activity,
   AlertCircle,
@@ -13,16 +13,41 @@ import type { MedicalFacility } from '../../types/hospital';
 import type { UserProfile } from '../../types/profile';
 import { hasHighRiskCondition } from '../../utils/aqiAdvisory';
 import { AiAdvisoryCard } from '../aqi/AiAdvisoryCard';
-import { AiChatCard } from '../aqi/AiChatCard';
 import { AqiHeroCard } from '../aqi/AqiHeroCard';
 import { AtmosphereMetrics } from '../aqi/AtmosphereMetrics';
-import { ForecastSection } from '../aqi/ForecastSection';
-import { HourlyTrendCard } from '../aqi/HourlyTrendCard';
-import { PollutantBreakdown } from '../aqi/PollutantBreakdown';
-import { NearbyHospitalsSection } from '../hospitals/NearbyHospitalsSection';
 import type { AppSectionTab } from '../layout/Header';
-import { RoutineImpactView } from '../routine/RoutineImpactView';
 import { Button } from '../ui/Button';
+
+const AiChatCard = lazy(() =>
+  import('../aqi/AiChatCard').then((m) => ({ default: m.AiChatCard }))
+);
+const ForecastSection = lazy(() =>
+  import('../aqi/ForecastSection').then((m) => ({ default: m.ForecastSection }))
+);
+const HourlyTrendCard = lazy(() =>
+  import('../aqi/HourlyTrendCard').then((m) => ({ default: m.HourlyTrendCard }))
+);
+const PollutantBreakdown = lazy(() =>
+  import('../aqi/PollutantBreakdown').then((m) => ({
+    default: m.PollutantBreakdown,
+  }))
+);
+const RoutineImpactView = lazy(() =>
+  import('../routine/RoutineImpactView').then((m) => ({
+    default: m.RoutineImpactView,
+  }))
+);
+const NearbyHospitalsSection = lazy(() =>
+  import('../hospitals/NearbyHospitalsSection').then((m) => ({
+    default: m.NearbyHospitalsSection,
+  }))
+);
+
+function TabFallback() {
+  return (
+    <div className="h-56 animate-pulse rounded-3xl border border-[#E3E3E3] bg-white p-8" />
+  );
+}
 
 interface HomeViewProps {
   profile: UserProfile;
@@ -297,17 +322,19 @@ export function HomeView({
             )}
 
             {activeTab === 'assistant' && (
-              <AiChatCard
-                aqiData={result.data}
-                profile={profile}
-                aqiStandard={aqiStandard}
-                bestWindow={bestWindow}
-                nearestHospital={nearestHospital}
-              />
+              <Suspense fallback={<TabFallback />}>
+                <AiChatCard
+                  aqiData={result.data}
+                  profile={profile}
+                  aqiStandard={aqiStandard}
+                  bestWindow={bestWindow}
+                  nearestHospital={nearestHospital}
+                />
+              </Suspense>
             )}
 
             {activeTab === 'forecast' && (
-              <>
+              <Suspense fallback={<TabFallback />}>
                 <HourlyTrendCard
                   openMeteo={openMeteo}
                   aqiStandard={aqiStandard}
@@ -324,38 +351,42 @@ export function HomeView({
                   openMeteo={openMeteo}
                   aqiStandard={aqiStandard}
                 />
-              </>
+              </Suspense>
             )}
 
             {activeTab === 'routine' && (
-              <RoutineImpactView
-                profile={profile}
-                aqiData={result.data}
-                aqiStandard={aqiStandard}
-                bestWindow={bestWindow}
-                currentOpenMeteoPm25={
-                  openMeteo?.hourly.find(
-                    (p) => p.hour24 === new Date().getHours()
-                  )?.pm25 ?? null
-                }
-                onTogglePurifier={onTogglePurifier}
-              />
+              <Suspense fallback={<TabFallback />}>
+                <RoutineImpactView
+                  profile={profile}
+                  aqiData={result.data}
+                  aqiStandard={aqiStandard}
+                  bestWindow={bestWindow}
+                  currentOpenMeteoPm25={
+                    openMeteo?.hourly.find(
+                      (p) => p.hour24 === new Date().getHours()
+                    )?.pm25 ?? null
+                  }
+                  onTogglePurifier={onTogglePurifier}
+                />
+              </Suspense>
             )}
 
             {activeTab === 'hospitals' && (
-              <NearbyHospitalsSection
-                userLat={resolvedLat}
-                userLng={resolvedLng}
-                activeCityName={
-                  profile.location.city ||
-                  result.data.city.name.split(',')[0]?.trim() ||
-                  result.data.city.name
-                }
-                isActiveTab={activeTab === 'hospitals'}
-                hasHighRiskCondition={hasHighRiskCondition(profile)}
-                emergencyTriggerCount={emergencyTriggerCount}
-                onNearestHospitalChange={setNearestHospital}
-              />
+              <Suspense fallback={<TabFallback />}>
+                <NearbyHospitalsSection
+                  userLat={resolvedLat}
+                  userLng={resolvedLng}
+                  activeCityName={
+                    profile.location.city ||
+                    result.data.city.name.split(',')[0]?.trim() ||
+                    result.data.city.name
+                  }
+                  isActiveTab={activeTab === 'hospitals'}
+                  hasHighRiskCondition={hasHighRiskCondition(profile)}
+                  emergencyTriggerCount={emergencyTriggerCount}
+                  onNearestHospitalChange={setNearestHospital}
+                />
+              </Suspense>
             )}
           </div>
 

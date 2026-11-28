@@ -90,7 +90,7 @@ urban-air/
 ```
 
 - **Server-Side Key Protection:** `GEMINI_API_KEY` is stored exclusively in Vercel environment variables and accessed only by `api/gemini.js`.
-- **Proxy Hardening:** Includes per-IP rate limiting (`30 req/min`), `64 KB` payload cap, model allowlist, and automatic transient fallback (`gemini-2.5-flash` → `gemini-2.5-flash-lite` → `gemini-3.1-flash-lite` → `gemini-3.5-flash-lite`).
+- **Proxy Hardening:** Includes per-IP rate limiting (`120 req/min` in-memory per serverless instance via `x-forwarded-for`), `64 KB` payload cap, `generationConfig` allowlisting, model allowlist, and automatic transient fallback (`gemini-2.5-flash-lite` → `gemini-3.5-flash-lite` → `gemini-3.1-flash-lite` → `gemini-flash-lite-latest`).
 - **Zero Dead Errors:** Every AI surface gracefully degrades to deterministic, profile-aware guidance if live AI is busy or offline.
 
 ---
@@ -140,7 +140,7 @@ urban-air/
 
 ## Running Tests
 
-Urban Air includes **61 deterministic tests across 14 suites** (Vitest + React Testing Library + `vitest-axe`) covering AQI policy bands, routine impact calculations, WAQI station resolution, Open-Meteo & Geoapify services, `/api/gemini` proxy security/fallback, error boundaries, accessibility, and core UI flows:
+Urban Air includes **71 deterministic tests across 16 suites** (Vitest + React Testing Library + `vitest-axe`) covering AQI policy bands, routine impact calculations, WAQI station resolution, Open-Meteo & Geoapify services, `/api/gemini` proxy security/fallback, error boundaries, accessibility, and core UI flows:
 
 ```bash
 # Run all unit, accessibility & component tests

@@ -4,11 +4,16 @@ import { axe } from 'vitest-axe';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { WaqiData } from '../../types/aqi';
 import type { UserProfile } from '../../types/profile';
+import { AiChatCard } from '../aqi/AiChatCard';
 import { AqiHeroCard } from '../aqi/AqiHeroCard';
 import { ForecastSection } from '../aqi/ForecastSection';
+import { PollutantBreakdown } from '../aqi/PollutantBreakdown';
+import { NearbyHospitalsSection } from '../hospitals/NearbyHospitalsSection';
 import { Header } from '../layout/Header';
 import { OnboardingFlow } from '../onboarding/OnboardingFlow';
+import { ProfileModal } from '../profile/ProfileModal';
 import { RoutineImpactView } from '../routine/RoutineImpactView';
+import { Snackbar } from '../ui/Snackbar';
 
 function makeProfile(overrides: Partial<UserProfile> = {}): UserProfile {
   const now = new Date().toISOString();
@@ -164,5 +169,51 @@ describe('Accessibility (vitest-axe & keyboard)', () => {
     );
     const results = await axe(container);
     expect(results.violations).toEqual([]);
+  });
+
+  it('ProfileModal, PollutantBreakdown, Snackbar, AiChatCard, and NearbyHospitalsSection have zero axe violations', async () => {
+    const profile = makeProfile();
+    const waqi = makeWaqiData(76);
+
+    const { container: modalEl } = render(
+      <ProfileModal
+        profile={profile}
+        isOpen={true}
+        onClose={vi.fn()}
+        onSave={vi.fn()}
+        onResetProfile={vi.fn()}
+      />
+    );
+    expect((await axe(modalEl)).violations).toEqual([]);
+
+    const { container: pollEl } = render(
+      <PollutantBreakdown iaqi={waqi.iaqi} dominantPollutant="pm25" />
+    );
+    expect((await axe(pollEl)).violations).toEqual([]);
+
+    const { container: snackEl } = render(
+      <Snackbar message="Profile saved" onDismiss={vi.fn()} />
+    );
+    expect((await axe(snackEl)).violations).toEqual([]);
+
+    const { container: chatEl } = render(
+      <AiChatCard
+        aqiData={waqi}
+        profile={profile}
+        aqiStandard="us_epa"
+        bestWindow={null}
+        nearestHospital={null}
+      />
+    );
+    expect((await axe(chatEl)).violations).toEqual([]);
+
+    const { container: hospEl } = render(
+      <NearbyHospitalsSection
+        userLat={12.305}
+        userLng={76.655}
+        activeCityName="Mysuru"
+      />
+    );
+    expect((await axe(hospEl)).violations).toEqual([]);
   });
 });

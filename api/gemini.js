@@ -11,6 +11,16 @@ const ALLOWED_MODELS = [
   'gemini-2.5-pro',
 ];
 const MAX_BODY_BYTES = 64 * 1024;
+const MAX_SYSTEM_INSTRUCTION_CHARS = 16000;
+const MAX_OUTPUT_TOKENS_CAP = 2048;
+const ALLOWED_GEN_CONFIG_KEYS = [
+  'temperature',
+  'topP',
+  'topK',
+  'maxOutputTokens',
+  'responseMimeType',
+  'responseSchema',
+];
 const RATE_LIMIT_WINDOW_MS = 60 * 1000;
 const RATE_LIMIT_MAX_REQ = 120;
 
@@ -43,7 +53,6 @@ function isTransientError(err) {
   const status = err?.status ?? err?.code ?? 0;
   const msg = String(err?.message || '').toLowerCase();
   return (
-    status === 400 ||
     status === 404 ||
     status === 429 ||
     status === 500 ||
@@ -59,6 +68,23 @@ function isTransientError(err) {
     msg.includes('empty response') ||
     msg.includes('overloaded')
   );
+}
+
+function sanitizeGenerationConfig(rawConfig) {
+  if (!rawConfig || typeof rawConfig !== 'object') return {};
+  const sanitized = {};
+  for (const key of ALLOWED_GEN_CONFIG_KEYS) {
+    if (key in rawConfig && rawConfig[key] !== undefined) {
+      sanitized[key] = rawConfig[key];
+    }
+  }
+  if (sanitized.maxOutputTokens !== undefined) {
+    const parsed = Number(sanitized.maxOutputTokens);
+    sanitized.maxOutputTokens = Number.isFinite(parsed)
+      ? Math.min(Math.max(1, Math.floor(parsed)), MAX_OUTPUT_TOKENS_CAP)
+      : MAX_OUTPUT_TOKENS_CAP;
+  }
+  return sanitized;
 }
 
 async function readJsonBody(req) {
@@ -141,10 +167,18 @@ export default async function handler(req, res) {
     return;
   }
 
+  if (
+    body.systemInstruction &&
+    JSON.stringify(body.systemInstruction).length > MAX_SYSTEM_INSTRUCTION_CHARS
+  ) {
+    res
+      .status(400)
+      .json({ error: 'System instruction exceeds maximum allowed length.' });
+    return;
+  }
+
   const baseConfig = {
-    ...(body.generationConfig && typeof body.generationConfig === 'object'
-      ? body.generationConfig
-      : {}),
+    ...sanitizeGenerationConfig(body.generationConfig),
     ...(body.systemInstruction
       ? { systemInstruction: body.systemInstruction }
       : {}),
@@ -159,16 +193,11 @@ export default async function handler(req, res) {
 
     let lastErr = null;
     for (const model of modelsToTry) {
-      const config =
-        model === 'gemini-2.5-flash'
-          ? { ...baseConfig, thinkingConfig: { thinkingBudget: 0 } }
-          : baseConfig;
-
       try {
         const streamResp = await ai.models.generateContentStream({
           model,
           contents,
-          config,
+          config: baseConfig,
         });
 
         for await (const chunk of streamResp) {
@@ -202,16 +231,11 @@ export default async function handler(req, res) {
 
   let lastErr = null;
   for (const model of modelsToTry) {
-    const config =
-      model === 'gemini-2.5-flash'
-        ? { ...baseConfig, thinkingConfig: { thinkingBudget: 0 } }
-        : baseConfig;
-
     try {
       const response = await ai.models.generateContent({
         model,
         contents,
-        config,
+        config: baseConfig,
       });
 
       const text = response?.text?.trim();

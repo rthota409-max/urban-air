@@ -76,6 +76,7 @@ export function Header({
     null
   );
   const popoverRef = useRef<HTMLDivElement | null>(null);
+  const locationBtnRef = useRef<HTMLButtonElement | null>(null);
   const cityInputRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
@@ -87,6 +88,7 @@ export function Header({
 
   useEffect(() => {
     if (!switcherOpen) return;
+    window.setTimeout(() => cityInputRef.current?.focus(), 0);
     const handleClickOutside = (e: MouseEvent) => {
       if (
         popoverRef.current &&
@@ -98,6 +100,7 @@ export function Header({
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         setSwitcherOpen(false);
+        locationBtnRef.current?.focus();
       }
     };
     document.addEventListener('mousedown', handleClickOutside);
@@ -171,6 +174,7 @@ export function Header({
           {onSelectCityLocation && (
             <div className="relative" ref={popoverRef}>
               <button
+                ref={locationBtnRef}
                 type="button"
                 aria-expanded={switcherOpen}
                 aria-haspopup="dialog"
