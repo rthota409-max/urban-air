@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { ErrorBoundary } from './components/common/ErrorBoundary';
 import { HomeView } from './components/home/HomeView';
 import { Header, type AppSectionTab } from './components/layout/Header';
 import { OnboardingFlow } from './components/onboarding/OnboardingFlow';
@@ -57,7 +58,9 @@ export function App() {
     message: string;
   } | null>(null);
   const [activeTab, setActiveTab] = useState<AppSectionTab>('overview');
-  const [slideDirection, setSlideDirection] = useState<'left' | 'right'>('right');
+  const [slideDirection, setSlideDirection] = useState<'left' | 'right'>(
+    'right'
+  );
   const [headerSummary, setHeaderSummary] = useState<{
     city: string;
     aqi: number | '-';
@@ -238,11 +241,21 @@ export function App() {
   }, []);
 
   if (!profile) {
-    return <OnboardingFlow onComplete={handleOnboardingComplete} />;
+    return (
+      <ErrorBoundary fallbackTitle="Onboarding encountered an issue">
+        <OnboardingFlow onComplete={handleOnboardingComplete} />
+      </ErrorBoundary>
+    );
   }
 
   return (
     <div className="ua-page-blue-bg min-h-screen overflow-x-clip text-[#1F1F1F]">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-[#0B57D0] focus:px-4 focus:py-2 focus:text-xs focus:font-medium focus:text-white focus:shadow-md"
+      >
+        Skip to main content
+      </a>
       <div aria-hidden="true" className="ua-viewport-edge-glow" />
       <Header
         fullName={profile.fullName}
@@ -261,15 +274,17 @@ export function App() {
         locationPromptRequest={locationPromptRequest}
       />
 
-      <HomeView
-        profile={profile}
-        activeTab={activeTab}
-        slideDirection={slideDirection}
-        onSelectTab={handleSelectTab}
-        onTogglePurifier={handleTogglePurifier}
-        onResolvedLocationMeta={handleResolvedLocationMeta}
-        onHeaderSummaryChange={setHeaderSummary}
-      />
+      <ErrorBoundary fallbackTitle="Unable to render Urban Air view">
+        <HomeView
+          profile={profile}
+          activeTab={activeTab}
+          slideDirection={slideDirection}
+          onSelectTab={handleSelectTab}
+          onTogglePurifier={handleTogglePurifier}
+          onResolvedLocationMeta={handleResolvedLocationMeta}
+          onHeaderSummaryChange={setHeaderSummary}
+        />
+      </ErrorBoundary>
 
       <ProfileModal
         profile={profile}

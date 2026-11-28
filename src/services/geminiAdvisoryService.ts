@@ -1,10 +1,7 @@
 import { NONE_HEALTH_OPTION } from '../constants/onboardingOptions';
 import type { AqiStandard, BestOutdoorWindow, WaqiData } from '../types/aqi';
 import type { UserProfile } from '../types/profile';
-import {
-  formatPollutantName,
-  getDisplayAqi,
-} from '../utils/aqiAdvisory';
+import { formatPollutantName, getDisplayAqi } from '../utils/aqiAdvisory';
 import { computeDeterministicAqiPolicy } from '../utils/aqiPolicy';
 import { callGeminiWithFallback } from './geminiClient';
 
@@ -114,22 +111,23 @@ function buildPrompt(
   const weather = [
     data.iaqi.t !== undefined ? `Temperature: ${data.iaqi.t.v}°C` : null,
     data.iaqi.h !== undefined ? `Humidity: ${data.iaqi.h.v}%` : null,
-    data.iaqi.w !== undefined ? `Wind: ${(Math.round(data.iaqi.w.v * 3.6 * 10) / 10).toFixed(1)} km/h` : null,
+    data.iaqi.w !== undefined
+      ? `Wind: ${(Math.round(data.iaqi.w.v * 3.6 * 10) / 10).toFixed(1)} km/h`
+      : null,
   ]
     .filter(Boolean)
     .join(', ');
 
-  const sensitivities =
-    profile.healthSensitivities.includes(NONE_HEALTH_OPTION)
-      ? 'None reported'
-      : profile.healthSensitivities.join(', ');
+  const sensitivities = profile.healthSensitivities.includes(NONE_HEALTH_OPTION)
+    ? 'None reported'
+    : profile.healthSensitivities.join(', ');
 
   const household =
     profile.profession === 'Student'
       ? `Student (Outdoor sports/activities: ${profile.outdoorSports ?? 'Not specified'})`
       : profile.maritalStatus === 'Married'
         ? `Married, Has children: ${profile.hasChildren ?? 'Not specified'}`
-        : profile.maritalStatus ?? 'Not specified';
+        : (profile.maritalStatus ?? 'Not specified');
 
   const commuteLine = profile.commuteMode ?? 'Not specified';
   const purifierLine = profile.hasAirPurifier ?? 'Not specified';
@@ -263,16 +261,18 @@ export function buildDeterministicFallbackAdvisory(
   const numericRaw = typeof data.aqi === 'number' ? data.aqi : 50;
   const displayAqi = getDisplayAqi(numericRaw, standard);
   const numericDisplay = typeof displayAqi === 'number' ? displayAqi : 50;
-  const policy = computeDeterministicAqiPolicy(numericDisplay, standard, profile);
+  const policy = computeDeterministicAqiPolicy(
+    numericDisplay,
+    standard,
+    profile
+  );
   const firstName = profile.fullName.trim().split(/\s+/)[0] || profile.fullName;
 
   const headline = `${firstName}, air quality is ${policy.category.label} (${numericDisplay}) — ${policy.outdoorGuidance.toLowerCase()}.`;
   const recommendations = [
     `${policy.outdoorGuidance} during your ${profile.commuteMode ?? profile.profession} routine.`,
     `${policy.precautionGuidance}${
-      policy.hasHealthCondition
-        ? ` (${profile.healthSensitivities[0]})`
-        : ''
+      policy.hasHealthCondition ? ` (${profile.healthSensitivities[0]})` : ''
     }.`,
     `Mask: ${policy.maskGuidance}. Windows: ${policy.ventilationRule}.`,
   ];

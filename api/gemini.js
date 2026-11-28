@@ -132,10 +132,7 @@ export default async function handler(req, res) {
   const modelsToTry =
     requestedModel === ALLOWED_MODELS[0]
       ? [...ALLOWED_MODELS]
-      : [
-          requestedModel,
-          ...ALLOWED_MODELS.filter((m) => m !== requestedModel),
-        ];
+      : [requestedModel, ...ALLOWED_MODELS.filter((m) => m !== requestedModel)];
 
   const stream = Boolean(body.stream);
   const contents = body.contents;
@@ -148,7 +145,9 @@ export default async function handler(req, res) {
     ...(body.generationConfig && typeof body.generationConfig === 'object'
       ? body.generationConfig
       : {}),
-    ...(body.systemInstruction ? { systemInstruction: body.systemInstruction } : {}),
+    ...(body.systemInstruction
+      ? { systemInstruction: body.systemInstruction }
+      : {}),
   };
 
   const ai = new GoogleGenAI({ apiKey });

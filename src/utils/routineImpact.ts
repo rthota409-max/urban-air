@@ -2,11 +2,7 @@ import type { BestOutdoorWindow } from '../types/aqi';
 import type { UserProfile } from '../types/profile';
 
 export type RoutineSwapId =
-  | 'commute'
-  | 'cleaning'
-  | 'cooking'
-  | 'exercise'
-  | 'ventilation';
+  'commute' | 'cleaning' | 'cooking' | 'exercise' | 'ventilation';
 
 export type RoutineSwapsState = Record<RoutineSwapId, boolean>;
 
@@ -73,7 +69,8 @@ export function getInitialRoutineSwaps(
       const parsed = JSON.parse(raw) as Partial<RoutineSwapsState>;
       return {
         commute: Boolean(parsed.commute),
-        cleaning: parsed.cleaning !== undefined ? Boolean(parsed.cleaning) : true,
+        cleaning:
+          parsed.cleaning !== undefined ? Boolean(parsed.cleaning) : true,
         cooking: Boolean(parsed.cooking),
         exercise: Boolean(parsed.exercise),
         ventilation: Boolean(parsed.ventilation),
@@ -98,7 +95,10 @@ export function getInitialRoutineSwaps(
 
 export function saveRoutineSwaps(swaps: RoutineSwapsState): void {
   try {
-    window.localStorage.setItem(ROUTINE_SWAPS_STORAGE_KEY, JSON.stringify(swaps));
+    window.localStorage.setItem(
+      ROUTINE_SWAPS_STORAGE_KEY,
+      JSON.stringify(swaps)
+    );
   } catch {
     // Ignore storage errors
   }
@@ -229,10 +229,7 @@ export function calculateCommunityImpact(
 }
 
 export type HomeAuditSourceId =
-  | 'gas_tadka'
-  | 'drafty_door'
-  | 'dry_broom'
-  | 'incense_coils';
+  'gas_tadka' | 'drafty_door' | 'dry_broom' | 'incense_coils';
 
 export interface HomeAuditHack {
   id: HomeAuditSourceId;
@@ -277,13 +274,16 @@ export const HOME_AUDIT_HACKS: readonly HomeAuditHack[] = [
   },
 ] as const;
 
-export function buildSmartVentilationGuidance(
-  bestWindow: BestOutdoorWindow | null
-): {
+export interface SmartVentilationGuide {
   title: string;
   detail: string;
   isHighPollution: boolean;
-} {
+}
+
+/** Builds a concise, AQI-aware ventilation recommendation from today's best outdoor window. */
+export function buildSmartVentilationGuidance(
+  bestWindow: BestOutdoorWindow | null
+): SmartVentilationGuide {
   if (!bestWindow) {
     return {
       title: '15–20 minute midday cross-ventilation flush',

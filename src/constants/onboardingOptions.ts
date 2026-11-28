@@ -23,7 +23,10 @@ export const MARITAL_STATUS_OPTIONS: readonly MaritalStatus[] = [
   'Married',
 ] as const;
 
-export const CHILDREN_OPTIONS: readonly ChildrenStatus[] = ['Yes', 'No'] as const;
+export const CHILDREN_OPTIONS: readonly ChildrenStatus[] = [
+  'Yes',
+  'No',
+] as const;
 
 export const COMMUTE_MODE_OPTIONS: readonly CommuteMode[] = [
   'Walking / Cycling',

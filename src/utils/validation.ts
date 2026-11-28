@@ -24,7 +24,10 @@ export function validateFullName(name: string): string | null {
   return null;
 }
 
-export function isOnboardingStepValid(step: number, draft: OnboardingDraft): boolean {
+export function isOnboardingStepValid(
+  step: number,
+  draft: OnboardingDraft
+): boolean {
   switch (step) {
     case 1:
       return draft.profession !== null;

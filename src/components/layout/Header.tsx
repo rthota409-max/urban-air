@@ -23,11 +23,7 @@ import {
 import type { ThemeMode } from '../../types/profile';
 
 export type AppSectionTab =
-  | 'overview'
-  | 'assistant'
-  | 'forecast'
-  | 'routine'
-  | 'hospitals';
+  'overview' | 'assistant' | 'forecast' | 'routine' | 'hospitals';
 
 interface HeaderProps {
   fullName: string;
@@ -76,7 +72,9 @@ export function Header({
   const [switcherOpen, setSwitcherOpen] = useState(false);
   const [query, setQuery] = useState('');
   const [results, setResults] = useState<AutocompleteLocation[]>([]);
-  const [gpsFallbackNotice, setGpsFallbackNotice] = useState<string | null>(null);
+  const [gpsFallbackNotice, setGpsFallbackNotice] = useState<string | null>(
+    null
+  );
   const popoverRef = useRef<HTMLDivElement | null>(null);
   const cityInputRef = useRef<HTMLInputElement | null>(null);
 

@@ -26,7 +26,9 @@ export function OutlinedInput({
       <input
         id={id}
         aria-invalid={Boolean(error)}
-        aria-describedby={error ? `${id}-error` : helperText ? `${id}-help` : undefined}
+        aria-describedby={
+          error ? `${id}-error` : helperText ? `${id}-help` : undefined
+        }
         className={[
           'w-full rounded-lg bg-white px-3.5 py-3 text-[15px] text-[#1F1F1F] placeholder:text-[#747775]',
           'border transition-colors duration-150 focus:outline-none',

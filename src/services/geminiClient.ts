@@ -14,7 +14,9 @@ const DIRECT_DEV_MODELS = [
 
 function getDirectDevApiKey(): string {
   if (!import.meta.env.DEV) return '';
-  return (import.meta.env.VITE_GEMINI_API_KEY as string | undefined)?.trim() ?? '';
+  return (
+    (import.meta.env.VITE_GEMINI_API_KEY as string | undefined)?.trim() ?? ''
+  );
 }
 
 function waitWithSignal(ms: number, signal?: AbortSignal): Promise<void> {
@@ -101,7 +103,9 @@ async function callDirectDevGemini(
         if (!res.ok) continue;
 
         const data = (await res.json()) as {
-          candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
+          candidates?: Array<{
+            content?: { parts?: Array<{ text?: string }> };
+          }>;
         };
         const text = data.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
         if (text) return text;
@@ -243,7 +247,10 @@ export async function callGeminiWithFallback(
         throw new Error('Urban Air Assistant is temporarily unavailable.');
       }
 
-      const payload = (await response.json()) as { text?: string; error?: string };
+      const payload = (await response.json()) as {
+        text?: string;
+        error?: string;
+      };
       const text = payload.text?.trim();
       if (!text) {
         throw new Error(
@@ -304,8 +311,7 @@ export async function streamGeminiWithFallback(
 
       if (
         import.meta.env.DEV &&
-        (response.status === 404 ||
-          !contentType.includes('text/event-stream'))
+        (response.status === 404 || !contentType.includes('text/event-stream'))
       ) {
         return await streamDirectDevGemini(
           requestBody,

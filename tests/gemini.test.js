@@ -107,7 +107,9 @@ describe('/api/gemini serverless proxy', () => {
 
   it('falls back to the next priority model when the first model fails transiently', async () => {
     generateContentMock
-      .mockRejectedValueOnce(Object.assign(new Error('429 quota exceeded'), { status: 429 }))
+      .mockRejectedValueOnce(
+        Object.assign(new Error('429 quota exceeded'), { status: 429 })
+      )
       .mockResolvedValueOnce({ text: 'Clean air response' });
 
     const req = createMockReq({ method: 'POST', ip: '10.0.0.3' });

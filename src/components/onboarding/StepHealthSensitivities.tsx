@@ -43,7 +43,8 @@ export function StepHealthSensitivities({
       <p className="flex items-center gap-1.5 pt-1 text-xs text-[#444746]">
         <Lock className="h-3.5 w-3.5 shrink-0 text-[#0B57D0]" />
         <span>
-          Your health and location preferences are stored locally in your browser and can be edited or cleared anytime.
+          Your health and location preferences are stored locally in your
+          browser and can be edited or cleared anytime.
         </span>
       </p>
     </div>

@@ -4,22 +4,16 @@ import {
   useRef,
   useState,
   type KeyboardEvent,
-  type ReactNode,
 } from 'react';
 import {
   ArrowUp,
   Check,
   Copy,
-  MessageSquare,
-  PanelLeftClose,
   PanelLeftOpen,
-  Plus,
   RefreshCw,
   RotateCcw,
   Sparkles,
-  Trash2,
 } from 'lucide-react';
-import { NONE_HEALTH_OPTION } from '../../constants/onboardingOptions';
 import {
   chatRepository,
   createNewChatSession,
@@ -32,6 +26,8 @@ import type { AqiStandard, BestOutdoorWindow, WaqiData } from '../../types/aqi';
 import type { MedicalFacility } from '../../types/hospital';
 import type { UserProfile } from '../../types/profile';
 import { getDisplayAqi } from '../../utils/aqiAdvisory';
+import { buildDynamicQuickPrompts, FormattedMarkdown } from './aiChatHelpers';
+import { ChatHistorySidebar } from './ChatHistorySidebar';
 
 interface AiChatCardProps {
   aqiData: WaqiData;
@@ -39,102 +35,6 @@ interface AiChatCardProps {
   aqiStandard: AqiStandard;
   bestWindow: BestOutdoorWindow | null;
   nearestHospital: MedicalFacility | null;
-}
-
-function renderInlineBold(text: string): ReactNode[] {
-  const parts = text.split(/(\*\*[^*]+\*\*)/g);
-  return parts.map((part, idx) => {
-    if (part.startsWith('**') && part.endsWith('**') && part.length > 4) {
-      return (
-        <strong key={idx} className="font-semibold text-[#1F1F1F]">
-          {part.slice(2, -2)}
-        </strong>
-      );
-    }
-    return <span key={idx}>{part}</span>;
-  });
-}
-
-function FormattedMarkdown({ content }: { content: string }) {
-  const lines = content.split(/\r?\n/);
-  const blocks: Array<
-    | { type: 'paragraph'; text: string }
-    | { type: 'list'; items: string[] }
-  > = [];
-
-  let currentList: string[] = [];
-
-  const flushList = () => {
-    if (currentList.length > 0) {
-      blocks.push({ type: 'list', items: currentList });
-      currentList = [];
-    }
-  };
-
-  for (const rawLine of lines) {
-    const line = rawLine.trim();
-    if (!line) {
-      flushList();
-      continue;
-    }
-
-    const bulletMatch = line.match(/^[-*•]\s+(.*)$/);
-    if (bulletMatch) {
-      currentList.push(bulletMatch[1]);
-    } else {
-      flushList();
-      blocks.push({ type: 'paragraph', text: line });
-    }
-  }
-  flushList();
-
-  return (
-    <div className="space-y-3 text-[15px] leading-relaxed text-[#1F1F1F]">
-      {blocks.map((block, idx) =>
-        block.type === 'list' ? (
-          <ul key={idx} className="list-disc space-y-1.5 pl-5">
-            {block.items.map((item, itemIdx) => (
-              <li key={itemIdx}>{renderInlineBold(item)}</li>
-            ))}
-          </ul>
-        ) : (
-          <p key={idx}>{renderInlineBold(block.text)}</p>
-        )
-      )}
-    </div>
-  );
-}
-
-function buildDynamicQuickPrompts(profile: UserProfile): string[] {
-  const prompts: string[] = [];
-
-  if (profile.profession === 'Student') {
-    prompts.push(
-      profile.outdoorSports === 'Yes'
-        ? 'Is it safe for my commute and outdoor sports today?'
-        : 'Is it safe for my campus commute today?'
-    );
-  } else if (profile.maritalStatus === 'Married' && profile.hasChildren === 'Yes') {
-    prompts.push('Is it safe for my kids to play outside today?');
-  } else if (profile.profession === 'Athlete / Regular Outdoor Exerciser') {
-    prompts.push('Is it safe for an outdoor workout today?');
-  } else {
-    prompts.push('Should I commute or go outside today?');
-  }
-
-  const hasHealthCondition =
-    profile.healthSensitivities.length > 0 &&
-    !profile.healthSensitivities.includes(NONE_HEALTH_OPTION);
-
-  if (hasHealthCondition) {
-    prompts.push('Do I need a mask or inhaler precautions today?');
-  } else {
-    prompts.push('Any precautions for my daily routine?');
-  }
-
-  prompts.push("What food or drinks help with today's air?");
-  prompts.push('When is the cleanest time to open windows?');
-  return prompts;
 }
 
 export function AiChatCard({
@@ -196,7 +96,10 @@ export function AiChatCard({
 
   const firstName = profile.fullName.trim().split(/\s+/)[0] || profile.fullName;
   const displayAqi = getDisplayAqi(aqiData.aqi, aqiStandard);
-  const quickPrompts = useMemo(() => buildDynamicQuickPrompts(profile), [profile]);
+  const quickPrompts = useMemo(
+    () => buildDynamicQuickPrompts(profile),
+    [profile]
+  );
 
   useEffect(() => {
     chatRepository.saveChats(chats);
@@ -430,77 +333,18 @@ export function AiChatCard({
   };
 
   const sidebarContent = (
-    <div className="flex h-full w-[260px] flex-col bg-[#1E1F20] p-3 text-[#E3E3E3]">
-      {/* Sidebar Top Row */}
-      <div className="flex items-center justify-between gap-2 pb-3">
-        <button
-          type="button"
-          onClick={() => {
-            setSidebarOpen(false);
-            setMobileDrawerOpen(false);
-          }}
-          aria-label="Collapse chat sidebar"
-          className="rounded-full p-2 text-[#C4C7C5] transition-colors hover:bg-[#282A2C] hover:text-white cursor-pointer"
-        >
-          <PanelLeftClose className="h-4 w-4" />
-        </button>
-
-        <button
-          type="button"
-          onClick={handleNewChat}
-          disabled={isSending}
-          className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-full bg-[#282A2C] px-4 py-2 text-xs font-medium text-[#E3E3E3] transition-colors hover:bg-[#333537] cursor-pointer disabled:opacity-60"
-        >
-          <Plus className="h-4 w-4 text-[#A8C7FA]" />
-          New chat
-        </button>
-      </div>
-
-      {/* Recent Chats */}
-      <div className="mt-2 flex-1 overflow-y-auto">
-        <p className="px-3 pb-2 text-[11px] font-semibold uppercase tracking-wider text-[#9AA0A6]">
-          Recent
-        </p>
-        <ul className="space-y-1">
-          {sortedChats.map((chat) => {
-            const isActive = chat.id === activeChat?.id;
-            return (
-              <li key={chat.id} className="group relative flex items-center">
-                <button
-                  type="button"
-                  onClick={() => handleSelectChat(chat.id)}
-                  className={[
-                    'flex w-full items-center gap-2.5 rounded-full px-3 py-2 pr-8 text-left text-xs transition-colors cursor-pointer',
-                    isActive
-                      ? 'bg-[#004A77] font-medium text-[#C2E7FF]'
-                      : 'text-[#E3E3E3] hover:bg-[#282A2C]',
-                  ].join(' ')}
-                >
-                  <MessageSquare
-                    className={`h-3.5 w-3.5 shrink-0 ${
-                      isActive ? 'text-[#C2E7FF]' : 'text-[#9AA0A6]'
-                    }`}
-                  />
-                  <span className="truncate">{chat.title}</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    handleDeleteChat(chat.id);
-                  }}
-                  aria-label={`Delete chat ${chat.title}`}
-                  className="absolute right-1.5 rounded-full p-1.5 text-[#9AA0A6] opacity-0 transition-opacity hover:bg-[#333537] hover:text-[#F2B8B5] group-hover:opacity-100 cursor-pointer"
-                >
-                  <Trash2 className="h-3.5 w-3.5" />
-                </button>
-              </li>
-            );
-          })}
-        </ul>
-      </div>
-    </div>
+    <ChatHistorySidebar
+      sortedChats={sortedChats}
+      activeChatId={activeChat?.id}
+      isSending={isSending}
+      onCollapse={() => {
+        setSidebarOpen(false);
+        setMobileDrawerOpen(false);
+      }}
+      onNewChat={handleNewChat}
+      onSelectChat={handleSelectChat}
+      onDeleteChat={handleDeleteChat}
+    />
   );
 
   return (
@@ -608,9 +452,7 @@ export function AiChatCard({
                       <dt className="text-[#444746]">Live AQI</dt>
                       <dd className="text-right font-medium text-[#0B57D0]">
                         {displayAqi} (
-                        {aqiStandard === 'india_naqi'
-                          ? 'India NAQI'
-                          : 'US EPA'}
+                        {aqiStandard === 'india_naqi' ? 'India NAQI' : 'US EPA'}
                         )
                       </dd>
                     </div>
@@ -637,7 +479,8 @@ export function AiChatCard({
                   Hi {firstName}, how can I help with today&apos;s air?
                 </h3>
                 <p className="mt-1.5 max-w-md text-sm text-[#444746]">
-                  Ask about commuting, outdoor plans, work, or food tailored to your profile and live AQI.
+                  Ask about commuting, outdoor plans, work, or food tailored to
+                  your profile and live AQI.
                 </p>
 
                 <div className="mt-6 flex flex-wrap justify-center gap-2">

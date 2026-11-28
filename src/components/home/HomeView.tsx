@@ -24,10 +24,7 @@ import type {
 } from '../../types/aqi';
 import type { MedicalFacility } from '../../types/hospital';
 import type { UserProfile } from '../../types/profile';
-import {
-  getDisplayAqi,
-  hasHighRiskCondition,
-} from '../../utils/aqiAdvisory';
+import { getDisplayAqi, hasHighRiskCondition } from '../../utils/aqiAdvisory';
 import { getBestVentilationWindow } from '../../utils/aqiPolicy';
 import { AiAdvisoryCard } from '../aqi/AiAdvisoryCard';
 import { AiChatCard } from '../aqi/AiChatCard';
@@ -140,7 +137,10 @@ export function HomeView({
           });
         }
 
-        if (typeof resolvedLat === 'number' && typeof resolvedLng === 'number') {
+        if (
+          typeof resolvedLat === 'number' &&
+          typeof resolvedLng === 'number'
+        ) {
           fetchOpenMeteoHourly(resolvedLat, resolvedLng, signal)
             .then(setOpenMeteo)
             .catch(() => {});
@@ -286,13 +286,15 @@ export function HomeView({
       ? 'preset'
       : profile.location.sourceMode === 'manual'
         ? 'manual'
-        : result?.sourceMode ?? 'ip';
+        : (result?.sourceMode ?? 'ip');
 
   const slideAnimClass =
     slideDirection === 'right' ? 'animate-slide-right' : 'animate-slide-left';
 
   return (
     <main
+      id="main-content"
+      tabIndex={-1}
       className={[
         'mx-auto overflow-x-hidden px-3 sm:px-6',
         activeTab === 'assistant'
@@ -339,10 +341,15 @@ export function HomeView({
                 <ShieldAlert className="mt-0.5 h-5 w-5 shrink-0 text-[#B3261E]" />
                 <div>
                   <p className="text-sm font-semibold text-[#8C1D18]">
-                    High Air Pollution Alert ({aqiStandard === 'india_naqi' ? 'NAQI' : 'AQI'} {displayAqi})
+                    High Air Pollution Alert (
+                    {aqiStandard === 'india_naqi' ? 'NAQI' : 'AQI'} {displayAqi}
+                    )
                   </p>
                   <p className="text-xs text-[#410E0B]">
-                    Based on your respiratory/cardiovascular profile, stay indoors with a well-fitted N95 mask if going out. If you feel chest pain or shortness of breath, seek care immediately.
+                    Based on your respiratory/cardiovascular profile, stay
+                    indoors with a well-fitted N95 mask if going out. If you
+                    feel chest pain or shortness of breath, seek care
+                    immediately.
                   </p>
                 </div>
               </div>

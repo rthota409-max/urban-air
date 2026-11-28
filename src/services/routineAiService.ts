@@ -12,12 +12,7 @@ import {
 import { callGeminiWithFallback } from './geminiClient';
 
 export type BriefLanguage =
-  | 'English'
-  | 'Hindi'
-  | 'Hinglish'
-  | 'Kannada'
-  | 'Telugu'
-  | 'Tamil';
+  'English' | 'Hindi' | 'Hinglish' | 'Kannada' | 'Telugu' | 'Tamil';
 
 export const BRIEF_LANGUAGE_OPTIONS: readonly {
   id: BriefLanguage;
@@ -25,12 +20,42 @@ export const BRIEF_LANGUAGE_OPTIONS: readonly {
   bcp47Prefixes: string[];
   isNonLatin: boolean;
 }[] = [
-  { id: 'English', label: 'English', bcp47Prefixes: ['en-IN', 'en'], isNonLatin: false },
-  { id: 'Hindi', label: 'Hindi', bcp47Prefixes: ['hi-IN', 'hi'], isNonLatin: true },
-  { id: 'Hinglish', label: 'Hinglish', bcp47Prefixes: ['en-IN', 'en'], isNonLatin: false },
-  { id: 'Kannada', label: 'Kannada', bcp47Prefixes: ['kn-IN', 'kn'], isNonLatin: true },
-  { id: 'Telugu', label: 'Telugu', bcp47Prefixes: ['te-IN', 'te'], isNonLatin: true },
-  { id: 'Tamil', label: 'Tamil', bcp47Prefixes: ['ta-IN', 'ta'], isNonLatin: true },
+  {
+    id: 'English',
+    label: 'English',
+    bcp47Prefixes: ['en-IN', 'en'],
+    isNonLatin: false,
+  },
+  {
+    id: 'Hindi',
+    label: 'Hindi',
+    bcp47Prefixes: ['hi-IN', 'hi'],
+    isNonLatin: true,
+  },
+  {
+    id: 'Hinglish',
+    label: 'Hinglish',
+    bcp47Prefixes: ['en-IN', 'en'],
+    isNonLatin: false,
+  },
+  {
+    id: 'Kannada',
+    label: 'Kannada',
+    bcp47Prefixes: ['kn-IN', 'kn'],
+    isNonLatin: true,
+  },
+  {
+    id: 'Telugu',
+    label: 'Telugu',
+    bcp47Prefixes: ['te-IN', 'te'],
+    isNonLatin: true,
+  },
+  {
+    id: 'Tamil',
+    label: 'Tamil',
+    bcp47Prefixes: ['ta-IN', 'ta'],
+    isNonLatin: true,
+  },
 ] as const;
 
 export function buildDeterministicImpactBullets(params: {
@@ -80,10 +105,9 @@ export async function generateDirectImpactExplanation(params: {
     (s) => `${s.title}: ${s.toLabel}`
   );
 
-  const sensitivities =
-    profile.healthSensitivities.includes(NONE_HEALTH_OPTION)
-      ? 'None reported'
-      : profile.healthSensitivities.join(', ');
+  const sensitivities = profile.healthSensitivities.includes(NONE_HEALTH_OPTION)
+    ? 'None reported'
+    : profile.healthSensitivities.join(', ');
 
   const prompt = `You are a concise environmental health analyst for Urban Air.
 Write exactly 3 crisp bullet points explaining the direct causal impact of the user's active routine choices below.
@@ -150,7 +174,8 @@ export function buildDeterministicBriefFallback(params: {
           `• *Live AQI:* ${displayAqi} (${policy.category.label})\n` +
           `• *Advisory:* ${
             policy.outdoorSafe
-              ? 'Outdoor walk aur daily routine ke liye theek din hai. ' + policy.precautionGuidance
+              ? 'Outdoor walk aur daily routine ke liye theek din hai. ' +
+                policy.precautionGuidance
               : 'Bahar exposure kam rakhein. Mask: ' + policy.maskGuidance
           }\n` +
           `• *Best Window:* ${windowText}\n` +
@@ -162,7 +187,8 @@ export function buildDeterministicBriefFallback(params: {
           `• *वर्तमान AQI:* ${displayAqi} (${policy.category.label})\n` +
           `• *सलाह:* ${
             policy.outdoorSafe
-              ? 'बाहरी गतिविधियों के लिए सामान्य दिन है। ' + policy.precautionGuidance
+              ? 'बाहरी गतिविधियों के लिए सामान्य दिन है। ' +
+                policy.precautionGuidance
               : 'बाहर जाना सीमित रखें। मास्क: ' + policy.maskGuidance
           }\n` +
           `• *सही समय:* ${windowText}\n` +
@@ -198,7 +224,8 @@ export function buildDeterministicBriefFallback(params: {
           `• *இன்றைய AQI:* ${displayAqi} (${policy.category.label})\n` +
           `• *ஆலோசனை:* ${
             policy.outdoorSafe
-              ? 'வெளிப்புற செயல்பாடுகளுக்கு சாதாரண நாள். ' + policy.precautionGuidance
+              ? 'வெளிப்புற செயல்பாடுகளுக்கு சாதாரண நாள். ' +
+                policy.precautionGuidance
               : 'வெளியில் செல்வதைக் குறைக்கவும். முகக்கவசம்: ' + policy.maskGuidance
           }\n` +
           `• *சிறந்த நேரம்:* ${windowText}\n` +

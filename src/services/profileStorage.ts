@@ -82,7 +82,8 @@ class LocalStorageProfileRepository implements ProfileRepository {
   }
 }
 
-export const profileRepository: ProfileRepository = new LocalStorageProfileRepository();
+export const profileRepository: ProfileRepository =
+  new LocalStorageProfileRepository();
 
 export const EMPTY_ONBOARDING_DRAFT: OnboardingDraft = {
   profession: null,

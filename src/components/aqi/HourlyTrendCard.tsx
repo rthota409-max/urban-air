@@ -27,14 +27,16 @@ export function HourlyTrendCard({
   const todayOnly = openMeteo.hourly.filter((p) =>
     p.timeIso.startsWith(todayStr)
   );
-  const baseHours = todayOnly.length > 0 ? todayOnly : openMeteo.hourly.slice(0, 24);
+  const baseHours =
+    todayOnly.length > 0 ? todayOnly : openMeteo.hourly.slice(0, 24);
   const samplePoints = baseHours.filter((_, idx) => idx % 2 === 0);
   const values = samplePoints.map(
     (p) => getHourlyPointAqi(p, aqiStandard) ?? 0
   );
   const maxVal = Math.max(100, ...values);
   const currentHour = new Date().getHours();
-  const standardLabel = aqiStandard === 'india_naqi' ? 'India NAQI' : 'US EPA AQI';
+  const standardLabel =
+    aqiStandard === 'india_naqi' ? 'India NAQI' : 'US EPA AQI';
 
   return (
     <section
@@ -47,7 +49,8 @@ export function HourlyTrendCard({
             Today&apos;s Hourly Trend &amp; Best Window
           </h2>
           <p className="text-xs text-[#444746]">
-            24-hour {standardLabel} curve from Open-Meteo showing how air quality shifts today
+            24-hour {standardLabel} curve from Open-Meteo showing how air
+            quality shifts today
           </p>
         </div>
 
@@ -104,9 +107,7 @@ export function HourlyTrendCard({
               <span
                 className={[
                   'text-[10px]',
-                  isNow
-                    ? 'font-semibold text-[#0B57D0]'
-                    : 'text-[#444746]',
+                  isNow ? 'font-semibold text-[#0B57D0]' : 'text-[#444746]',
                 ].join(' ')}
               >
                 {point.hourLabel}

@@ -32,8 +32,15 @@ describe('fetchCurrentAqi', () => {
             data: {
               aqi: 76,
               idx: 8190,
-              city: { geo: [12.91735, 77.62281], name: 'Silk Board, Bengaluru, India' },
-              time: { s: '2026-11-28 09:00:00', tz: '+05:30', iso: new Date().toISOString() },
+              city: {
+                geo: [12.91735, 77.62281],
+                name: 'Silk Board, Bengaluru, India',
+              },
+              time: {
+                s: '2026-11-28 09:00:00',
+                tz: '+05:30',
+                iso: new Date().toISOString(),
+              },
               iaqi: {},
             },
           }),
@@ -71,8 +78,15 @@ describe('fetchCurrentAqi', () => {
             data: {
               aqi: 36,
               idx: 12439,
-              city: { geo: [12.21041, 76.37376], name: 'Hebbal 1st Stage, Mysuru, India' },
-              time: { s: '2026-11-28 06:00:00', tz: '+05:30', iso: new Date().toISOString() },
+              city: {
+                geo: [12.21041, 76.37376],
+                name: 'Hebbal 1st Stage, Mysuru, India',
+              },
+              time: {
+                s: '2026-11-28 06:00:00',
+                tz: '+05:30',
+                iso: new Date().toISOString(),
+              },
               iaqi: {},
             },
           }),
@@ -103,18 +117,25 @@ describe('fetchCurrentAqi', () => {
       'fetch',
       vi.fn(
         async () =>
-          new Response(JSON.stringify({ status: 'error', data: 'Unknown station' }), {
-            status: 200,
-          })
+          new Response(
+            JSON.stringify({ status: 'error', data: 'Unknown station' }),
+            {
+              status: 200,
+            }
+          )
       )
     );
-    await expect(fetchCurrentAqi(makeLocation())).rejects.toThrow('Unknown station');
+    await expect(fetchCurrentAqi(makeLocation())).rejects.toThrow(
+      'Unknown station'
+    );
   });
 });
 
 describe('formatStationTimestamp stale-reading detection', () => {
   it('flags readings older than 3 hours as stale', () => {
-    const fiveHoursAgo = new Date(Date.now() - 5 * 60 * 60 * 1000).toISOString();
+    const fiveHoursAgo = new Date(
+      Date.now() - 5 * 60 * 60 * 1000
+    ).toISOString();
     const res = formatStationTimestamp(fiveHoursAgo, '9:00 AM');
     expect(res.isStale3h).toBe(true);
     expect(res.isDelayed).toBe(true);

@@ -8,7 +8,11 @@ import {
   RefreshCw,
   ShieldAlert,
 } from 'lucide-react';
-import type { AqiStandard, OpenMeteoHourlyPoint, WaqiData } from '../../types/aqi';
+import type {
+  AqiStandard,
+  OpenMeteoHourlyPoint,
+  WaqiData,
+} from '../../types/aqi';
 import type { UserProfile } from '../../types/profile';
 import {
   formatPollutantName,
@@ -80,7 +84,8 @@ export function AqiHeroCard({
   const CategoryIcon =
     category.severityLevel === 'good'
       ? CheckCircle2
-      : category.severityLevel === 'moderate' || category.severityLevel === 'sensitive'
+      : category.severityLevel === 'moderate' ||
+          category.severityLevel === 'sensitive'
         ? AlertTriangle
         : ShieldAlert;
 
@@ -118,7 +123,8 @@ export function AqiHeroCard({
               </span>
               {timestamp.isStale3h ? (
                 <span className="inline-flex items-center rounded-full bg-[#FEF7E0] px-2.5 py-0.5 text-[11px] font-medium text-[#B06000]">
-                  Last reading {timestamp.hoursAgo}h ago — live conditions may differ
+                  Last reading {timestamp.hoursAgo}h ago — live conditions may
+                  differ
                 </span>
               ) : timestamp.isDelayed ? (
                 <span className="inline-flex items-center rounded-full bg-[#FEF7E0] px-2.5 py-0.5 text-[11px] font-medium text-[#B06000]">
@@ -191,7 +197,10 @@ export function AqiHeroCard({
             </div>
 
             <div className="space-y-2 sm:border-l sm:border-[#E3E3E3] sm:pl-6">
-              <div className="relative flex flex-wrap items-center gap-2" ref={popoverRef}>
+              <div
+                className="relative flex flex-wrap items-center gap-2"
+                ref={popoverRef}
+              >
                 <button
                   type="button"
                   onClick={() => setShowRangePopover((v) => !v)}
@@ -233,7 +242,9 @@ export function AqiHeroCard({
                             />
                             {seg.label}
                           </span>
-                          <span className="text-[#444746]">{seg.rangeText}</span>
+                          <span className="text-[#444746]">
+                            {seg.rangeText}
+                          </span>
                         </li>
                       ))}
                     </ul>

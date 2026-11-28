@@ -1,10 +1,5 @@
 import { useEffect, useState } from 'react';
-import {
-  AlertCircle,
-  CheckCircle2,
-  Clock,
-  RefreshCw,
-} from 'lucide-react';
+import { AlertCircle, CheckCircle2, Clock, RefreshCw } from 'lucide-react';
 import {
   AQI_REFRESH_DELTA,
   type CachedAiAdvisory,
@@ -186,7 +181,9 @@ export function AiAdvisoryCard({
           disabled={isLoading || isCoolingDown}
           className="self-start px-3 py-1.5 text-xs sm:self-auto"
         >
-          <RefreshCw className={`h-3.5 w-3.5 ${isLoading ? 'animate-spin' : ''}`} />
+          <RefreshCw
+            className={`h-3.5 w-3.5 ${isLoading ? 'animate-spin' : ''}`}
+          />
           {isLoading
             ? 'Updating...'
             : isCoolingDown

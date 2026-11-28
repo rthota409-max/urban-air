@@ -36,10 +36,13 @@ export function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
     return profileRepository.getDraft() ?? EMPTY_ONBOARDING_DRAFT;
   });
   // Manual city fallback (shown if GPS is denied after finish)
-  const [manualLocation, setManualLocation] = useState<AutocompleteLocation | null>(null);
+  const [manualLocation, setManualLocation] =
+    useState<AutocompleteLocation | null>(null);
   const [locationDenied, setLocationDenied] = useState(false);
   const [cityQuery, setCityQuery] = useState('');
-  const [citySuggestions, setCitySuggestions] = useState<AutocompleteLocation[]>([]);
+  const [citySuggestions, setCitySuggestions] = useState<
+    AutocompleteLocation[]
+  >([]);
   const [isSearchingCity, setIsSearchingCity] = useState(false);
   const [isFinishing, setIsFinishing] = useState(false);
 
@@ -62,7 +65,10 @@ export function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
   const handleHealthToggle = (option: HealthSensitivity) => {
     updateDraft((prev) => ({
       ...prev,
-      healthSensitivities: toggleHealthSensitivity(prev.healthSensitivities, option),
+      healthSensitivities: toggleHealthSensitivity(
+        prev.healthSensitivities,
+        option
+      ),
     }));
   };
 
@@ -75,12 +81,17 @@ export function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
   const handleCitySearch = async (q: string) => {
     setCityQuery(q);
     setManualLocation(null);
-    if (q.trim().length < 2) { setCitySuggestions([]); return; }
+    if (q.trim().length < 2) {
+      setCitySuggestions([]);
+      return;
+    }
     setIsSearchingCity(true);
     try {
       const results = await searchLocationAutocomplete(q);
       setCitySuggestions(results);
-    } catch { /* ignore */ } finally {
+    } catch {
+      /* ignore */
+    } finally {
       setIsSearchingCity(false);
     }
   };
@@ -91,7 +102,10 @@ export function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
   };
 
   const handleBack = () => {
-    if (locationDenied) { setLocationDenied(false); return; }
+    if (locationDenied) {
+      setLocationDenied(false);
+      return;
+    }
     if (step <= 1 || isFinishing) return;
     setStep((s) => s - 1);
   };
@@ -235,7 +249,9 @@ export function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
                 Urban <span className="text-[#0B57D0]">Air</span>
               </span>
               <span className="text-xs font-medium text-[#444746]">
-                {locationDenied ? 'Set your city' : `Step ${step} of ${TOTAL_STEPS}`}
+                {locationDenied
+                  ? 'Set your city'
+                  : `Step ${step} of ${TOTAL_STEPS}`}
               </span>
             </div>
 
@@ -252,7 +268,8 @@ export function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
                       Enter your city
                     </h1>
                     <p className="text-sm leading-5 text-[#444746]">
-                      Location access was denied. Search for your city to get local air quality data.
+                      Location access was denied. Search for your city to get
+                      local air quality data.
                     </p>
                   </div>
 
@@ -269,7 +286,9 @@ export function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
                   </div>
 
                   {isSearchingCity && (
-                    <p className="text-xs text-[#444746]">Searching locations…</p>
+                    <p className="text-xs text-[#444746]">
+                      Searching locations…
+                    </p>
                   )}
 
                   {citySuggestions.length > 0 && !manualLocation && (
@@ -405,7 +424,11 @@ export function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
                 <Button
                   variant="primary"
                   onClick={handleFinish}
-                  disabled={locationDenied ? !manualLocation : (!canProceed || isFinishing)}
+                  disabled={
+                    locationDenied
+                      ? !manualLocation
+                      : !canProceed || isFinishing
+                  }
                 >
                   {isFinishing ? 'Getting location…' : 'Finish Setup'}
                 </Button>

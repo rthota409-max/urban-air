@@ -31,7 +31,8 @@ export type HealthSensitivity =
 
 export type LocationPreference = 'always' | 'while_using';
 
-export type GeolocationStatus = 'granted' | 'denied' | 'unavailable' | 'pending';
+export type GeolocationStatus =
+  'granted' | 'denied' | 'unavailable' | 'pending';
 
 export interface Coordinates {
   latitude: number;

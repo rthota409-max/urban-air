@@ -1,10 +1,8 @@
-import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   Check,
   Copy,
   ExternalLink,
-  Fan,
-  Home,
   Leaf,
   MessageCircle,
   RotateCcw,
@@ -13,7 +11,6 @@ import {
   Users,
   Volume2,
   VolumeX,
-  Wind,
 } from 'lucide-react';
 import {
   BRIEF_LANGUAGE_OPTIONS,
@@ -39,6 +36,11 @@ import {
   type RoutineSwapsState,
 } from '../../utils/routineImpact';
 import { Button } from '../ui/Button';
+import {
+  preprocessSpeechText,
+  renderWhatsAppPreview,
+} from './routineViewHelpers';
+import { ZeroCostIaqSection } from './ZeroCostIaqSection';
 
 interface RoutineImpactViewProps {
   profile: UserProfile;
@@ -47,31 +49,6 @@ interface RoutineImpactViewProps {
   bestWindow: BestOutdoorWindow | null;
   currentOpenMeteoPm25?: number | null;
   onTogglePurifier?: (hasPurifier: boolean) => void;
-}
-
-function renderWhatsAppPreview(text: string): ReactNode[] {
-  const parts = text.split(/(\*[^*\n]+\*)/g);
-  return parts.map((part, idx) => {
-    if (part.startsWith('*') && part.endsWith('*') && part.length > 2) {
-      return (
-        <strong key={idx} className="font-semibold text-[#1F1F1F]">
-          {part.slice(1, -1)}
-        </strong>
-      );
-    }
-    return <span key={idx}>{part}</span>;
-  });
-}
-
-function preprocessSpeechText(raw: string): string {
-  return raw
-    .replace(/µg\/m³/g, 'micrograms per cubic meter')
-    .replace(/\*/g, '')
-    .replace(/\bAQI\b/g, 'A Q I')
-    .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, '')
-    .replace(/[\uFE00-\uFE0F]/g, '')
-    .replace(/\s+/g, ' ')
-    .trim();
 }
 
 export function RoutineImpactView({
@@ -298,7 +275,9 @@ export function RoutineImpactView({
     window.speechSynthesis.cancel();
     setVoiceWarning(null);
 
-    const langMeta = BRIEF_LANGUAGE_OPTIONS.find((l) => l.id === briefLanguage)!;
+    const langMeta = BRIEF_LANGUAGE_OPTIONS.find(
+      (l) => l.id === briefLanguage
+    )!;
     const availableVoices =
       voices.length > 0 ? voices : window.speechSynthesis.getVoices();
 
@@ -351,7 +330,8 @@ export function RoutineImpactView({
                 Low-Emission Routine &amp; Direct Impact Simulator
               </h2>
               <p className="text-xs text-[#444746]">
-                Toggle everyday swaps to see real-time personal lung protection and RWA-scale emission reductions
+                Toggle everyday swaps to see real-time personal lung protection
+                and RWA-scale emission reductions
               </p>
             </div>
           </div>
@@ -462,7 +442,8 @@ export function RoutineImpactView({
             </div>
 
             <p className="mt-3 text-[11px] text-[#444746]">
-              Includes ambient outdoor air + typical indoor cooking &amp; sweeping PM2.5.
+              Includes ambient outdoor air + typical indoor cooking &amp;
+              sweeping PM2.5.
             </p>
           </div>
 
@@ -524,7 +505,8 @@ export function RoutineImpactView({
 
             {!community.hasEmissionSwaps && (
               <p className="mt-2.5 text-[11px] text-[#B06000]">
-                Enable Commute, Cooking, or Floor Cleaning swaps above to see RWA-scale neighborhood emission reductions.
+                Enable Commute, Cooking, or Floor Cleaning swaps above to see
+                RWA-scale neighborhood emission reductions.
               </p>
             )}
           </div>
@@ -589,145 +571,14 @@ export function RoutineImpactView({
       </section>
 
       {/* SECTION B: Personalized Indoor Air Quality (IAQ) Hacks */}
-      <section className="rounded-3xl border border-[#E3E3E3] bg-white p-6 sm:p-8">
-        <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
-          <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#D3E3FD] text-[#0B57D0]">
-              <Home className="h-5 w-5" />
-            </div>
-            <div>
-              <h2 className="text-lg font-medium text-[#1F1F1F]">
-                Personalized Indoor Air Quality (IAQ) Hacks
-              </h2>
-              <p className="text-xs text-[#444746]">
-                Select your home emission sources for deterministic, zero-cost fixes
-              </p>
-            </div>
-          </div>
-
-          {/* Inline Air Purifier Toggle Pill */}
-          <button
-            type="button"
-            role="switch"
-            aria-checked={hasPurifier}
-            onClick={handleTogglePurifier}
-            className={[
-              'inline-flex items-center gap-2 self-start rounded-full border px-3.5 py-1.5 text-xs font-medium transition-colors cursor-pointer sm:self-auto',
-              hasPurifier
-                ? 'border-[#0B57D0] bg-[#D3E3FD] text-[#041E49]'
-                : 'border-[#E3E3E3] bg-[#F8FAFD] text-[#444746] hover:bg-[#F0F4F9]',
-            ].join(' ')}
-          >
-            <Fan className="h-3.5 w-3.5" />
-            <span>I have an air purifier</span>
-            <span className="font-semibold">{hasPurifier ? 'ON' : 'OFF'}</span>
-          </button>
-        </div>
-
-        {/* 4-Chip Home Audit Selector */}
-        <div
-          role="group"
-          aria-label="Home emission sources"
-          className="mt-5 flex flex-wrap gap-2"
-        >
-          {HOME_AUDIT_HACKS.map((hack) => {
-            const active = selectedAuditIds.includes(hack.id);
-            return (
-              <button
-                key={hack.id}
-                type="button"
-                aria-pressed={active}
-                onClick={() => toggleAuditChip(hack.id)}
-                className={[
-                  'inline-flex items-center gap-1.5 rounded-full border px-3.5 py-2 text-xs font-medium transition-colors cursor-pointer',
-                  active
-                    ? 'border-[#0B57D0] bg-[#D3E3FD] text-[#041E49]'
-                    : 'border-[#E3E3E3] bg-white text-[#1F1F1F] hover:bg-[#F8FAFD]',
-                ].join(' ')}
-              >
-                {active && <Check className="h-3.5 w-3.5 text-[#0B57D0]" />}
-                {hack.label}
-              </button>
-            );
-          })}
-        </div>
-
-        {/* 1. ₹0 Immediate Household Fixes */}
-        <div className="mt-6 space-y-3">
-          <h3 className="text-xs font-semibold uppercase tracking-wider text-[#444746]">
-            ₹0 Immediate Household Fixes
-          </h3>
-          {selectedHacks.length === 0 ? (
-            <p className="rounded-2xl border border-[#E3E3E3] bg-[#F8FAFD] p-4 text-xs text-[#444746]">
-              Select one or more indoor sources above to see targeted ₹0 fixes.
-            </p>
-          ) : (
-            <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-              {selectedHacks.map((hack) => (
-                <div
-                  key={hack.id}
-                  className="rounded-2xl border border-[#E3E3E3] bg-[#F8FAFD] p-4"
-                >
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="text-sm font-semibold text-[#1F1F1F]">
-                      {hack.hackTitle}
-                    </span>
-                    <span className="rounded-full bg-[#E6F4EA] px-2.5 py-0.5 text-[11px] font-medium text-[#137333]">
-                      {hack.reductionBadge}
-                    </span>
-                  </div>
-                  <p className="mt-1.5 text-xs leading-relaxed text-[#444746]">
-                    {hack.hackDetail}
-                  </p>
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
-
-        {/* 2. Low-Cost DIY Clean Air Alternative (prominent when no purifier) */}
-        {!hasPurifier && (
-          <div className="mt-5 rounded-2xl border border-[#0B57D0]/35 bg-[#D3E3FD]/35 p-5">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <h3 className="text-sm font-semibold text-[#041E49]">
-                Low-Cost DIY Clean Air Alternative (₹1,500–₹2,000 vs ₹15,000)
-              </h3>
-              <span className="rounded-full bg-white px-2.5 py-0.5 text-[11px] font-medium text-[#0B57D0]">
-                Saves ~₹13,000
-              </span>
-            </div>
-            <p className="mt-1.5 text-xs leading-relaxed text-[#1F1F1F]">
-              Tape a standard <strong>MERV-13 / HEPA replacement filter</strong> (₹700–₹900) onto the intake side of a regular 12-inch box or table fan (₹900–₹1,100) using cardboard shrouds and masking tape (mini Corsi-Rosenthal setup). It delivers comparable clean air delivery in a bedroom at roughly 1/8th the cost of a ₹15,000 commercial purifier.
-            </p>
-          </div>
-        )}
-
-        {/* 3. Smart Ventilation Rule */}
-        <div
-          className={[
-            'mt-5 flex items-start gap-3 rounded-2xl border p-4',
-            ventilationGuide.isHighPollution
-              ? 'border-[#F2B8B5] bg-[#FCE8E6]/60'
-              : 'border-[#E3E3E3] bg-[#E6F4EA]/55',
-          ].join(' ')}
-        >
-          <Wind
-            className={`mt-0.5 h-4 w-4 shrink-0 ${
-              ventilationGuide.isHighPollution
-                ? 'text-[#B3261E]'
-                : 'text-[#137333]'
-            }`}
-          />
-          <div>
-            <p className="text-sm font-semibold text-[#1F1F1F]">
-              Smart Ventilation Rule: {ventilationGuide.title}
-            </p>
-            <p className="mt-0.5 text-xs leading-relaxed text-[#444746]">
-              {ventilationGuide.detail}
-            </p>
-          </div>
-        </div>
-      </section>
+      <ZeroCostIaqSection
+        hasPurifier={hasPurifier}
+        onTogglePurifier={handleTogglePurifier}
+        selectedAuditIds={selectedAuditIds}
+        onToggleAuditChip={toggleAuditChip}
+        selectedHacks={selectedHacks}
+        ventilationGuide={ventilationGuide}
+      />
 
       {/* SECTION C: Family & Community Smog Brief (WhatsApp + Audio) */}
       <section className="rounded-3xl border border-[#E3E3E3] bg-white p-6 sm:p-8">
@@ -790,7 +641,8 @@ export function RoutineImpactView({
 
         {briefStale && briefText && (
           <p className="mt-3 text-xs text-[#B06000]">
-            City or language changed — click &quot;Generate Family / RWA Brief&quot; to update.
+            City or language changed — click &quot;Generate Family / RWA
+            Brief&quot; to update.
           </p>
         )}
 

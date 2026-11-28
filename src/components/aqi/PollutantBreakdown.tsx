@@ -13,7 +13,9 @@ export function PollutantBreakdown({
   dominantPollutant,
 }: PollutantBreakdownProps) {
   const [openTooltipKey, setOpenTooltipKey] = useState<string | null>(null);
-  const available = POLLUTANT_LIST.filter((meta) => iaqi[meta.key] !== undefined);
+  const available = POLLUTANT_LIST.filter(
+    (meta) => iaqi[meta.key] !== undefined
+  );
 
   if (available.length === 0) return null;
 
@@ -33,7 +35,10 @@ export function PollutantBreakdown({
           const val = iaqi[meta.key]!.v;
           const isDominant =
             dominantPollutant?.toLowerCase() === meta.key.toLowerCase();
-          const percent = Math.min(Math.max((val / meta.maxScale) * 100, 4), 100);
+          const percent = Math.min(
+            Math.max((val / meta.maxScale) * 100, 4),
+            100
+          );
           const category = getAqiCategory(val);
           const tooltipOpen = openTooltipKey === meta.key;
 
@@ -72,7 +77,9 @@ export function PollutantBreakdown({
                       </span>
                     )}
                   </div>
-                  <p className="mt-0.5 text-xs text-[#444746]">{meta.fullName}</p>
+                  <p className="mt-0.5 text-xs text-[#444746]">
+                    {meta.fullName}
+                  </p>
                 </div>
 
                 <div className="shrink-0 text-right">

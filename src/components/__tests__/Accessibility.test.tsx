@@ -5,6 +5,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { WaqiData } from '../../types/aqi';
 import type { UserProfile } from '../../types/profile';
 import { AqiHeroCard } from '../aqi/AqiHeroCard';
+import { ForecastSection } from '../aqi/ForecastSection';
 import { Header } from '../layout/Header';
 import { OnboardingFlow } from '../onboarding/OnboardingFlow';
 import { RoutineImpactView } from '../routine/RoutineImpactView';
@@ -119,13 +120,49 @@ describe('Accessibility (vitest-axe & keyboard)', () => {
       />
     );
 
-    const locationBtn = screen.getByRole('button', { name: /Change location/i });
+    const locationBtn = screen.getByRole('button', {
+      name: /Change location/i,
+    });
     await user.click(locationBtn);
-    expect(screen.getByRole('dialog', { name: /Switch city/i })).toBeInTheDocument();
+    expect(
+      screen.getByRole('dialog', { name: /Switch city/i })
+    ).toBeInTheDocument();
 
     fireEvent.keyDown(window, { key: 'Escape' });
     expect(
       screen.queryByRole('dialog', { name: /Switch city/i })
     ).not.toBeInTheDocument();
+  });
+
+  it('Header has zero axe accessibility violations', async () => {
+    const { container } = render(
+      <Header
+        fullName="Riya Sharma"
+        onOpenProfile={vi.fn()}
+        activeTab="overview"
+        onSelectTab={vi.fn()}
+        theme="light"
+        onToggleTheme={vi.fn()}
+        activeCityLabel="Mysuru"
+        onSelectCityLocation={vi.fn()}
+      />
+    );
+    const results = await axe(container);
+    expect(results.violations).toEqual([]);
+  });
+
+  it('ForecastSection has zero axe accessibility violations', async () => {
+    const { container } = render(
+      <ForecastSection
+        pm25Forecast={[
+          { day: '2026-11-28', min: 25, avg: 45, max: 70 },
+          { day: '2026-11-29', min: 30, avg: 55, max: 85 },
+        ]}
+        openMeteo={null}
+        aqiStandard="us_epa"
+      />
+    );
+    const results = await axe(container);
+    expect(results.violations).toEqual([]);
   });
 });

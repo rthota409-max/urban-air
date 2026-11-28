@@ -81,9 +81,11 @@ urban-air/
 │   ├── services/              # WAQI, Open-Meteo, Geoapify, unified Gemini client, storage repositories
 │   ├── utils/
 │   │   ├── aqiPolicy.ts       # Single source of truth deterministic AQI & ventilation policy engine
-│   │   ├── aqiAdvisory.ts     # US EPA <-> India NAQI conversions & WHO pollutant metadata
+│   │   ├── aqiAdvisory.ts     # Category metadata, quick action chips & WHO pollutant limits
+│   │   ├── aqiScales.ts       # US EPA <-> India NAQI conversions & 5-day forecast helpers
 │   │   └── routineImpact.ts   # Inhaled PM2.5, Berkeley Earth & RWA community emission formulas
 │   └── types/                 # TypeScript interfaces for AQI, profile, and hospitals
+├── tests/                     # Server-side /api/gemini unit & rate-limit tests
 └── vercel.json                # SPA rewrite rules preserving /api/* serverless routes
 ```
 
@@ -141,9 +143,13 @@ urban-air/
 Urban Air includes a deterministic Vitest + React Testing Library suite covering AQI policy bands, routine impact calculations, WAQI station distance resolution, `/api/gemini` proxy security/fallback, and core UI flows:
 
 ```bash
-# Run all unit & component tests
+# Run all unit, accessibility & component tests
 npm test
 
 # Run tests with coverage report
 npm run test:coverage
+
+# Check linting & formatting
+npm run lint
+npm run format:check
 ```

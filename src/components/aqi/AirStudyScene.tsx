@@ -110,10 +110,42 @@ export function AirStudyScene({ aqi, standard }: AirStudySceneProps) {
 
           {/* Canopy Back Layer */}
           <g className="ua-leaf-sway-b">
-            <circle cx="192" cy="68" r="24" fill={leafDark} stroke={ink} strokeOpacity="0.3" strokeWidth="1.1" />
-            <circle cx="226" cy="44" r="29" fill={leafDark} stroke={ink} strokeOpacity="0.3" strokeWidth="1.1" />
-            <circle cx="264" cy="48" r="27" fill={leafDark} stroke={ink} strokeOpacity="0.3" strokeWidth="1.1" />
-            <circle cx="286" cy="70" r="21" fill={leafDark} stroke={ink} strokeOpacity="0.3" strokeWidth="1.1" />
+            <circle
+              cx="192"
+              cy="68"
+              r="24"
+              fill={leafDark}
+              stroke={ink}
+              strokeOpacity="0.3"
+              strokeWidth="1.1"
+            />
+            <circle
+              cx="226"
+              cy="44"
+              r="29"
+              fill={leafDark}
+              stroke={ink}
+              strokeOpacity="0.3"
+              strokeWidth="1.1"
+            />
+            <circle
+              cx="264"
+              cy="48"
+              r="27"
+              fill={leafDark}
+              stroke={ink}
+              strokeOpacity="0.3"
+              strokeWidth="1.1"
+            />
+            <circle
+              cx="286"
+              cy="70"
+              r="21"
+              fill={leafDark}
+              stroke={ink}
+              strokeOpacity="0.3"
+              strokeWidth="1.1"
+            />
           </g>
 
           {/* Canopy Mid & Highlight Layers */}
@@ -121,9 +153,27 @@ export function AirStudyScene({ aqi, standard }: AirStudySceneProps) {
             <circle cx="204" cy="60" r="21" fill={leafMid} />
             <circle cx="242" cy="36" r="25" fill={leafMid} />
             <circle cx="272" cy="58" r="22" fill={leafMid} />
-            <circle cx="224" cy="56" r="19" fill={leafLight} fillOpacity="0.92" />
-            <circle cx="256" cy="46" r="19" fill={leafLight} fillOpacity="0.92" />
-            <circle cx="280" cy="66" r="14" fill={leafLight} fillOpacity="0.88" />
+            <circle
+              cx="224"
+              cy="56"
+              r="19"
+              fill={leafLight}
+              fillOpacity="0.92"
+            />
+            <circle
+              cx="256"
+              cy="46"
+              r="19"
+              fill={leafLight}
+              fillOpacity="0.92"
+            />
+            <circle
+              cx="280"
+              cy="66"
+              r="14"
+              fill={leafLight}
+              fillOpacity="0.88"
+            />
           </g>
 
           {/* Drifting leaves */}
@@ -219,8 +269,22 @@ export function AirStudyScene({ aqi, standard }: AirStudySceneProps) {
           strokeWidth="1.2"
           strokeLinejoin="round"
         />
-        <line x1="62.5" y1="184.5" x2="75.5" y2="184.5" stroke="#0B57D0" strokeWidth="1.4" />
-        <line x1="80.5" y1="184.5" x2="93.5" y2="184.5" stroke="#0B57D0" strokeWidth="1.4" />
+        <line
+          x1="62.5"
+          y1="184.5"
+          x2="75.5"
+          y2="184.5"
+          stroke="#0B57D0"
+          strokeWidth="1.4"
+        />
+        <line
+          x1="80.5"
+          y1="184.5"
+          x2="93.5"
+          y2="184.5"
+          stroke="#0B57D0"
+          strokeWidth="1.4"
+        />
 
         {/* Cozy Hoodie Torso (straight-on front view) */}
         <path
@@ -237,15 +301,47 @@ export function AirStudyScene({ aqi, standard }: AirStudySceneProps) {
           strokeWidth="1.2"
           strokeLinecap="round"
         />
-        <line x1="73" y1="128" x2="73" y2="138" stroke={ink} strokeOpacity="0.55" strokeWidth="1.1" strokeLinecap="round" />
-        <line x1="83" y1="128" x2="83" y2="138" stroke={ink} strokeOpacity="0.55" strokeWidth="1.1" strokeLinecap="round" />
+        <line
+          x1="73"
+          y1="128"
+          x2="73"
+          y2="138"
+          stroke={ink}
+          strokeOpacity="0.55"
+          strokeWidth="1.1"
+          strokeLinecap="round"
+        />
+        <line
+          x1="83"
+          y1="128"
+          x2="83"
+          y2="138"
+          stroke={ink}
+          strokeOpacity="0.55"
+          strokeWidth="1.1"
+          strokeLinecap="round"
+        />
 
         {/* Short Neck */}
         <rect x="73" y="114" width="10" height="10" rx="4" fill="#F2C8B0" />
 
         {/* Ears (symmetrical eye-level) */}
-        <circle cx="60" cy="100" r="3.4" fill="#F2C8B0" stroke={ink} strokeWidth="1.1" />
-        <circle cx="96" cy="100" r="3.4" fill="#F2C8B0" stroke={ink} strokeWidth="1.1" />
+        <circle
+          cx="60"
+          cy="100"
+          r="3.4"
+          fill="#F2C8B0"
+          stroke={ink}
+          strokeWidth="1.1"
+        />
+        <circle
+          cx="96"
+          cy="100"
+          r="3.4"
+          fill="#F2C8B0"
+          stroke={ink}
+          strokeWidth="1.1"
+        />
 
         {/* Head (Clean symmetrical eye-level oval) */}
         <rect
@@ -260,8 +356,22 @@ export function AirStudyScene({ aqi, standard }: AirStudySceneProps) {
         />
 
         {/* Soft Cheek Blush */}
-        <ellipse cx="68" cy="104" rx="3" ry="1.6" fill="#F09E8C" fillOpacity="0.38" />
-        <ellipse cx="88" cy="104" rx="3" ry="1.6" fill="#F09E8C" fillOpacity="0.38" />
+        <ellipse
+          cx="68"
+          cy="104"
+          rx="3"
+          ry="1.6"
+          fill="#F09E8C"
+          fillOpacity="0.38"
+        />
+        <ellipse
+          cx="88"
+          cy="104"
+          rx="3"
+          ry="1.6"
+          fill="#F09E8C"
+          fillOpacity="0.38"
+        />
 
         {/* Clean Symmetrical Fluffy Hair (moves gently in the wind) */}
         <g className="ua-hair-sway" style={{ animationDuration: hairSpeed }}>
@@ -288,22 +398,57 @@ export function AirStudyScene({ aqi, standard }: AirStudySceneProps) {
             <ellipse cx="85" cy="99" rx="2.1" ry="2.7" fill={ink} />
             <circle cx="71.7" cy="98" r="0.8" fill="#FFFFFF" />
             <circle cx="85.7" cy="98" r="0.8" fill="#FFFFFF" />
-            <path d="M68 94 Q71 92.8 74 94" stroke={ink} strokeWidth="1.1" strokeLinecap="round" />
-            <path d="M82 94 Q85 92.8 88 94" stroke={ink} strokeWidth="1.1" strokeLinecap="round" />
+            <path
+              d="M68 94 Q71 92.8 74 94"
+              stroke={ink}
+              strokeWidth="1.1"
+              strokeLinecap="round"
+            />
+            <path
+              d="M82 94 Q85 92.8 88 94"
+              stroke={ink}
+              strokeWidth="1.1"
+              strokeLinecap="round"
+            />
           </>
         ) : (
           <>
-            <path d="M68 99 Q71 97.5 74 99" stroke={ink} strokeWidth="1.5" strokeLinecap="round" />
-            <path d="M82 99 Q85 97.5 88 99" stroke={ink} strokeWidth="1.5" strokeLinecap="round" />
-            <path d="M68 94.5 L74 93.5" stroke={ink} strokeWidth="1.1" strokeLinecap="round" />
-            <path d="M88 94.5 L82 93.5" stroke={ink} strokeWidth="1.1" strokeLinecap="round" />
+            <path
+              d="M68 99 Q71 97.5 74 99"
+              stroke={ink}
+              strokeWidth="1.5"
+              strokeLinecap="round"
+            />
+            <path
+              d="M82 99 Q85 97.5 88 99"
+              stroke={ink}
+              strokeWidth="1.5"
+              strokeLinecap="round"
+            />
+            <path
+              d="M68 94.5 L74 93.5"
+              stroke={ink}
+              strokeWidth="1.1"
+              strokeLinecap="round"
+            />
+            <path
+              d="M88 94.5 L82 93.5"
+              stroke={ink}
+              strokeWidth="1.1"
+              strokeLinecap="round"
+            />
           </>
         )}
 
         {/* Mouth or Protective Mask */}
         {needsMask ? (
           <g>
-            <path d="M61 102 L67 105 M95 102 L89 105" stroke="#FFFFFF" strokeWidth="1.1" strokeLinecap="round" />
+            <path
+              d="M61 102 L67 105 M95 102 L89 105"
+              stroke="#FFFFFF"
+              strokeWidth="1.1"
+              strokeLinecap="round"
+            />
             <path
               d="M66 104 C72 102 84 102 90 104 L88.5 113.5 C83 116 73 116 67.5 113.5 Z"
               fill="#FFFFFF"
@@ -312,11 +457,29 @@ export function AirStudyScene({ aqi, standard }: AirStudySceneProps) {
             />
           </g>
         ) : isGood ? (
-          <path d="M74 107.5 Q78 110 82 107.5" stroke="#9E6250" strokeWidth="1.3" strokeLinecap="round" />
+          <path
+            d="M74 107.5 Q78 110 82 107.5"
+            stroke="#9E6250"
+            strokeWidth="1.3"
+            strokeLinecap="round"
+          />
         ) : isModerate ? (
-          <line x1="74.5" y1="108" x2="81.5" y2="108" stroke="#9E6250" strokeWidth="1.3" strokeLinecap="round" />
+          <line
+            x1="74.5"
+            y1="108"
+            x2="81.5"
+            y2="108"
+            stroke="#9E6250"
+            strokeWidth="1.3"
+            strokeLinecap="round"
+          />
         ) : (
-          <path d="M74.5 109 Q78 107 81.5 109" stroke="#9E6250" strokeWidth="1.3" strokeLinecap="round" />
+          <path
+            d="M74.5 109 Q78 107 81.5 109"
+            stroke="#9E6250"
+            strokeWidth="1.3"
+            strokeLinecap="round"
+          />
         )}
 
         {/* Straight-on Eye-Level Study Desk */}
@@ -331,23 +494,101 @@ export function AirStudyScene({ aqi, standard }: AirStudySceneProps) {
           strokeWidth="1.3"
         />
         {/* Desk Legs */}
-        <rect x="30" y="159" width="6.5" height="27" rx="1.5" fill="#D4B290" stroke={ink} strokeWidth="1.2" />
-        <rect x="123.5" y="159" width="6.5" height="27" rx="1.5" fill="#D4B290" stroke={ink} strokeWidth="1.2" />
+        <rect
+          x="30"
+          y="159"
+          width="6.5"
+          height="27"
+          rx="1.5"
+          fill="#D4B290"
+          stroke={ink}
+          strokeWidth="1.2"
+        />
+        <rect
+          x="123.5"
+          y="159"
+          width="6.5"
+          height="27"
+          rx="1.5"
+          fill="#D4B290"
+          stroke={ink}
+          strokeWidth="1.2"
+        />
 
         {/* Desk Lamp (Left side) */}
-        <line x1="36" y1="150" x2="36" y2="132" stroke={ink} strokeWidth="1.5" strokeLinecap="round" />
-        <line x1="36" y1="132" x2="46" y2="126" stroke={ink} strokeWidth="1.5" strokeLinecap="round" />
-        <path d="M43 123 L52 128 L47 134 L40 129 Z" fill="#E5C9A8" stroke={ink} strokeWidth="1.1" strokeLinejoin="round" />
+        <line
+          x1="36"
+          y1="150"
+          x2="36"
+          y2="132"
+          stroke={ink}
+          strokeWidth="1.5"
+          strokeLinecap="round"
+        />
+        <line
+          x1="36"
+          y1="132"
+          x2="46"
+          y2="126"
+          stroke={ink}
+          strokeWidth="1.5"
+          strokeLinecap="round"
+        />
+        <path
+          d="M43 123 L52 128 L47 134 L40 129 Z"
+          fill="#E5C9A8"
+          stroke={ink}
+          strokeWidth="1.1"
+          strokeLinejoin="round"
+        />
 
         {/* Tiny Potted Plant */}
-        <path d="M113 142 L123 142 L121.5 150 L114.5 150 Z" fill="#C98D74" stroke={ink} strokeWidth="1.1" />
-        <circle cx="118" cy="138.5" r="4" fill={leafDark} stroke={ink} strokeWidth="1" />
+        <path
+          d="M113 142 L123 142 L121.5 150 L114.5 150 Z"
+          fill="#C98D74"
+          stroke={ink}
+          strokeWidth="1.1"
+        />
+        <circle
+          cx="118"
+          cy="138.5"
+          r="4"
+          fill={leafDark}
+          stroke={ink}
+          strokeWidth="1"
+        />
 
         {/* Open Study Book & Hands */}
-        <path d="M62 150 L77.5 145 L78 150 Z" fill="#FFFFFF" stroke={ink} strokeWidth="1.1" strokeLinejoin="round" />
-        <path d="M94 150 L78.5 145 L78 150 Z" fill="#FFFFFF" stroke={ink} strokeWidth="1.1" strokeLinejoin="round" />
-        <circle cx="62" cy="149" r="3.4" fill="#FAD8C0" stroke={ink} strokeWidth="1.1" />
-        <circle cx="94" cy="149" r="3.4" fill="#FAD8C0" stroke={ink} strokeWidth="1.1" />
+        <path
+          d="M62 150 L77.5 145 L78 150 Z"
+          fill="#FFFFFF"
+          stroke={ink}
+          strokeWidth="1.1"
+          strokeLinejoin="round"
+        />
+        <path
+          d="M94 150 L78.5 145 L78 150 Z"
+          fill="#FFFFFF"
+          stroke={ink}
+          strokeWidth="1.1"
+          strokeLinejoin="round"
+        />
+        <circle
+          cx="62"
+          cy="149"
+          r="3.4"
+          fill="#FAD8C0"
+          stroke={ink}
+          strokeWidth="1.1"
+        />
+        <circle
+          cx="94"
+          cy="149"
+          r="3.4"
+          fill="#FAD8C0"
+          stroke={ink}
+          strokeWidth="1.1"
+        />
       </svg>
     </div>
   );

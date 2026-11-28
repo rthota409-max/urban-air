@@ -111,7 +111,9 @@ describe('AppFlows component integration', () => {
     render(<OnboardingFlow onComplete={onComplete} />);
 
     // Step 1: Profession
-    await user.click(screen.getByRole('radio', { name: /Office \/ Indoor Worker/i }));
+    await user.click(
+      screen.getByRole('radio', { name: /Office \/ Indoor Worker/i })
+    );
     await user.click(screen.getByRole('button', { name: 'Next' }));
 
     // Step 2: Household (marital status + commute mode + home air purifier)
@@ -121,7 +123,9 @@ describe('AppFlows component integration', () => {
     await user.click(screen.getByRole('button', { name: 'Next' }));
 
     // Step 3: Health
-    await user.click(screen.getByRole('checkbox', { name: /None of the above/i }));
+    await user.click(
+      screen.getByRole('checkbox', { name: /None of the above/i })
+    );
     await user.click(screen.getByRole('button', { name: 'Next' }));
 
     // Step 4: Personal Details — missing age keeps Finish Setup disabled
@@ -194,7 +198,9 @@ describe('AppFlows component integration', () => {
     );
 
     // Floor Cleaning starts ON by default; turning it OFF shows the 0-emission-swaps hint
-    const cleaningSwitch = screen.getByRole('switch', { name: /Floor Cleaning/i });
+    const cleaningSwitch = screen.getByRole('switch', {
+      name: /Floor Cleaning/i,
+    });
     await user.click(cleaningSwitch);
     expect(
       screen.getByText(/Enable Commute, Cooking, or Floor Cleaning/i)
@@ -206,7 +212,9 @@ describe('AppFlows component integration', () => {
     // 120 families * 125 kg CO2 = 15,000
     expect(screen.getByText('15,000')).toBeInTheDocument();
 
-    const purifierSwitch = screen.getByRole('switch', { name: /I have an air purifier/i });
+    const purifierSwitch = screen.getByRole('switch', {
+      name: /I have an air purifier/i,
+    });
     await user.click(purifierSwitch);
     expect(onTogglePurifier).toHaveBeenCalledWith(true);
   });

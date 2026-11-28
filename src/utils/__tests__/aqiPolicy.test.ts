@@ -65,16 +65,26 @@ describe('computeDeterministicAqiPolicy', () => {
   it('never uses "No restrictions" or "Safe for all" when user has Asthma or sensitive conditions at AQI 0-50', () => {
     const asthmaProfile = makeProfile({ healthSensitivities: ['Asthma'] });
     const policy = computeDeterministicAqiPolicy(35, 'us_epa', asthmaProfile);
-    expect(policy.outdoorGuidance).toBe('Generally low risk — watch for symptoms');
+    expect(policy.outdoorGuidance).toBe(
+      'Generally low risk — watch for symptoms'
+    );
     expect(policy.precautionGuidance).toBe('Low risk — keep inhaler handy');
-    expect(policy.outdoorGuidance.toLowerCase()).not.toContain('completely safe');
+    expect(policy.outdoorGuidance.toLowerCase()).not.toContain(
+      'completely safe'
+    );
     expect(policy.precautionGuidance).not.toBe('No restrictions');
 
     const heartProfile = makeProfile({
       healthSensitivities: ['Heart / Cardiovascular Condition'],
     });
-    const heartPolicy = computeDeterministicAqiPolicy(0, 'us_epa', heartProfile);
-    expect(heartPolicy.precautionGuidance).toBe('Generally low risk — watch for symptoms');
+    const heartPolicy = computeDeterministicAqiPolicy(
+      0,
+      'us_epa',
+      heartProfile
+    );
+    expect(heartPolicy.precautionGuidance).toBe(
+      'Generally low risk — watch for symptoms'
+    );
   });
 
   it('evaluates US EPA AQI boundary values (50, 100, 150, 200, 300, 500)', () => {
@@ -141,14 +151,16 @@ describe('computeDeterministicAqiPolicy', () => {
       computeDeterministicAqiPolicy(180, 'us_epa', withPurifier).ventilationRule
     ).toBe('Keep closed + purify');
     expect(
-      computeDeterministicAqiPolicy(180, 'us_epa', withoutPurifier).ventilationRule
+      computeDeterministicAqiPolicy(180, 'us_epa', withoutPurifier)
+        .ventilationRule
     ).toBe('Keep closed');
 
     expect(
       computeDeterministicAqiPolicy(320, 'us_epa', withPurifier).ventilationRule
     ).toBe('Keep sealed + purify');
     expect(
-      computeDeterministicAqiPolicy(320, 'us_epa', withoutPurifier).ventilationRule
+      computeDeterministicAqiPolicy(320, 'us_epa', withoutPurifier)
+        .ventilationRule
     ).toBe('Keep sealed');
   });
 
@@ -188,6 +200,8 @@ describe('getBestVentilationWindow', () => {
     const hourly = makeTodayHourly(Array.from({ length: 24 }, () => 220));
     const win = getBestVentilationWindow(hourly, 240, 'us_epa');
     expect(win?.isHighPollution).toBe(true);
-    expect(win?.summaryText).toContain('Keep windows closed & wear N95 outdoors');
+    expect(win?.summaryText).toContain(
+      'Keep windows closed & wear N95 outdoors'
+    );
   });
 });

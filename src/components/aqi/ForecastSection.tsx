@@ -33,7 +33,8 @@ export function ForecastSection({
   openMeteo,
   aqiStandard,
 }: ForecastSectionProps) {
-  const standardLabel = aqiStandard === 'india_naqi' ? 'India NAQI' : 'US EPA AQI';
+  const standardLabel =
+    aqiStandard === 'india_naqi' ? 'India NAQI' : 'US EPA AQI';
 
   const openMeteoDays =
     openMeteo && openMeteo.hourly.length > 0

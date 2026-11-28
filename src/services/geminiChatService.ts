@@ -2,12 +2,12 @@ import { NONE_HEALTH_OPTION } from '../constants/onboardingOptions';
 import type { AqiStandard, BestOutdoorWindow, WaqiData } from '../types/aqi';
 import type { MedicalFacility } from '../types/hospital';
 import type { UserProfile } from '../types/profile';
-import {
-  formatPollutantName,
-  getDisplayAqi,
-} from '../utils/aqiAdvisory';
+import { formatPollutantName, getDisplayAqi } from '../utils/aqiAdvisory';
 import { computeDeterministicAqiPolicy } from '../utils/aqiPolicy';
-import { callGeminiWithFallback, streamGeminiWithFallback } from './geminiClient';
+import {
+  callGeminiWithFallback,
+  streamGeminiWithFallback,
+} from './geminiClient';
 
 const CHATS_STORAGE_KEY = 'urban_air.chat_sessions.v2';
 const ACTIVE_CHAT_ID_KEY = 'urban_air.active_chat_id.v2';
@@ -137,6 +137,7 @@ class LocalStorageChatRepository implements ChatRepository {
 
 export const chatRepository: ChatRepository = new LocalStorageChatRepository();
 
+/** Derives a concise sidebar title from the user's opening chat message. */
 export function generateChatTitle(firstMessage: string): string {
   const cleaned = firstMessage.trim().replace(/\s+/g, ' ');
   if (!cleaned) return 'New chat';
@@ -144,6 +145,7 @@ export function generateChatTitle(firstMessage: string): string {
   return `${cleaned.slice(0, 35).trimEnd()}…`;
 }
 
+/** Creates an empty, timestamped chat session ready for localStorage persistence. */
 export function createNewChatSession(): ChatSession {
   const now = new Date().toISOString();
   return {
@@ -184,17 +186,16 @@ function buildSystemInstruction(
     .filter(Boolean)
     .join(', ');
 
-  const sensitivities =
-    profile.healthSensitivities.includes(NONE_HEALTH_OPTION)
-      ? 'None reported'
-      : profile.healthSensitivities.join(', ');
+  const sensitivities = profile.healthSensitivities.includes(NONE_HEALTH_OPTION)
+    ? 'None reported'
+    : profile.healthSensitivities.join(', ');
 
   const household =
     profile.profession === 'Student'
       ? `Student (Outdoor sports/activities: ${profile.outdoorSports ?? 'Not specified'})`
       : profile.maritalStatus === 'Married'
         ? `Married, Has children: ${profile.hasChildren ?? 'Not specified'}`
-        : profile.maritalStatus ?? 'Not specified';
+        : (profile.maritalStatus ?? 'Not specified');
 
   const commuteLine = profile.commuteMode ?? 'Not specified';
   const purifierLine = profile.hasAirPurifier ?? 'Not specified';
@@ -257,6 +258,10 @@ RESPONSE STYLE:
 - Do not use emojis or markdown # headings.`;
 }
 
+/**
+ * Streams a multi-turn Urban Air Assistant reply grounded in live AQI,
+ * user profile, ventilation window, and nearest emergency hospital.
+ */
 export async function streamUrbanAirChatMessage(
   history: ChatMessage[],
   userText: string,
@@ -307,6 +312,7 @@ export async function streamUrbanAirChatMessage(
   );
 }
 
+/** Non-streaming fallback wrapper for Urban Air Assistant chat replies. */
 export async function sendUrbanAirChatMessage(
   history: ChatMessage[],
   userText: string,

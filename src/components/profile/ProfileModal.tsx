@@ -379,11 +379,13 @@ export function ProfileModal({
                     <p className="text-sm font-medium text-[#1F1F1F]">
                       {locationMeta?.title}
                     </p>
-                    {(profile.location.stationName || profile.location.city) && (
+                    {(profile.location.stationName ||
+                      profile.location.city) && (
                       <p className="text-xs text-[#1F1F1F]">
                         Active station:{' '}
                         <span className="font-medium">
-                          {profile.location.stationName || profile.location.city}
+                          {profile.location.stationName ||
+                            profile.location.city}
                         </span>
                       </p>
                     )}
@@ -410,7 +412,8 @@ export function ProfileModal({
                 <p className="flex items-start gap-2 text-xs text-[#444746]">
                   <Lock className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#0B57D0]" />
                   <span>
-                    Your health and location preferences are stored locally in your browser and can be edited or cleared anytime.
+                    Your health and location preferences are stored locally in
+                    your browser and can be edited or cleared anytime.
                   </span>
                 </p>
 
@@ -563,7 +566,8 @@ export function ProfileModal({
                     )}
                     {!householdValid && (
                       <p className="text-xs text-[#B3261E]">
-                        Please complete your marital status and children selection.
+                        Please complete your marital status and children
+                        selection.
                       </p>
                     )}
                   </div>
@@ -590,7 +594,8 @@ export function ProfileModal({
                     </div>
                     {!householdValid && (
                       <p className="text-xs text-[#B3261E]">
-                        Please select whether you participate in outdoor sports or activities.
+                        Please select whether you participate in outdoor sports
+                        or activities.
                       </p>
                     )}
                   </div>
@@ -626,7 +631,10 @@ export function ProfileModal({
                         label={option}
                         selected={form.hasAirPurifier === option}
                         onClick={() =>
-                          setForm((prev) => ({ ...prev, hasAirPurifier: option }))
+                          setForm((prev) => ({
+                            ...prev,
+                            hasAirPurifier: option,
+                          }))
                         }
                         fullWidth
                       />
@@ -662,7 +670,8 @@ export function ProfileModal({
                 </div>
                 {!healthValid && (
                   <p className="text-xs text-[#B3261E]">
-                    Select at least one option (or &quot;None of the above&quot;).
+                    Select at least one option (or &quot;None of the
+                    above&quot;).
                   </p>
                 )}
               </section>

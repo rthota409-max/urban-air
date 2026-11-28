@@ -62,7 +62,8 @@ export function StepLocationAccess({
             Enable location for local air quality
           </h1>
           <p className="text-sm leading-5 text-[#444746]">
-            Choose how Urban Air accesses your location to show accurate neighborhood AQI.
+            Choose how Urban Air accesses your location to show accurate
+            neighborhood AQI.
           </p>
         </div>
       </div>

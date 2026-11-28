@@ -49,7 +49,9 @@ describe('calculatePersonalImpact', () => {
     const withoutPurifier = calculatePersonalImpact(60, NO_SWAPS, false);
     const withPurifier = calculatePersonalImpact(60, NO_SWAPS, true);
 
-    expect(withPurifier.afterUgPerDay).toBeLessThan(withoutPurifier.afterUgPerDay);
+    expect(withPurifier.afterUgPerDay).toBeLessThan(
+      withoutPurifier.afterUgPerDay
+    );
     expect(withPurifier.savedUgPerDay).toBeGreaterThan(0);
   });
 });

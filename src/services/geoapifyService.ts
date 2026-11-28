@@ -1,10 +1,9 @@
-import type {
-  MedicalCategoryFilter,
-  MedicalFacility,
-} from '../types/hospital';
+import type { MedicalCategoryFilter, MedicalFacility } from '../types/hospital';
 
 export function getGeoapifyApiKey(): string {
-  return (import.meta.env.VITE_GEOAPIFY_API_KEY as string | undefined)?.trim() ?? '';
+  return (
+    (import.meta.env.VITE_GEOAPIFY_API_KEY as string | undefined)?.trim() ?? ''
+  );
 }
 
 const CATEGORY_MAP: Record<MedicalCategoryFilter, string> = {
@@ -58,7 +57,11 @@ export async function reverseGeocodeCity(
     if (!res.ok) return null;
     const json = (await res.json()) as {
       features?: Array<{
-        properties?: { city?: string; county?: string; state_district?: string };
+        properties?: {
+          city?: string;
+          county?: string;
+          state_district?: string;
+        };
       }>;
     };
     const props = json.features?.[0]?.properties;
@@ -160,7 +163,9 @@ export function isNarrowSpecialtyFacility(facility: MedicalFacility): boolean {
   return NARROW_SPECIALTY_KEYWORDS.some((kw) => lower.includes(kw));
 }
 
-export function isGeneralOrEmergencyHospital(facility: MedicalFacility): boolean {
+export function isGeneralOrEmergencyHospital(
+  facility: MedicalFacility
+): boolean {
   if (facility.type !== 'Hospital') return false;
   if (isNarrowSpecialtyFacility(facility)) return false;
   return true;
@@ -301,7 +306,11 @@ export async function fetchNearbyMedicalCare(params: {
 
   for (const feature of features) {
     const props = feature.properties;
-    if (!props || typeof props.lat !== 'number' || typeof props.lon !== 'number') {
+    if (
+      !props ||
+      typeof props.lat !== 'number' ||
+      typeof props.lon !== 'number'
+    ) {
       continue;
     }
 
@@ -314,15 +323,16 @@ export async function fetchNearbyMedicalCare(params: {
 
     seenIds.add(id);
 
-    const categoriesList = Array.isArray(props.categories) ? props.categories : [];
+    const categoriesList = Array.isArray(props.categories)
+      ? props.categories
+      : [];
     const isHospital = categoriesList.includes('healthcare.hospital');
 
     const candidate: MedicalFacility = {
       id,
       name: rawName || 'Unnamed Medical Center',
       address: props.formatted || props.address_line2 || '',
-      distanceMeters:
-        typeof props.distance === 'number' ? props.distance : 0,
+      distanceMeters: typeof props.distance === 'number' ? props.distance : 0,
       lat: props.lat,
       lng: props.lon,
       type: isHospital ? 'Hospital' : 'Clinic',

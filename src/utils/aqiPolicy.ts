@@ -52,24 +52,28 @@ export function getBestVentilationWindow(
   // Scope strictly to today's local hours so 5-day forecast hours don't bleed into today's window
   const todayStr = getLocalDateKey();
   const todayPoints = hourlyData.filter((p) => p.timeIso.startsWith(todayStr));
-  const todayHours = todayPoints.length > 0 ? todayPoints : hourlyData.slice(0, 24);
+  const todayHours =
+    todayPoints.length > 0 ? todayPoints : hourlyData.slice(0, 24);
 
   const nowHour = new Date().getHours();
   const remainingDaytime = todayHours
     .filter((p) => p.hour24 >= Math.max(6, nowHour) && p.hour24 <= 20)
     .map((p) => ({ point: p, val: getHourlyPointAqi(p, standard) }))
-    .filter((item): item is { point: OpenMeteoHourlyPoint; val: number } =>
-      typeof item.val === 'number'
+    .filter(
+      (item): item is { point: OpenMeteoHourlyPoint; val: number } =>
+        typeof item.val === 'number'
     );
 
   const fallbackDaytime = todayHours
     .filter((p) => p.hour24 >= 6 && p.hour24 <= 20)
     .map((p) => ({ point: p, val: getHourlyPointAqi(p, standard) }))
-    .filter((item): item is { point: OpenMeteoHourlyPoint; val: number } =>
-      typeof item.val === 'number'
+    .filter(
+      (item): item is { point: OpenMeteoHourlyPoint; val: number } =>
+        typeof item.val === 'number'
     );
 
-  const pool = remainingDaytime.length >= 2 ? remainingDaytime : fallbackDaytime;
+  const pool =
+    remainingDaytime.length >= 2 ? remainingDaytime : fallbackDaytime;
   if (pool.length < 2) return null;
 
   const windowSize = pool.length >= 3 ? 3 : 2;
@@ -163,11 +167,14 @@ export function computeDeterministicAqiPolicy(
       maskGuidance: 'Optional',
       outdoorGuidance: 'Check local haze',
       ventilationRule: 'Normal ventilation',
-      precautionGuidance: hasAsthma
-        ? 'Keep inhaler handy'
-        : 'Monitor symptoms',
+      precautionGuidance: hasAsthma ? 'Keep inhaler handy' : 'Monitor symptoms',
       quickActions: [
-        { id: 'outdoor', label: 'Outdoor Activity', value: 'Check local haze', tone: 'caution' },
+        {
+          id: 'outdoor',
+          label: 'Outdoor Activity',
+          value: 'Check local haze',
+          tone: 'caution',
+        },
         { id: 'mask', label: 'Mask', value: 'Optional', tone: 'caution' },
         { id: 'windows', label: 'Windows', value: 'Normal', tone: 'good' },
         {
@@ -341,10 +348,22 @@ export function computeDeterministicAqiPolicy(
       maskGuidance: 'N95 / KN95 outdoors',
       outdoorGuidance: 'Limit exercise',
       ventilationRule: hasPurifier ? 'Keep closed + purify' : 'Keep closed',
-      precautionGuidance: hasAsthma ? 'Keep inhaler ready' : 'Prefer indoor air',
+      precautionGuidance: hasAsthma
+        ? 'Keep inhaler ready'
+        : 'Prefer indoor air',
       quickActions: [
-        { id: 'outdoor', label: 'Outdoor Activity', value: 'Limit exercise', tone: 'alert' },
-        { id: 'mask', label: 'Mask', value: 'N95 / KN95 outdoors', tone: 'alert' },
+        {
+          id: 'outdoor',
+          label: 'Outdoor Activity',
+          value: 'Limit exercise',
+          tone: 'alert',
+        },
+        {
+          id: 'mask',
+          label: 'Mask',
+          value: 'N95 / KN95 outdoors',
+          tone: 'alert',
+        },
         {
           id: 'windows',
           label: 'Windows',
@@ -377,8 +396,18 @@ export function computeDeterministicAqiPolicy(
     ventilationRule: hasPurifier ? 'Keep sealed + purify' : 'Keep sealed',
     precautionGuidance: hasAsthma ? 'Keep inhaler ready' : 'Avoid all exertion',
     quickActions: [
-      { id: 'outdoor', label: 'Outdoor Activity', value: 'Stay indoors', tone: 'alert' },
-      { id: 'mask', label: 'Mask', value: 'N95 required outside', tone: 'alert' },
+      {
+        id: 'outdoor',
+        label: 'Outdoor Activity',
+        value: 'Stay indoors',
+        tone: 'alert',
+      },
+      {
+        id: 'mask',
+        label: 'Mask',
+        value: 'N95 required outside',
+        tone: 'alert',
+      },
       {
         id: 'windows',
         label: 'Windows',

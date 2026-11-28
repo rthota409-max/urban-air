@@ -25,9 +25,12 @@ async function fetchFeedByUid(
   signal?: AbortSignal
 ): Promise<WaqiData | null> {
   try {
-    const res = await fetch(`${WAQI_BASE_URL}/feed/@${uid}/?token=${WAQI_TOKEN}`, {
-      signal,
-    });
+    const res = await fetch(
+      `${WAQI_BASE_URL}/feed/@${uid}/?token=${WAQI_TOKEN}`,
+      {
+        signal,
+      }
+    );
     if (!res.ok) return null;
     const json = (await res.json()) as WaqiApiResponse;
     if (json.status !== 'ok' || typeof json.data === 'string') return null;
@@ -61,7 +64,12 @@ async function findCloserStation(
       };
       if (json.status === 'ok' && Array.isArray(json.data)) {
         for (const s of json.data) {
-          if (s.aqi && s.aqi !== '-' && Number.isFinite(s.lat) && Number.isFinite(s.lon)) {
+          if (
+            s.aqi &&
+            s.aqi !== '-' &&
+            Number.isFinite(s.lat) &&
+            Number.isFinite(s.lon)
+          ) {
             candidates.push({
               uid: s.uid,
               distKm: haversineKm(lat, lng, s.lat, s.lon),
@@ -91,7 +99,12 @@ async function findCloserStation(
         if (json.status === 'ok' && Array.isArray(json.data)) {
           for (const s of json.data) {
             const geo = s.station?.geo;
-            if (s.aqi && s.aqi !== '-' && Array.isArray(geo) && geo.length === 2) {
+            if (
+              s.aqi &&
+              s.aqi !== '-' &&
+              Array.isArray(geo) &&
+              geo.length === 2
+            ) {
               candidates.push({
                 uid: s.uid,
                 distKm: haversineKm(lat, lng, geo[0], geo[1]),
