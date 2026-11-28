@@ -63,7 +63,7 @@ export function Header({
   theme,
   onToggleTheme,
   activeCityLabel,
-  activeAqi,
+  activeAqi: _activeAqi,
   onSelectCityLocation,
   onSelectPresetCity,
   onUseGpsLocation,
@@ -110,8 +110,8 @@ export function Header({
   return (
     <header className="sticky top-0 z-30 border-b border-[#E3E3E3] bg-white/95 backdrop-blur-xs">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-2 px-3 sm:px-6">
-        {/* Left: Wordmark + Compact AQI Badge when not on Overview */}
-        <div className="flex min-w-0 shrink-0 items-center gap-2.5">
+        {/* Left: Wordmark */}
+        <div className="flex min-w-0 shrink-0 items-center">
           <button
             type="button"
             onClick={() => onSelectTab('overview')}
@@ -119,19 +119,6 @@ export function Header({
           >
             Urban <span className="font-semibold text-[#0B57D0]">Air</span>
           </button>
-
-          {activeTab !== 'overview' &&
-            activeCityLabel &&
-            activeAqi !== undefined &&
-            activeAqi !== null && (
-              <span className="animate-reveal hidden shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-[#E3E3E3] bg-[#F0F4F9] px-2.5 py-1 text-xs font-medium text-[#1F1F1F] lg:inline-flex">
-                <span className="max-w-[120px] truncate">{activeCityLabel}</span>
-                <span className="text-[#444746]">·</span>
-                <span className="whitespace-nowrap font-semibold text-[#0B57D0]">
-                  {activeAqi} AQI
-                </span>
-              </span>
-            )}
         </div>
 
         {/* Center: Slide Navigation (Desktop & Laptop 1024px+) */}

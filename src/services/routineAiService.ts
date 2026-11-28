@@ -248,6 +248,18 @@ export async function generateFamilyCommunityBrief(params: {
         ? `Family household (children: ${profile.hasChildren ?? 'No'})`
         : 'Household commuter';
 
+  const isCleanAir = typeof displayAqi === 'number' && displayAqi <= 50;
+  const ventilationGuidance =
+    isCleanAir && bestWindow
+      ? `Air is clean right now; ${bestWindow.startLabel} – ${bestWindow.endLabel} is also a good ventilation window. Keep windows open for fresh airflow.`
+      : isCleanAir
+        ? 'Air is clean right now; keep windows open for fresh airflow.'
+        : bestWindow && !bestWindow.isHighPollution
+          ? `${bestWindow.startLabel} – ${bestWindow.endLabel} (avg ~${bestWindow.avgAqi}) is a good ventilation window.`
+          : bestWindow
+            ? `${bestWindow.startLabel} – ${bestWindow.endLabel} is the lowest-pollution window (avg ~${bestWindow.avgAqi}); ${policy.ventilationRule}.`
+            : policy.ventilationRule;
+
   const prompt = `Create a concise, WhatsApp-ready Family & Apartment/RWA Air Quality Brief for ${aqiData.city.name}.
 ${languageRule}
 
@@ -257,9 +269,12 @@ MANDATORY POLICY FACTS (DO NOT CONTRADICT THESE IN ANY LANGUAGE):
 - Outdoor Safe: ${policy.outdoorSafe ? 'YES — normal outdoor routine is fine' : 'NO — limit outdoor exposure'} (${policy.outdoorGuidance})
 - Mask Required: ${policy.maskRequired ? `YES (${policy.maskGuidance})` : `NO (${policy.maskGuidance})`}
 - Precaution: ${policy.precautionGuidance}
-- Ventilation Window: ${bestWindow ? bestWindow.summaryText : policy.ventilationRule}
+- Ventilation Guidance: ${ventilationGuidance}
 - Top Action: ${activeSwaps[0] || 'Damp mopping (pocha) & kitchen exhaust pre-run'}
 - Household: ${household} (${profile.healthSensitivities.join(', ')})
+
+CRITICAL RULE:
+- NEVER say "Avoid opening windows" or "Keep windows closed" during a clean/low-pollution window or when AQI <= 50.
 
 Formatting rules:
 - Use single asterisks *bold* ONLY (never **double asterisks**).

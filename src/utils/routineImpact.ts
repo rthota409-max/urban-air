@@ -303,7 +303,7 @@ export function buildSmartVentilationGuidance(
 
   return {
     title: `20-minute safe window flush (${bestWindow.startLabel} – ${bestWindow.endLabel})`,
-    detail: `Open opposite windows for 20 minutes during today's cleanest window (${bestWindow.summaryText}) to lower trapped indoor CO₂ fatigue without raising indoor PM2.5.`,
+    detail: `Open opposite windows for 20 minutes during today's cleanest window — ${bestWindow.startLabel} to ${bestWindow.endLabel}, avg ~${bestWindow.avgAqi} — to lower trapped indoor CO₂ fatigue without raising indoor PM2.5.`,
     isHighPollution: false,
   };
 }
