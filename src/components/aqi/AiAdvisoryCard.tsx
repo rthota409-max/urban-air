@@ -4,7 +4,6 @@ import {
   CheckCircle2,
   Clock,
   RefreshCw,
-  Sparkles,
 } from 'lucide-react';
 import {
   AQI_REFRESH_DELTA,
@@ -22,108 +21,105 @@ interface AiAdvisoryCardProps {
 
 const REFRESH_COOLDOWN_MS = 5000;
 
+function SnapFingersIcon({ active }: { active: boolean }) {
+  return (
+    <svg
+      viewBox="0 0 48 48"
+      className="h-8 w-8"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      aria-hidden="true"
+    >
+      {/* Snap Sparkles */}
+      <g className={active ? 'ua-snap-spark' : ''}>
+        <line
+          x1="28"
+          y1="6"
+          x2="28"
+          y2="11"
+          stroke="#0B57D0"
+          strokeWidth="2.2"
+          strokeLinecap="round"
+        />
+        <line
+          x1="36"
+          y1="9"
+          x2="32.5"
+          y2="12.5"
+          stroke="#0B57D0"
+          strokeWidth="2.2"
+          strokeLinecap="round"
+        />
+        <line
+          x1="39"
+          y1="17"
+          x2="34"
+          y2="17"
+          stroke="#34A853"
+          strokeWidth="2.2"
+          strokeLinecap="round"
+        />
+        <line
+          x1="21"
+          y1="9"
+          x2="24"
+          y2="12.5"
+          stroke="#FBBC04"
+          strokeWidth="2.2"
+          strokeLinecap="round"
+        />
+      </g>
+
+      {/* Minimalist Snapping Hand */}
+      <g className={active ? 'ua-snap-hand' : ''}>
+        <rect
+          x="16"
+          y="24"
+          width="15"
+          height="15"
+          rx="6"
+          fill="#F5CCA8"
+          stroke="#0B57D0"
+          strokeWidth="1.5"
+        />
+        <path
+          d="M21 24 L20 14 C20 12.5 22.5 12.5 22.8 14 L24 24"
+          fill="#F5CCA8"
+          stroke="#0B57D0"
+          strokeWidth="1.4"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+        <path
+          d="M25 25 L29 16 C29.8 14.8 31.8 15.8 31 17.2 L27 26"
+          fill="#F5CCA8"
+          stroke="#0B57D0"
+          strokeWidth="1.4"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+        <path
+          d="M16 30 L12 24 C11.2 22.8 13 21.6 14 22.8 L17.5 27"
+          fill="#F5CCA8"
+          stroke="#0B57D0"
+          strokeWidth="1.4"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      </g>
+    </svg>
+  );
+}
+
 function SnapFingersLoader() {
   return (
-    <div className="flex items-center gap-4 py-3">
-      <div className="relative flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#D3E3FD]/70">
-        <svg
-          viewBox="0 0 48 48"
-          className="h-10 w-10"
-          fill="none"
-          xmlns="http://www.w3.org/2000/svg"
-          aria-hidden="true"
-        >
-          {/* Snap Sparkles */}
-          <g className="ua-snap-spark">
-            <line
-              x1="28"
-              y1="6"
-              x2="28"
-              y2="11"
-              stroke="#0B57D0"
-              strokeWidth="2.2"
-              strokeLinecap="round"
-            />
-            <line
-              x1="36"
-              y1="9"
-              x2="32.5"
-              y2="12.5"
-              stroke="#0B57D0"
-              strokeWidth="2.2"
-              strokeLinecap="round"
-            />
-            <line
-              x1="39"
-              y1="17"
-              x2="34"
-              y2="17"
-              stroke="#34A853"
-              strokeWidth="2.2"
-              strokeLinecap="round"
-            />
-            <line
-              x1="21"
-              y1="9"
-              x2="24"
-              y2="12.5"
-              stroke="#FBBC04"
-              strokeWidth="2.2"
-              strokeLinecap="round"
-            />
-          </g>
-
-          {/* Minimalist Snapping Hand */}
-          <g className="ua-snap-hand">
-            {/* Palm */}
-            <rect
-              x="16"
-              y="24"
-              width="15"
-              height="15"
-              rx="6"
-              fill="#F5CCA8"
-              stroke="#0B57D0"
-              strokeWidth="1.5"
-            />
-            {/* Index finger */}
-            <path
-              d="M21 24 L20 14 C20 12.5 22.5 12.5 22.8 14 L24 24"
-              fill="#F5CCA8"
-              stroke="#0B57D0"
-              strokeWidth="1.4"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-            {/* Thumb & Middle finger snapping */}
-            <path
-              d="M25 25 L29 16 C29.8 14.8 31.8 15.8 31 17.2 L27 26"
-              fill="#F5CCA8"
-              stroke="#0B57D0"
-              strokeWidth="1.4"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-            <path
-              d="M16 30 L12 24 C11.2 22.8 13 21.6 14 22.8 L17.5 27"
-              fill="#F5CCA8"
-              stroke="#0B57D0"
-              strokeWidth="1.4"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </g>
-        </svg>
-      </div>
-
-      <div className="space-y-1">
-        <p className="text-sm font-medium text-[#1F1F1F]">
-          Snapping together your personalized advice...
-        </p>
-        <p className="text-xs text-[#444746]">
-          Calibrating routine, health profile, and live AQI
-        </p>
-      </div>
+    <div className="py-1">
+      <p className="text-sm font-medium text-[#1F1F1F]">
+        Snapping together your personalized advice...
+      </p>
+      <p className="text-xs text-[#444746]">
+        Calibrating routine, health profile, and live AQI
+      </p>
     </div>
   );
 }
@@ -169,8 +165,8 @@ export function AiAdvisoryCard({
     >
       <div className="relative z-10 flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
         <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#D3E3FD] text-[#0B57D0]">
-            <Sparkles className="h-4 w-4" />
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#D3E3FD]">
+            <SnapFingersIcon active={isLoading} />
           </div>
           <div>
             <h2 className="text-base font-medium text-[#1F1F1F]">
