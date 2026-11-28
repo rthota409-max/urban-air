@@ -18,7 +18,8 @@ const TAB_ORDER: Record<AppSectionTab, number> = {
   overview: 0,
   assistant: 1,
   forecast: 2,
-  hospitals: 3,
+  routine: 3,
+  hospitals: 4,
 };
 
 export function App() {
@@ -193,6 +194,18 @@ export function App() {
     );
   };
 
+  const handleTogglePurifier = (hasPurifier: boolean) => {
+    if (!profile) return;
+    const now = new Date().toISOString();
+    const updated: UserProfile = {
+      ...profile,
+      hasAirPurifier: hasPurifier ? 'Yes' : 'No',
+      updatedAt: now,
+    };
+    profileRepository.saveProfile(updated);
+    setProfile(updated);
+  };
+
   const dismissToast = useCallback(() => {
     setToastMessage(null);
   }, []);
@@ -224,6 +237,7 @@ export function App() {
         activeTab={activeTab}
         slideDirection={slideDirection}
         onSelectTab={handleSelectTab}
+        onTogglePurifier={handleTogglePurifier}
         onResolvedLocationMeta={handleResolvedLocationMeta}
         onHeaderSummaryChange={setHeaderSummary}
       />

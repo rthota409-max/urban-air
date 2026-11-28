@@ -19,6 +19,7 @@
     "vite": "^8.4.0"
   },
   "dependencies": {
+    "@google/genai": "^3.6.1",
     "leaflet": "^1.9.4",
     "lucide-react": "^1.82.0",
     "react": "^19.3.1",

@@ -4,6 +4,7 @@ import {
   ChevronDown,
   Hospital,
   LayoutDashboard,
+  Leaf,
   LocateFixed,
   MapPin,
   MessageSquare,
@@ -21,7 +22,12 @@ import {
 } from '../../services/geoapifyService';
 import type { ThemeMode } from '../../types/profile';
 
-export type AppSectionTab = 'overview' | 'assistant' | 'forecast' | 'hospitals';
+export type AppSectionTab =
+  | 'overview'
+  | 'assistant'
+  | 'forecast'
+  | 'routine'
+  | 'hospitals';
 
 interface HeaderProps {
   fullName: string;
@@ -45,6 +51,7 @@ const NAV_TABS: ReadonlyArray<{
   { id: 'overview', label: 'Overview', Icon: LayoutDashboard },
   { id: 'assistant', label: 'Assistant', Icon: MessageSquare },
   { id: 'forecast', label: 'Forecast', Icon: Activity },
+  { id: 'routine', label: 'Routine & Impact', Icon: Leaf },
   { id: 'hospitals', label: 'Hospitals', Icon: Hospital },
 ];
 
@@ -130,7 +137,7 @@ export function Header({
         {/* Center: Slide Navigation (Desktop & Tablet) */}
         <nav
           aria-label="Page sections"
-          className="hidden shrink-0 items-center gap-1 md:flex"
+          className="hidden shrink-0 items-center gap-0.5 md:flex lg:gap-1"
         >
           {NAV_TABS.map(({ id, label, Icon }) => {
             const active = activeTab === id;
@@ -140,7 +147,7 @@ export function Header({
                 type="button"
                 onClick={() => onSelectTab(id)}
                 className={[
-                  'inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-medium transition-colors duration-150 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0B57D0]',
+                  'inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1.5 text-xs font-medium transition-colors duration-150 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0B57D0] lg:px-3',
                   active
                     ? 'bg-[#D3E3FD] text-[#041E49]'
                     : 'text-[#444746] hover:bg-[#F0F4F9] hover:text-[#1F1F1F]',
@@ -160,7 +167,7 @@ export function Header({
               <button
                 type="button"
                 onClick={() => setSwitcherOpen((o) => !o)}
-                className="inline-flex max-w-[160px] items-center gap-1.5 rounded-full border border-[#E3E3E3] bg-[#F8FAFD] px-2.5 py-1.5 text-xs font-medium text-[#1F1F1F] transition-colors hover:bg-[#F0F4F9] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0B57D0]"
+                className="inline-flex max-w-[125px] items-center gap-1.5 rounded-full border border-[#E3E3E3] bg-[#F8FAFD] px-2.5 py-1.5 text-xs font-medium text-[#1F1F1F] transition-colors hover:bg-[#F0F4F9] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0B57D0] lg:max-w-[160px]"
               >
                 <MapPin className="h-3.5 w-3.5 shrink-0 text-[#0B57D0]" />
                 <span className="truncate">
@@ -284,7 +291,7 @@ export function Header({
       {/* Mobile Slide Bar */}
       <nav
         aria-label="Mobile sections"
-        className="flex items-center justify-around border-t border-[#E3E3E3] bg-white px-2 py-1.5 md:hidden"
+        className="flex items-center gap-1 overflow-x-auto border-t border-[#E3E3E3] bg-white px-2 py-1.5 md:hidden"
       >
         {NAV_TABS.map(({ id, label, Icon }) => {
           const active = activeTab === id;
@@ -294,13 +301,13 @@ export function Header({
               type="button"
               onClick={() => onSelectTab(id)}
               className={[
-                'inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer',
+                'inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer',
                 active
                   ? 'bg-[#D3E3FD] text-[#041E49]'
                   : 'text-[#444746] hover:bg-[#F0F4F9]',
               ].join(' ')}
             >
-              <Icon className="h-3.5 w-3.5" />
+              <Icon className="h-3.5 w-3.5 shrink-0" />
               <span>{label}</span>
             </button>
           );

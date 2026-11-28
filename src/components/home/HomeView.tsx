@@ -39,6 +39,7 @@ import { HourlyTrendCard } from '../aqi/HourlyTrendCard';
 import { PollutantBreakdown } from '../aqi/PollutantBreakdown';
 import { NearbyHospitalsSection } from '../hospitals/NearbyHospitalsSection';
 import type { AppSectionTab } from '../layout/Header';
+import { RoutineImpactView } from '../routine/RoutineImpactView';
 import { Button } from '../ui/Button';
 
 interface HomeViewProps {
@@ -46,6 +47,7 @@ interface HomeViewProps {
   activeTab: AppSectionTab;
   slideDirection: 'left' | 'right';
   onSelectTab: (tab: AppSectionTab) => void;
+  onTogglePurifier?: (hasPurifier: boolean) => void;
   onResolvedLocationMeta?: (meta: {
     city: string;
     stationName: string;
@@ -65,6 +67,7 @@ export function HomeView({
   activeTab,
   slideDirection,
   onSelectTab,
+  onTogglePurifier,
   onResolvedLocationMeta,
   onHeaderSummaryChange,
 }: HomeViewProps) {
@@ -505,6 +508,21 @@ export function HomeView({
                   todayHourlySummary={todayHourlySummary}
                 />
               </>
+            )}
+
+            {activeTab === 'routine' && (
+              <RoutineImpactView
+                profile={profile}
+                aqiData={result.data}
+                aqiStandard={aqiStandard}
+                bestWindow={bestWindow}
+                currentOpenMeteoPm25={
+                  openMeteo?.hourly.find(
+                    (p) => p.hour24 === new Date().getHours()
+                  )?.pm25 ?? null
+                }
+                onTogglePurifier={onTogglePurifier}
+              />
             )}
 
             {activeTab === 'hospitals' && (

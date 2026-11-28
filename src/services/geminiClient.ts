@@ -1,11 +1,4 @@
-const GEMINI_API_KEY =
-  (import.meta.env.VITE_GEMINI_API_KEY as string | undefined)?.trim() ?? '';
-
-const GEMINI_MODEL_CHAIN = [
-  'gemini-2.5-flash',
-  'gemini-2.5-flash-lite',
-] as const;
-
+const GEMINI_PROXY_URL = '/api/gemini';
 const BACKOFF_DELAYS_MS = [1000, 2000] as const;
 const AI_TIMEOUT_MS = 12000;
 
@@ -57,25 +50,10 @@ function createLinkedTimeoutSignal(
   };
 }
 
-function withNoThinkingConfig(
-  requestBody: Record<string, unknown>
-): Record<string, unknown> {
-  const existingGenConfig =
-    (requestBody.generationConfig as Record<string, unknown> | undefined) ?? {};
-  return {
-    ...requestBody,
-    generationConfig: {
-      ...existingGenConfig,
-      thinkingConfig: { thinkingBudget: 0 },
-    },
-  };
-}
-
 export async function callGeminiWithFallback(
   requestBody: Record<string, unknown>,
   externalSignal?: AbortSignal
 ): Promise<string> {
-  const bodyWithNoThinking = withNoThinkingConfig(requestBody);
   let lastTransientStatus = 0;
 
   for (let attempt = 0; attempt <= BACKOFF_DELAYS_MS.length; attempt++) {
@@ -83,48 +61,40 @@ export async function callGeminiWithFallback(
       await waitWithSignal(BACKOFF_DELAYS_MS[attempt - 1], externalSignal);
     }
 
-    for (const model of GEMINI_MODEL_CHAIN) {
-      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${GEMINI_API_KEY}`;
-      const linked = createLinkedTimeoutSignal(AI_TIMEOUT_MS, externalSignal);
+    const linked = createLinkedTimeoutSignal(AI_TIMEOUT_MS, externalSignal);
 
-      try {
-        const response = await fetch(endpoint, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          signal: linked.signal,
-          body: JSON.stringify(bodyWithNoThinking),
-        });
+    try {
+      const response = await fetch(GEMINI_PROXY_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        signal: linked.signal,
+        body: JSON.stringify({
+          model: 'gemini-2.5-flash',
+          stream: false,
+          ...requestBody,
+        }),
+      });
 
-        if (
-          response.status === 429 ||
-          response.status === 404 ||
-          response.status === 503
-        ) {
-          lastTransientStatus = response.status;
-          continue;
-        }
-
-        if (!response.ok) {
-          throw new Error('Urban Air Assistant is temporarily unavailable.');
-        }
-
-        const payload = (await response.json()) as {
-          candidates?: Array<{
-            content?: {
-              parts?: Array<{ text?: string }>;
-            };
-          }>;
-        };
-
-        const text = payload.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
-        if (!text) {
-          throw new Error('Urban Air Assistant returned an empty response.');
-        }
-
-        return text;
-      } finally {
-        linked.cleanup();
+      if (response.status === 429 || response.status === 503) {
+        lastTransientStatus = response.status;
+        continue;
       }
+
+      if (!response.ok) {
+        throw new Error('Urban Air Assistant is temporarily unavailable.');
+      }
+
+      const payload = (await response.json()) as { text?: string; error?: string };
+      const text = payload.text?.trim();
+      if (!text) {
+        throw new Error(
+          payload.error || 'Urban Air Assistant returned an empty response.'
+        );
+      }
+
+      return text;
+    } finally {
+      linked.cleanup();
     }
   }
 
@@ -140,7 +110,6 @@ export async function streamGeminiWithFallback(
   onChunk: (partialFullText: string) => void,
   externalSignal?: AbortSignal
 ): Promise<string> {
-  const bodyWithNoThinking = withNoThinkingConfig(requestBody);
   let lastTransientStatus = 0;
 
   for (let attempt = 0; attempt <= BACKOFF_DELAYS_MS.length; attempt++) {
@@ -148,83 +117,83 @@ export async function streamGeminiWithFallback(
       await waitWithSignal(BACKOFF_DELAYS_MS[attempt - 1], externalSignal);
     }
 
-    for (const model of GEMINI_MODEL_CHAIN) {
-      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${model}:streamGenerateContent?alt=sse&key=${GEMINI_API_KEY}`;
-      const linked = createLinkedTimeoutSignal(AI_TIMEOUT_MS, externalSignal);
+    const linked = createLinkedTimeoutSignal(AI_TIMEOUT_MS, externalSignal);
 
-      try {
-        const response = await fetch(endpoint, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          signal: linked.signal,
-          body: JSON.stringify(bodyWithNoThinking),
-        });
+    try {
+      const response = await fetch(GEMINI_PROXY_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        signal: linked.signal,
+        body: JSON.stringify({
+          model: 'gemini-2.5-flash',
+          stream: true,
+          ...requestBody,
+        }),
+      });
 
-        if (
-          response.status === 429 ||
-          response.status === 404 ||
-          response.status === 503
-        ) {
-          lastTransientStatus = response.status;
-          continue;
-        }
+      if (response.status === 429 || response.status === 503) {
+        lastTransientStatus = response.status;
+        continue;
+      }
 
-        if (!response.ok || !response.body) {
-          throw new Error('Urban Air Assistant is temporarily unavailable.');
-        }
+      if (!response.ok || !response.body) {
+        throw new Error('Urban Air Assistant is temporarily unavailable.');
+      }
 
-        const reader = response.body.getReader();
-        const decoder = new TextDecoder('utf-8');
-        let buffer = '';
-        let fullText = '';
-        let firstTokenSeen = false;
+      const reader = response.body.getReader();
+      const decoder = new TextDecoder('utf-8');
+      let buffer = '';
+      let fullText = '';
+      let firstTokenSeen = false;
 
-        while (true) {
-          const { value, done } = await reader.read();
-          if (done) break;
+      while (true) {
+        const { value, done } = await reader.read();
+        if (done) break;
 
-          buffer += decoder.decode(value, { stream: true });
-          const lines = buffer.split(/\r?\n/);
-          buffer = lines.pop() ?? '';
+        buffer += decoder.decode(value, { stream: true });
+        const lines = buffer.split(/\r?\n/);
+        buffer = lines.pop() ?? '';
 
-          for (const rawLine of lines) {
-            const line = rawLine.trim();
-            if (!line.startsWith('data:')) continue;
-            const jsonStr = line.slice(5).trim();
-            if (!jsonStr || jsonStr === '[DONE]') continue;
+        for (const rawLine of lines) {
+          const line = rawLine.trim();
+          if (!line.startsWith('data:')) continue;
+          const jsonStr = line.slice(5).trim();
+          if (!jsonStr || jsonStr === '[DONE]') continue;
 
-            try {
-              const parsed = JSON.parse(jsonStr) as {
-                candidates?: Array<{
-                  content?: {
-                    parts?: Array<{ text?: string }>;
-                  };
-                }>;
-              };
-              const delta = parsed.candidates?.[0]?.content?.parts?.[0]?.text;
-              if (delta) {
-                if (!firstTokenSeen) {
-                  firstTokenSeen = true;
-                  // Clear time-to-first-token timeout once streaming starts
-                  linked.clearTimeoutTimer();
-                }
-                fullText += delta;
-                onChunk(fullText);
+          try {
+            const parsed = JSON.parse(jsonStr) as {
+              text?: string;
+              error?: string;
+            };
+            if (parsed.error) {
+              throw new Error(parsed.error);
+            }
+            if (parsed.text) {
+              if (!firstTokenSeen) {
+                firstTokenSeen = true;
+                linked.clearTimeoutTimer();
               }
-            } catch {
-              // Ignore partial SSE JSON frames
+              fullText += parsed.text;
+              onChunk(fullText);
+            }
+          } catch (parseErr) {
+            if (parseErr instanceof Error && parseErr.message !== 'Unexpected end of JSON input') {
+              // Re-throw explicit proxy error payloads
+              if (!parseErr.message.includes('JSON')) {
+                throw parseErr;
+              }
             }
           }
         }
-
-        const trimmed = fullText.trim();
-        if (!trimmed) {
-          throw new Error('Urban Air Assistant returned an empty response.');
-        }
-        return trimmed;
-      } finally {
-        linked.cleanup();
       }
+
+      const trimmed = fullText.trim();
+      if (!trimmed) {
+        throw new Error('Urban Air Assistant returned an empty response.');
+      }
+      return trimmed;
+    } finally {
+      linked.cleanup();
     }
   }
 
