@@ -575,7 +575,7 @@ export function RoutineImpactView({
           )}
 
           {impactBullets && impactBullets.length > 0 && (
-            <ul className="mt-4 space-y-2">
+            <ul aria-live="polite" className="mt-4 space-y-2">
               {impactBullets.map((bullet, idx) => (
                 <li
                   key={idx}
@@ -762,6 +762,7 @@ export function RoutineImpactView({
                 <button
                   key={lang.id}
                   type="button"
+                  aria-pressed={active}
                   onClick={() => setBriefLanguage(lang.id)}
                   className={[
                     'rounded-full border px-3.5 py-1.5 text-xs font-medium transition-colors cursor-pointer',

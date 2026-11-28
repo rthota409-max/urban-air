@@ -149,6 +149,7 @@ export function AqiHeroCard({
                   <button
                     key={opt.value}
                     type="button"
+                    aria-pressed={active}
                     onClick={() => onChangeAqiStandard(opt.value)}
                     className={[
                       'whitespace-nowrap rounded-full px-3 py-1 text-xs font-medium transition-colors cursor-pointer',
@@ -180,7 +181,7 @@ export function AqiHeroCard({
         {/* Main AQI Reading, Status Badge & Animated Study Scene */}
         <div className="mt-6 flex flex-col justify-between gap-6 md:flex-row md:items-center">
           <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
-            <div className="flex flex-col">
+            <div className="flex flex-col" aria-live="polite">
               <span className="text-xs font-medium uppercase tracking-wider text-[#444746]">
                 {aqiStandard === 'india_naqi' ? 'India NAQI' : 'US EPA AQI'}
               </span>

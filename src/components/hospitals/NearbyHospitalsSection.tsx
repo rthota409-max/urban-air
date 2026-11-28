@@ -554,9 +554,10 @@ export function NearbyHospitalsSection({
                     <button
                       key={opt.value}
                       type="button"
+                      aria-pressed={active}
                       onClick={() => setFilter(opt.value)}
                       className={[
-                        'rounded-full px-3 py-1 text-xs font-medium transition-colors cursor-pointer',
+                        'rounded-full px-3 py-1 text-xs font-medium transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0B57D0]',
                         active
                           ? 'bg-[#D3E3FD] text-[#041E49] border border-[#0B57D0]'
                           : 'bg-white text-[#444746] border border-[#E3E3E3] hover:bg-[#F0F4F9]',
@@ -592,9 +593,10 @@ export function NearbyHospitalsSection({
                     <button
                       key={km}
                       type="button"
+                      aria-pressed={active}
                       onClick={() => setRadiusKm(km)}
                       className={[
-                        'rounded-full px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer',
+                        'rounded-full px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0B57D0]',
                         active
                           ? 'bg-[#D3E3FD] text-[#041E49] border border-[#0B57D0]'
                           : 'bg-white text-[#444746] border border-[#E3E3E3] hover:bg-[#F0F4F9]',

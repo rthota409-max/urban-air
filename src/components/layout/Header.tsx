@@ -143,6 +143,7 @@ export function Header({
               <button
                 key={id}
                 type="button"
+                aria-current={active ? 'page' : undefined}
                 onClick={() => onSelectTab(id)}
                 className={[
                   'inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1.5 text-xs font-medium transition-colors duration-150 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0B57D0] lg:px-3',
@@ -164,6 +165,9 @@ export function Header({
             <div className="relative" ref={popoverRef}>
               <button
                 type="button"
+                aria-expanded={switcherOpen}
+                aria-haspopup="dialog"
+                aria-label={`Change location, current ${activeCityLabel || 'Location'}`}
                 onClick={() => setSwitcherOpen((o) => !o)}
                 className="inline-flex max-w-[125px] items-center gap-1.5 rounded-full border border-[#E3E3E3] bg-[#F8FAFD] px-2.5 py-1.5 text-xs font-medium text-[#1F1F1F] transition-colors hover:bg-[#F0F4F9] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0B57D0] lg:max-w-[160px]"
               >

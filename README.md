@@ -133,3 +133,17 @@ urban-air/
    ```bash
    npm run build
    ```
+
+---
+
+## Running Tests
+
+Urban Air includes a deterministic Vitest + React Testing Library suite covering AQI policy bands, routine impact calculations, WAQI station distance resolution, `/api/gemini` proxy security/fallback, and core UI flows:
+
+```bash
+# Run all unit & component tests
+npm test
+
+# Run tests with coverage report
+npm run test:coverage
+```
