@@ -97,8 +97,17 @@ export function Header({
         setSwitcherOpen(false);
       }
     };
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setSwitcherOpen(false);
+      }
+    };
     document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+      window.removeEventListener('keydown', handleKeyDown);
+    };
   }, [switcherOpen]);
 
   useEffect(() => {
@@ -179,7 +188,11 @@ export function Header({
               </button>
 
               {switcherOpen && (
-                <div className="absolute right-0 mt-2 w-72 rounded-2xl border border-[#E3E3E3] bg-white p-3 shadow-sm">
+                <div
+                  role="dialog"
+                  aria-label="Switch city"
+                  className="absolute right-0 mt-2 w-72 rounded-2xl border border-[#E3E3E3] bg-white p-3 shadow-sm"
+                >
                   {gpsFallbackNotice && (
                     <p className="mb-2 rounded-xl bg-[#FEF7E0] px-2.5 py-1.5 text-[11px] font-medium text-[#B06000]">
                       {gpsFallbackNotice}

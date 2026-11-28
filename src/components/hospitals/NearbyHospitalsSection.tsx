@@ -268,6 +268,8 @@ export function NearbyHospitalsSection({
     L.marker([coords.lat, coords.lng], {
       icon: createUserLocationIcon(),
       zIndexOffset: 1000,
+      title: 'Your current location',
+      alt: 'Your current location',
     })
       .bindPopup(
         '<div style="font-size:12px;font-weight:500;color:#1F1F1F;">Your current location</div>',
@@ -277,13 +279,14 @@ export function NearbyHospitalsSection({
 
     mapInstanceRef.current = map;
     markersLayerRef.current = markersLayer;
+    const markerMap = markerByIdRef.current;
 
     return () => {
       map.remove();
       mapInstanceRef.current = null;
       markersLayerRef.current = null;
       radiusCircleRef.current = null;
-      markerByIdRef.current.clear();
+      markerMap.clear();
     };
   }, [apiKey, coords]);
 
@@ -379,6 +382,8 @@ export function NearbyHospitalsSection({
       const marker = L.marker([pinLat, pinLng], {
         icon: createMedicalPinIcon(isSelected),
         zIndexOffset: isSelected ? 900 : 100,
+        title: facility.name,
+        alt: `${facility.name} (${facility.type})`,
       });
 
       marker.bindPopup(buildPopupHtml(facility, activeCityName), {

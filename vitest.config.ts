@@ -8,7 +8,7 @@ export default defineConfig({
     setupFiles: ['./src/test/setup.ts'],
     include: [
       'src/**/__tests__/**/*.test.{ts,tsx}',
-      'api/__tests__/**/*.test.{js,ts}',
+      'tests/**/*.test.{js,ts}',
     ],
     clearMocks: true,
     restoreMocks: true,

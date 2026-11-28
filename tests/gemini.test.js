@@ -12,7 +12,7 @@ vi.mock('@google/genai', () => ({
   },
 }));
 
-import handler from '../gemini.js';
+import handler from '../api/gemini.js';
 
 function createMockReq({
   method = 'POST',

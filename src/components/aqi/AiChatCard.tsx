@@ -538,25 +538,23 @@ export function AiChatCard({
         {/* Minimal Top Header inside chat */}
         <div className="flex items-center justify-between gap-2 border-b border-[#E3E3E3] px-4 py-3 sm:px-6">
           <div className="flex min-w-0 items-center gap-2.5">
-            {(!sidebarOpen || true) && (
-              <button
-                type="button"
-                onClick={() => {
-                  if (window.innerWidth < 768) {
-                    setMobileDrawerOpen(true);
-                  } else {
-                    setSidebarOpen((s) => !s);
-                  }
-                }}
-                aria-label="Open chat history"
-                className={[
-                  'rounded-full p-2 text-[#444746] transition-colors hover:bg-[#F0F4F9] hover:text-[#1F1F1F] cursor-pointer',
-                  sidebarOpen ? 'md:hidden' : '',
-                ].join(' ')}
-              >
-                <PanelLeftOpen className="h-4 w-4" />
-              </button>
-            )}
+            <button
+              type="button"
+              onClick={() => {
+                if (window.innerWidth < 768) {
+                  setMobileDrawerOpen(true);
+                } else {
+                  setSidebarOpen((s) => !s);
+                }
+              }}
+              aria-label="Open chat history"
+              className={[
+                'rounded-full p-2 text-[#444746] transition-colors hover:bg-[#F0F4F9] hover:text-[#1F1F1F] cursor-pointer',
+                sidebarOpen ? 'md:hidden' : '',
+              ].join(' ')}
+            >
+              <PanelLeftOpen className="h-4 w-4" />
+            </button>
 
             <h2 className="whitespace-nowrap text-base font-medium text-[#1F1F1F]">
               Ask Urban Air

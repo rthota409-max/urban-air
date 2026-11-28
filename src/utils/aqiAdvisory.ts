@@ -422,7 +422,7 @@ export function formatStationTimestamp(isoString: string, fallbackStr: string): 
 export function convertUsAqiToIndiaNaqi(usAqi: number): number {
   if (!Number.isFinite(usAqi) || usAqi <= 0) return 0;
 
-  let pm25Ug = 0;
+  let pm25Ug: number;
   if (usAqi <= 50) {
     pm25Ug = (usAqi / 50) * 12.0;
   } else if (usAqi <= 100) {
@@ -437,7 +437,7 @@ export function convertUsAqiToIndiaNaqi(usAqi: number): number {
     pm25Ug = ((usAqi - 301) / 199) * (500.4 - 250.5) + 250.5;
   }
 
-  let naqi = 0;
+  let naqi: number;
   if (pm25Ug <= 30) {
     naqi = (pm25Ug / 30) * 50;
   } else if (pm25Ug <= 60) {

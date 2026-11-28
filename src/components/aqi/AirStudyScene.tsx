@@ -47,6 +47,7 @@ export function AirStudyScene({ aqi, standard }: AirStudySceneProps) {
   return (
     <div
       className="relative flex items-center justify-center sm:justify-end"
+      role="img"
       aria-label="Eye-level illustration of a boy studying at a desk beside a tall tree reacting to current air quality"
     >
       <svg

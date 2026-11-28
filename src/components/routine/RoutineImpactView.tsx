@@ -68,10 +68,8 @@ function preprocessSpeechText(raw: string): string {
     .replace(/µg\/m³/g, 'micrograms per cubic meter')
     .replace(/\*/g, '')
     .replace(/\bAQI\b/g, 'A Q I')
-    .replace(
-      /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE00}-\u{FE0F}]/gu,
-      ''
-    )
+    .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, '')
+    .replace(/[\uFE00-\uFE0F]/g, '')
     .replace(/\s+/g, ' ')
     .trim();
 }
