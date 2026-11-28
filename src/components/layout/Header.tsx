@@ -89,13 +89,13 @@ export function Header({
 
   return (
     <header className="sticky top-0 z-30 border-b border-[#E3E3E3] bg-white/95 backdrop-blur-xs">
-      <div className="mx-auto flex h-16 max-w-5xl items-center justify-between gap-3 px-4 sm:px-6">
+      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-2 px-3 sm:px-6">
         {/* Left: Wordmark + Compact AQI Badge when not on Overview */}
-        <div className="flex items-center gap-3">
+        <div className="flex min-w-0 shrink-0 items-center gap-2.5">
           <button
             type="button"
             onClick={() => onSelectTab('overview')}
-            className="text-xl font-medium tracking-[-0.02em] text-[#1F1F1F] cursor-pointer"
+            className="shrink-0 whitespace-nowrap text-lg font-medium tracking-[-0.02em] text-[#1F1F1F] sm:text-xl cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0B57D0]"
           >
             Urban <span className="font-semibold text-[#0B57D0]">Air</span>
           </button>
@@ -104,8 +104,8 @@ export function Header({
             activeCityLabel &&
             activeAqi !== undefined &&
             activeAqi !== null && (
-              <span className="animate-reveal hidden shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-[#E3E3E3] bg-[#F0F4F9] px-3 py-1 text-xs font-medium text-[#1F1F1F] sm:inline-flex">
-                <span className="max-w-[130px] truncate">{activeCityLabel}</span>
+              <span className="animate-reveal hidden shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-[#E3E3E3] bg-[#F0F4F9] px-2.5 py-1 text-xs font-medium text-[#1F1F1F] lg:inline-flex">
+                <span className="max-w-[120px] truncate">{activeCityLabel}</span>
                 <span className="text-[#444746]">·</span>
                 <span className="whitespace-nowrap font-semibold text-[#0B57D0]">
                   {activeAqi} AQI
@@ -114,10 +114,10 @@ export function Header({
             )}
         </div>
 
-        {/* Center: Slide Navigation (Desktop) */}
+        {/* Center: Slide Navigation (Desktop & Tablet) */}
         <nav
           aria-label="Page sections"
-          className="hidden items-center gap-1 md:flex"
+          className="hidden shrink-0 items-center gap-1 md:flex"
         >
           {NAV_TABS.map(({ id, label, Icon }) => {
             const active = activeTab === id;
@@ -127,13 +127,13 @@ export function Header({
                 type="button"
                 onClick={() => onSelectTab(id)}
                 className={[
-                  'inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium transition-all duration-150 cursor-pointer',
+                  'inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-medium transition-colors duration-150 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0B57D0]',
                   active
                     ? 'bg-[#D3E3FD] text-[#041E49]'
                     : 'text-[#444746] hover:bg-[#F0F4F9] hover:text-[#1F1F1F]',
                 ].join(' ')}
               >
-                <Icon className="h-3.5 w-3.5" />
+                <Icon className="h-3.5 w-3.5 shrink-0" />
                 {label}
               </button>
             );
@@ -141,19 +141,19 @@ export function Header({
         </nav>
 
         {/* Right: Location Switcher + Greeting + Profile Avatar */}
-        <div className="flex items-center gap-2.5">
+        <div className="flex min-w-0 shrink-0 items-center gap-2">
           {onSelectCityLocation && (
             <div className="relative" ref={popoverRef}>
               <button
                 type="button"
                 onClick={() => setSwitcherOpen((o) => !o)}
-                className="inline-flex items-center gap-1.5 rounded-full border border-[#E3E3E3] bg-[#F8FAFD] px-3 py-1.5 text-xs font-medium text-[#1F1F1F] transition-colors hover:bg-[#F0F4F9] cursor-pointer"
+                className="inline-flex max-w-[160px] items-center gap-1.5 rounded-full border border-[#E3E3E3] bg-[#F8FAFD] px-2.5 py-1.5 text-xs font-medium text-[#1F1F1F] transition-colors hover:bg-[#F0F4F9] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0B57D0]"
               >
-                <MapPin className="h-3.5 w-3.5 text-[#0B57D0]" />
-                <span className="max-w-[90px] truncate sm:max-w-[120px]">
+                <MapPin className="h-3.5 w-3.5 shrink-0 text-[#0B57D0]" />
+                <span className="truncate">
                   {activeCityLabel || 'Location'}
                 </span>
-                <ChevronDown className="h-3.5 w-3.5 text-[#444746]" />
+                <ChevronDown className="h-3.5 w-3.5 shrink-0 text-[#444746]" />
               </button>
 
               {switcherOpen && (

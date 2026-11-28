@@ -5,12 +5,15 @@ import type { UserProfile } from '../types/profile';
 import {
   formatPollutantName,
   getAqiCategory,
+  getDisplayAqi,
   STRICT_AQI_RULES_TEXT,
 } from '../utils/aqiAdvisory';
 import { callGeminiWithFallback } from './geminiClient';
 
-const CHAT_STORAGE_KEY = 'urban_air.ai_chat_history.v1';
-const MAX_STORED_MESSAGES = 40;
+const CHATS_STORAGE_KEY = 'urban_air.chat_sessions.v2';
+const ACTIVE_CHAT_ID_KEY = 'urban_air.active_chat_id.v2';
+const LEGACY_CHAT_KEY = 'urban_air.ai_chat_history.v1';
+const MAX_TURNS_IN_CONTEXT = 12;
 
 export interface ChatMessage {
   id: string;
@@ -19,32 +22,113 @@ export interface ChatMessage {
   timestamp: string;
 }
 
-export function getStoredChatHistory(): ChatMessage[] {
-  try {
-    const raw = window.localStorage.getItem(CHAT_STORAGE_KEY);
-    if (!raw) return [];
-    const parsed = JSON.parse(raw) as ChatMessage[];
-    return Array.isArray(parsed) ? parsed : [];
-  } catch {
-    return [];
+export interface ChatSession {
+  id: string;
+  title: string;
+  createdAt: string;
+  updatedAt: string;
+  messages: ChatMessage[];
+}
+
+/**
+ * Clean repository abstraction for multi-chat persistence.
+ * Structured so localStorage can be swapped for Firestore later.
+ */
+export interface ChatRepository {
+  getChats(): ChatSession[];
+  saveChats(chats: ChatSession[]): void;
+  getActiveChatId(): string | null;
+  setActiveChatId(id: string | null): void;
+}
+
+class LocalStorageChatRepository implements ChatRepository {
+  getChats(): ChatSession[] {
+    try {
+      const raw = window.localStorage.getItem(CHATS_STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw) as ChatSession[];
+        return Array.isArray(parsed) ? parsed : [];
+      }
+
+      // Migrate legacy v1 single-thread history if it exists
+      const legacyRaw = window.localStorage.getItem(LEGACY_CHAT_KEY);
+      if (legacyRaw) {
+        const legacyMsgs = JSON.parse(legacyRaw) as ChatMessage[];
+        if (Array.isArray(legacyMsgs) && legacyMsgs.length > 0) {
+          const firstUser = legacyMsgs.find((m) => m.role === 'user');
+          const migrated: ChatSession = {
+            id: `chat-${Date.now()}`,
+            title: firstUser
+              ? generateChatTitle(firstUser.text)
+              : 'Previous chat',
+            createdAt: legacyMsgs[0].timestamp || new Date().toISOString(),
+            updatedAt:
+              legacyMsgs[legacyMsgs.length - 1].timestamp ||
+              new Date().toISOString(),
+            messages: legacyMsgs,
+          };
+          this.saveChats([migrated]);
+          this.setActiveChatId(migrated.id);
+          window.localStorage.removeItem(LEGACY_CHAT_KEY);
+          return [migrated];
+        }
+      }
+      return [];
+    } catch {
+      return [];
+    }
+  }
+
+  saveChats(chats: ChatSession[]): void {
+    try {
+      window.localStorage.setItem(CHATS_STORAGE_KEY, JSON.stringify(chats));
+    } catch {
+      // Ignore storage quota errors
+    }
+  }
+
+  getActiveChatId(): string | null {
+    try {
+      return window.localStorage.getItem(ACTIVE_CHAT_ID_KEY);
+    } catch {
+      return null;
+    }
+  }
+
+  setActiveChatId(id: string | null): void {
+    try {
+      if (id) {
+        window.localStorage.setItem(ACTIVE_CHAT_ID_KEY, id);
+      } else {
+        window.localStorage.removeItem(ACTIVE_CHAT_ID_KEY);
+      }
+    } catch {
+      // Ignore storage errors
+    }
   }
 }
 
-export function saveChatHistory(messages: ChatMessage[]): void {
-  try {
-    const trimmed = messages.slice(-MAX_STORED_MESSAGES);
-    window.localStorage.setItem(CHAT_STORAGE_KEY, JSON.stringify(trimmed));
-  } catch {
-    // Ignore storage quota errors
-  }
+export const chatRepository: ChatRepository = new LocalStorageChatRepository();
+
+export function generateChatTitle(firstMessage: string): string {
+  const cleaned = firstMessage.trim().replace(/\s+/g, ' ');
+  if (!cleaned) return 'New chat';
+  if (cleaned.length <= 36) return cleaned;
+  return `${cleaned.slice(0, 35).trimEnd()}…`;
 }
 
-export function clearStoredChatHistory(): void {
-  try {
-    window.localStorage.removeItem(CHAT_STORAGE_KEY);
-  } catch {
-    // Ignore storage errors
-  }
+export function createNewChatSession(): ChatSession {
+  const now = new Date().toISOString();
+  return {
+    id:
+      typeof crypto !== 'undefined' && crypto.randomUUID
+        ? crypto.randomUUID()
+        : `chat-${Date.now()}`,
+    title: 'New chat',
+    createdAt: now,
+    updatedAt: now,
+    messages: [],
+  };
 }
 
 function buildSystemInstruction(
@@ -54,7 +138,8 @@ function buildSystemInstruction(
   bestWindow: BestOutdoorWindow | null,
   nearestHospital: MedicalFacility | null
 ): string {
-  const category = getAqiCategory(data.aqi, standard);
+  const displayAqi = getDisplayAqi(data.aqi, standard);
+  const category = getAqiCategory(displayAqi, standard);
   const standardLabel = standard === 'india_naqi' ? 'India NAQI' : 'US EPA AQI';
   const pollutants = ['pm25', 'pm10', 'o3', 'no2', 'so2', 'co']
     .filter((k) => data.iaqi[k] !== undefined)
@@ -92,7 +177,7 @@ function buildSystemInstruction(
     ? `Nearest General/Emergency Hospital: ${nearestHospital.name}${
         nearestHospital.address ? ` (${nearestHospital.address})` : ''
       }${nearestHospital.phone ? ` · Phone: ${nearestHospital.phone}` : ''}`
-    : 'Nearest Hospital: Check the Nearby Medical Care map section below.';
+    : 'Nearest Hospital: Check the Nearby Hospitals tab.';
 
   return `You are the Urban Air Assistant, a calm, trustworthy personal advisor inside the Urban Air app.
 
@@ -108,7 +193,7 @@ If the user asks ANYTHING unrelated to these topics (for example: math calculati
 EMERGENCY SYMPTOM PROTOCOL (MANDATORY):
 If the user reports severe symptoms such as chest pain, severe wheezing, or difficulty breathing:
 - Immediately advise seeking urgent medical care and calling local emergency helplines (108 or 112 in India, or their local emergency number).
-- Share the nearest hospital details below and remind them they can use the "Trouble breathing?" button in the Nearby Medical Care section for one-tap directions.
+- Share the nearest hospital details below and remind them they can use the "Trouble breathing?" button in the Nearby Hospitals tab for one-tap directions.
 - ${hospitalLine}
 
 ${STRICT_AQI_RULES_TEXT}
@@ -125,7 +210,7 @@ USER PERSONALIZATION PROFILE (Always keep this in mind):
 CURRENT LIVE AIR QUALITY CONTEXT:
 - Station / Location: ${data.city.name}
 - Scale: ${standardLabel}
-- Current AQI: ${data.aqi} (${category.label})
+- Current AQI: ${displayAqi} (${category.label})
 - Dominant Pollutant: ${formatPollutantName(data.dominentpol)}
 - Measured Pollutants: ${pollutants || 'Not detailed'}
 - Weather: ${weather || 'Not detailed'}
@@ -133,8 +218,8 @@ CURRENT LIVE AIR QUALITY CONTEXT:
 
 RESPONSE STYLE:
 - Start with a clear, direct answer tailored to their profile and current AQI.
-- Keep replies concise and easy to read: 3-5 short sentences or a brief summary with 2-3 bullet points using "- " and **bold** key phrases.
-- Do not use emojis or markdown headings (# or ###).`;
+- Keep replies concise and easy to read: 3-5 short sentences or a brief summary with clean bullet points using "- " and **bold** key phrases.
+- Do not use emojis or markdown # headings.`;
 }
 
 export async function sendUrbanAirChatMessage(
@@ -147,7 +232,7 @@ export async function sendUrbanAirChatMessage(
   nearestHospital: MedicalFacility | null,
   signal?: AbortSignal
 ): Promise<string> {
-  const recentHistory = history.slice(-16);
+  const recentHistory = history.slice(-MAX_TURNS_IN_CONTEXT);
 
   const contents = [
     ...recentHistory.map((msg) => ({

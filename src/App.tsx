@@ -150,7 +150,7 @@ export function App() {
   }
 
   return (
-    <div className="min-h-screen bg-[#F0F4F9] text-[#1F1F1F]">
+    <div className="min-h-screen overflow-x-clip bg-[#F0F4F9] text-[#1F1F1F]">
       <Header
         fullName={profile.fullName}
         onOpenProfile={() => setIsProfileOpen(true)}

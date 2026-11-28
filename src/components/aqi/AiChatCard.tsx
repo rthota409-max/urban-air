@@ -1,17 +1,37 @@
-import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react';
-import { ArrowUp, RotateCcw, Sparkles, Trash2 } from 'lucide-react';
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type ReactNode,
+} from 'react';
+import {
+  ArrowUp,
+  Check,
+  Copy,
+  MessageSquare,
+  PanelLeftClose,
+  PanelLeftOpen,
+  Plus,
+  RefreshCw,
+  RotateCcw,
+  Sparkles,
+  Trash2,
+} from 'lucide-react';
 import { NONE_HEALTH_OPTION } from '../../constants/onboardingOptions';
 import {
-  clearStoredChatHistory,
-  getStoredChatHistory,
-  saveChatHistory,
+  chatRepository,
+  createNewChatSession,
+  generateChatTitle,
   sendUrbanAirChatMessage,
   type ChatMessage,
+  type ChatSession,
 } from '../../services/geminiChatService';
 import type { AqiStandard, BestOutdoorWindow, WaqiData } from '../../types/aqi';
 import type { MedicalFacility } from '../../types/hospital';
 import type { UserProfile } from '../../types/profile';
-import { Button } from '../ui/Button';
+import { getDisplayAqi } from '../../utils/aqiAdvisory';
 
 interface AiChatCardProps {
   aqiData: WaqiData;
@@ -69,7 +89,7 @@ function FormattedMarkdown({ content }: { content: string }) {
   flushList();
 
   return (
-    <div className="space-y-2.5 text-sm leading-relaxed text-[#1F1F1F]">
+    <div className="space-y-3 text-[15px] leading-relaxed text-[#1F1F1F]">
       {blocks.map((block, idx) =>
         block.type === 'list' ? (
           <ul key={idx} className="list-disc space-y-1.5 pl-5">
@@ -95,9 +115,9 @@ function buildDynamicQuickPrompts(profile: UserProfile): string[] {
         : 'Is it safe for my campus commute today?'
     );
   } else if (profile.maritalStatus === 'Married' && profile.hasChildren === 'Yes') {
-    prompts.push('Is it safe for my kids to play outside?');
+    prompts.push('Is it safe for my kids to play outside today?');
   } else if (profile.profession === 'Athlete / Regular Outdoor Exerciser') {
-    prompts.push('Is it safe for my outdoor workout today?');
+    prompts.push('Is it safe for an outdoor workout today?');
   } else {
     prompts.push('Should I commute or go outside today?');
   }
@@ -113,7 +133,8 @@ function buildDynamicQuickPrompts(profile: UserProfile): string[] {
   }
 
   prompts.push("What food or drinks help with today's air?");
-  return prompts.slice(0, 3);
+  prompts.push('When is the cleanest time to open windows?');
+  return prompts;
 }
 
 export function AiChatCard({
@@ -123,31 +144,138 @@ export function AiChatCard({
   bestWindow,
   nearestHospital,
 }: AiChatCardProps) {
-  const [messages, setMessages] = useState<ChatMessage[]>(() =>
-    getStoredChatHistory()
-  );
+  const [chats, setChats] = useState<ChatSession[]>(() => {
+    const saved = chatRepository.getChats();
+    if (saved.length > 0) return saved;
+    const initial = createNewChatSession();
+    chatRepository.saveChats([initial]);
+    chatRepository.setActiveChatId(initial.id);
+    return [initial];
+  });
+
+  const [activeChatId, setActiveChatId] = useState<string>(() => {
+    const savedId = chatRepository.getActiveChatId();
+    const savedChats = chatRepository.getChats();
+    if (savedId && savedChats.some((c) => c.id === savedId)) {
+      return savedId;
+    }
+    return savedChats[0]?.id ?? chats[0].id;
+  });
+
+  const [sidebarOpen, setSidebarOpen] = useState(true);
+  const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
+  const [showProfilePopover, setShowProfilePopover] = useState(false);
+  const [copiedMsgId, setCopiedMsgId] = useState<string | null>(null);
+
   const [input, setInput] = useState('');
   const [isSending, setIsSending] = useState(false);
   const [failedPrompt, setFailedPrompt] = useState<{
+    chatId: string;
     text: string;
     historySnapshot: ChatMessage[];
   } | null>(null);
-  const scrollContainerRef = useRef<HTMLDivElement | null>(null);
+
+  const feedEndRef = useRef<HTMLDivElement | null>(null);
+  const textareaRef = useRef<HTMLTextAreaElement | null>(null);
+  const popoverRef = useRef<HTMLDivElement | null>(null);
+
+  const activeChat = useMemo(
+    () => chats.find((c) => c.id === activeChatId) ?? chats[0],
+    [chats, activeChatId]
+  );
+
+  const sortedChats = useMemo(
+    () =>
+      [...chats].sort(
+        (a, b) =>
+          new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime()
+      ),
+    [chats]
+  );
 
   const firstName = profile.fullName.trim().split(/\s+/)[0] || profile.fullName;
+  const displayAqi = getDisplayAqi(aqiData.aqi, aqiStandard);
   const quickPrompts = useMemo(() => buildDynamicQuickPrompts(profile), [profile]);
 
   useEffect(() => {
-    if (scrollContainerRef.current) {
-      scrollContainerRef.current.scrollTop =
-        scrollContainerRef.current.scrollHeight;
+    chatRepository.saveChats(chats);
+  }, [chats]);
+
+  useEffect(() => {
+    chatRepository.setActiveChatId(activeChatId);
+  }, [activeChatId]);
+
+  useEffect(() => {
+    feedEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+  }, [activeChat?.messages.length, isSending, failedPrompt]);
+
+  useEffect(() => {
+    if (!showProfilePopover) return;
+    const handleOutside = (e: MouseEvent) => {
+      if (
+        popoverRef.current &&
+        !popoverRef.current.contains(e.target as Node)
+      ) {
+        setShowProfilePopover(false);
+      }
+    };
+    document.addEventListener('mousedown', handleOutside);
+    return () => document.removeEventListener('mousedown', handleOutside);
+  }, [showProfilePopover]);
+
+  const adjustTextareaHeight = () => {
+    const el = textareaRef.current;
+    if (!el) return;
+    el.style.height = 'auto';
+    el.style.height = `${Math.min(el.scrollHeight, 120)}px`;
+  };
+
+  const handleNewChat = () => {
+    if (isSending) return;
+    // Reuse current empty chat if already on an empty chat
+    if (activeChat && activeChat.messages.length === 0) {
+      setMobileDrawerOpen(false);
+      textareaRef.current?.focus();
+      return;
     }
-  }, [messages, isSending, failedPrompt]);
+    const created = createNewChatSession();
+    setChats((prev) => [created, ...prev]);
+    setActiveChatId(created.id);
+    setFailedPrompt(null);
+    setMobileDrawerOpen(false);
+    textareaRef.current?.focus();
+  };
+
+  const handleSelectChat = (chatId: string) => {
+    if (isSending) return;
+    setActiveChatId(chatId);
+    setFailedPrompt(null);
+    setMobileDrawerOpen(false);
+  };
+
+  const handleDeleteChat = (chatId: string) => {
+    if (isSending) return;
+    setChats((prev) => {
+      const remaining = prev.filter((c) => c.id !== chatId);
+      if (remaining.length === 0) {
+        const fresh = createNewChatSession();
+        setActiveChatId(fresh.id);
+        return [fresh];
+      }
+      if (chatId === activeChatId) {
+        setActiveChatId(remaining[0].id);
+      }
+      return remaining;
+    });
+    if (failedPrompt?.chatId === chatId) {
+      setFailedPrompt(null);
+    }
+  };
 
   const executeChatRequest = async (
+    targetChatId: string,
     historyForRequest: ChatMessage[],
-    promptText: string,
-    messagesToDisplayWithUser: ChatMessage[]
+    promptText: string
   ) => {
     setFailedPrompt(null);
     setIsSending(true);
@@ -170,11 +298,20 @@ export function AiChatCard({
         timestamp: new Date().toISOString(),
       };
 
-      const updatedWithReply = [...messagesToDisplayWithUser, modelMsg];
-      setMessages(updatedWithReply);
-      saveChatHistory(updatedWithReply);
+      setChats((prev) =>
+        prev.map((chat) =>
+          chat.id === targetChatId
+            ? {
+                ...chat,
+                updatedAt: modelMsg.timestamp,
+                messages: [...chat.messages, modelMsg],
+              }
+            : chat
+        )
+      );
     } catch {
       setFailedPrompt({
+        chatId: targetChatId,
         text: promptText,
         historySnapshot: historyForRequest,
       });
@@ -185,200 +322,431 @@ export function AiChatCard({
 
   const sendQuestion = async (rawText: string) => {
     const trimmed = rawText.trim();
-    if (!trimmed || isSending) return;
+    if (!trimmed || isSending || !activeChat) return;
 
-    const historyBeforeSend = [...messages];
+    const targetChatId = activeChat.id;
+    const historyBeforeSend = [...activeChat.messages];
+    const now = new Date().toISOString();
+
     const userMsg: ChatMessage = {
       id: `u-${Date.now()}`,
       role: 'user',
       text: trimmed,
-      timestamp: new Date().toISOString(),
+      timestamp: now,
     };
 
-    const updatedWithUser = [...historyBeforeSend, userMsg];
-    setMessages(updatedWithUser);
-    saveChatHistory(updatedWithUser);
-    setInput('');
+    setChats((prev) =>
+      prev.map((chat) => {
+        if (chat.id !== targetChatId) return chat;
+        const isFirst = chat.messages.length === 0;
+        return {
+          ...chat,
+          title: isFirst ? generateChatTitle(trimmed) : chat.title,
+          updatedAt: now,
+          messages: [...chat.messages, userMsg],
+        };
+      })
+    );
 
-    await executeChatRequest(historyBeforeSend, trimmed, updatedWithUser);
+    setInput('');
+    if (textareaRef.current) {
+      textareaRef.current.style.height = 'auto';
+    }
+
+    await executeChatRequest(targetChatId, historyBeforeSend, trimmed);
   };
 
   const handleRetry = () => {
     if (!failedPrompt || isSending) return;
     void executeChatRequest(
+      failedPrompt.chatId,
       failedPrompt.historySnapshot,
-      failedPrompt.text,
-      messages
+      failedPrompt.text
     );
   };
 
-  const handleSubmit = (e: FormEvent) => {
-    e.preventDefault();
-    void sendQuestion(input);
+  const handleRegenerateReply = async (modelMsgIndex: number) => {
+    if (!activeChat || isSending) return;
+    const msgs = activeChat.messages;
+    const precedingUser = msgs[modelMsgIndex - 1];
+    if (!precedingUser || precedingUser.role !== 'user') return;
+
+    const historyBeforeUser = msgs.slice(0, modelMsgIndex - 1);
+    const truncated = msgs.slice(0, modelMsgIndex);
+
+    setChats((prev) =>
+      prev.map((chat) =>
+        chat.id === activeChat.id ? { ...chat, messages: truncated } : chat
+      )
+    );
+
+    await executeChatRequest(
+      activeChat.id,
+      historyBeforeUser,
+      precedingUser.text
+    );
   };
 
-  const handleClear = () => {
-    if (isSending) return;
-    setMessages([]);
-    setFailedPrompt(null);
-    clearStoredChatHistory();
+  const handleCopy = async (msgId: string, text: string) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopiedMsgId(msgId);
+      window.setTimeout(() => setCopiedMsgId(null), 1800);
+    } catch {
+      // Ignore clipboard errors
+    }
   };
+
+  const handleKeyDown = (e: KeyboardEvent<HTMLTextAreaElement>) => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      void sendQuestion(input);
+    }
+  };
+
+  const sidebarContent = (
+    <div className="flex h-full w-[260px] flex-col bg-[#F0F4F9] p-3">
+      {/* Sidebar Top Row */}
+      <div className="flex items-center justify-between gap-2 pb-3">
+        <button
+          type="button"
+          onClick={() => {
+            setSidebarOpen(false);
+            setMobileDrawerOpen(false);
+          }}
+          aria-label="Collapse chat sidebar"
+          className="rounded-full p-2 text-[#444746] transition-colors hover:bg-[#E3E8EE] hover:text-[#1F1F1F] cursor-pointer"
+        >
+          <PanelLeftClose className="h-4 w-4" />
+        </button>
+
+        <button
+          type="button"
+          onClick={handleNewChat}
+          disabled={isSending}
+          className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-full bg-[#D3E3FD] px-4 py-2 text-xs font-medium text-[#041E49] transition-colors hover:bg-[#C2D7FC] cursor-pointer disabled:opacity-60"
+        >
+          <Plus className="h-4 w-4" />
+          New chat
+        </button>
+      </div>
+
+      {/* Recent Chats */}
+      <div className="mt-2 flex-1 overflow-y-auto">
+        <p className="px-3 pb-2 text-[11px] font-semibold uppercase tracking-wider text-[#444746]">
+          Recent
+        </p>
+        <ul className="space-y-1">
+          {sortedChats.map((chat) => {
+            const isActive = chat.id === activeChat?.id;
+            return (
+              <li key={chat.id} className="group relative flex items-center">
+                <button
+                  type="button"
+                  onClick={() => handleSelectChat(chat.id)}
+                  className={[
+                    'flex w-full items-center gap-2.5 rounded-full px-3 py-2 pr-8 text-left text-xs transition-colors cursor-pointer',
+                    isActive
+                      ? 'bg-[#D3E3FD]/70 font-medium text-[#041E49]'
+                      : 'text-[#1F1F1F] hover:bg-[#E3E8EE]',
+                  ].join(' ')}
+                >
+                  <MessageSquare className="h-3.5 w-3.5 shrink-0 text-[#444746]" />
+                  <span className="truncate">{chat.title}</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    handleDeleteChat(chat.id);
+                  }}
+                  aria-label={`Delete chat ${chat.title}`}
+                  className="absolute right-1.5 rounded-full p-1.5 text-[#444746] opacity-0 transition-opacity hover:bg-white/70 hover:text-[#B3261E] group-hover:opacity-100 cursor-pointer"
+                >
+                  <Trash2 className="h-3.5 w-3.5" />
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+    </div>
+  );
 
   return (
     <section
       id="section-assistant"
-      className="relative flex min-h-[540px] flex-col justify-between overflow-hidden rounded-[28px] border border-[#E3E3E3] bg-white p-6 sm:p-8"
+      className="relative flex h-[calc(100vh-140px)] min-h-[560px] w-full overflow-hidden rounded-3xl border border-[#E3E3E3] bg-white md:h-[calc(100vh-112px)]"
     >
-      {/* Subtle Gemini-inspired ambient aura while thinking */}
-      {isSending && (
+      {/* Desktop Collapsible Left Sidebar */}
+      <aside
+        className={[
+          'hidden shrink-0 border-[#E3E3E3] transition-all duration-200 md:flex',
+          sidebarOpen ? 'w-[260px] border-r' : 'w-0 overflow-hidden border-r-0',
+        ].join(' ')}
+      >
+        {sidebarContent}
+      </aside>
+
+      {/* Mobile Slide-Over Drawer */}
+      {mobileDrawerOpen && (
         <div
-          aria-hidden="true"
-          className="ua-gemini-aura pointer-events-none absolute inset-0 z-0"
-        />
+          className="fixed inset-0 z-40 flex bg-[#1F1F1F]/30 md:hidden"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setMobileDrawerOpen(false);
+          }}
+        >
+          <div className="h-full shadow-md">{sidebarContent}</div>
+        </div>
       )}
 
-      {/* Header */}
-      <div className="relative z-10 flex flex-col justify-between gap-3 border-b border-[#E3E3E3] pb-4 sm:flex-row sm:items-center">
-        <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#D3E3FD] text-[#0B57D0]">
-            <Sparkles className="h-4 w-4" />
-          </div>
-          <div>
-            <div className="flex flex-wrap items-center gap-2">
-              <h2 className="text-base font-medium text-[#1F1F1F]">
-                Ask Urban Air
-              </h2>
-              <span className="rounded-full bg-[#F0F4F9] px-2.5 py-0.5 text-[11px] font-medium text-[#444746]">
-                Not medical advice
-              </span>
+      {/* Main Chat Canvas */}
+      <div className="flex min-w-0 flex-1 flex-col bg-white">
+        {/* Minimal Top Header inside chat */}
+        <div className="flex items-center justify-between gap-2 border-b border-[#E3E3E3] px-4 py-3 sm:px-6">
+          <div className="flex min-w-0 items-center gap-2.5">
+            {(!sidebarOpen || true) && (
+              <button
+                type="button"
+                onClick={() => {
+                  if (window.innerWidth < 768) {
+                    setMobileDrawerOpen(true);
+                  } else {
+                    setSidebarOpen((s) => !s);
+                  }
+                }}
+                aria-label="Open chat history"
+                className={[
+                  'rounded-full p-2 text-[#444746] transition-colors hover:bg-[#F0F4F9] hover:text-[#1F1F1F] cursor-pointer',
+                  sidebarOpen ? 'md:hidden' : '',
+                ].join(' ')}
+              >
+                <PanelLeftOpen className="h-4 w-4" />
+              </button>
+            )}
+
+            <h2 className="whitespace-nowrap text-base font-medium text-[#1F1F1F]">
+              Ask Urban Air
+            </h2>
+
+            {/* Clickable Personalization Pill */}
+            <div className="relative" ref={popoverRef}>
+              <button
+                type="button"
+                onClick={() => setShowProfilePopover((v) => !v)}
+                className="inline-flex max-w-[230px] items-center gap-1.5 truncate rounded-full bg-[#D3E3FD]/65 px-3 py-1 text-xs font-medium text-[#041E49] transition-colors hover:bg-[#D3E3FD] cursor-pointer"
+              >
+                <span className="truncate">
+                  Personalized for {firstName} · AQI {displayAqi}
+                </span>
+              </button>
+
+              {showProfilePopover && (
+                <div className="animate-reveal absolute left-0 top-9 z-30 w-72 rounded-2xl border border-[#E3E3E3] bg-white p-4 shadow-sm">
+                  <p className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-[#444746]">
+                    Active Personalization
+                  </p>
+                  <dl className="space-y-1.5 text-xs">
+                    <div className="flex justify-between gap-2">
+                      <dt className="text-[#444746]">Routine</dt>
+                      <dd className="text-right font-medium text-[#1F1F1F]">
+                        {profile.profession}
+                      </dd>
+                    </div>
+                    {profile.commuteMode && (
+                      <div className="flex justify-between gap-2">
+                        <dt className="text-[#444746]">Commute</dt>
+                        <dd className="text-right font-medium text-[#1F1F1F]">
+                          {profile.commuteMode}
+                        </dd>
+                      </div>
+                    )}
+                    <div className="flex justify-between gap-2">
+                      <dt className="text-[#444746]">Health</dt>
+                      <dd className="text-right font-medium text-[#1F1F1F]">
+                        {profile.healthSensitivities.join(', ')}
+                      </dd>
+                    </div>
+                    <div className="flex justify-between gap-2">
+                      <dt className="text-[#444746]">Location</dt>
+                      <dd className="text-right font-medium text-[#1F1F1F]">
+                        {profile.location.city || aqiData.city.name}
+                      </dd>
+                    </div>
+                    <div className="flex justify-between gap-2">
+                      <dt className="text-[#444746]">Live AQI</dt>
+                      <dd className="text-right font-medium text-[#0B57D0]">
+                        {displayAqi} (
+                        {aqiStandard === 'india_naqi'
+                          ? 'India NAQI'
+                          : 'US EPA'}
+                        )
+                      </dd>
+                    </div>
+                  </dl>
+                </div>
+              )}
             </div>
-            <p className="text-xs text-[#444746]">
-              Personalized for {firstName} · Live AQI {aqiData.aqi}
-            </p>
+          </div>
+
+          <span className="hidden shrink-0 rounded-full bg-[#F0F4F9] px-2.5 py-0.5 text-[11px] font-medium text-[#444746] sm:inline-flex">
+            Not medical advice
+          </span>
+        </div>
+
+        {/* Clean Message Feed */}
+        <div className="flex-1 overflow-y-auto px-4 py-6 sm:px-6">
+          <div className="mx-auto w-full max-w-3xl">
+            {activeChat && activeChat.messages.length === 0 ? (
+              <div className="flex min-h-[340px] flex-col items-center justify-center text-center">
+                <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-full bg-[#D3E3FD] text-[#0B57D0]">
+                  <Sparkles className="h-5 w-5" />
+                </div>
+                <h3 className="text-2xl font-medium tracking-[-0.01em] text-[#1F1F1F]">
+                  Hi {firstName}, how can I help with today&apos;s air?
+                </h3>
+                <p className="mt-1.5 max-w-md text-sm text-[#444746]">
+                  Ask about commuting, outdoor plans, work, or food tailored to your profile and live AQI.
+                </p>
+
+                <div className="mt-6 flex flex-wrap justify-center gap-2">
+                  {quickPrompts.map((prompt) => (
+                    <button
+                      key={prompt}
+                      type="button"
+                      onClick={() => void sendQuestion(prompt)}
+                      className="rounded-full border border-[#E3E3E3] bg-[#F8FAFD] px-4 py-2 text-xs font-medium text-[#1F1F1F] transition-colors hover:border-[#0B57D0] hover:bg-[#D3E3FD] hover:text-[#041E49] cursor-pointer"
+                    >
+                      {prompt}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            ) : (
+              <div className="space-y-6">
+                {activeChat?.messages.map((msg, index) => {
+                  const isUser = msg.role === 'user';
+                  if (isUser) {
+                    return (
+                      <div key={msg.id} className="flex justify-end">
+                        <div className="max-w-[80%] rounded-3xl rounded-tr-md bg-[#E8F0FE] px-5 py-3 text-[15px] leading-relaxed text-[#1F1F1F] whitespace-pre-wrap">
+                          {msg.text}
+                        </div>
+                      </div>
+                    );
+                  }
+
+                  return (
+                    <div
+                      key={msg.id}
+                      className="group flex items-start gap-3.5"
+                    >
+                      <div className="mt-1 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#D3E3FD] text-[#0B57D0]">
+                        <Sparkles className="h-3.5 w-3.5" />
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <FormattedMarkdown content={msg.text} />
+
+                        {/* Subtle hover actions */}
+                        <div className="mt-2 flex items-center gap-1 opacity-0 transition-opacity group-hover:opacity-100">
+                          <button
+                            type="button"
+                            onClick={() => void handleCopy(msg.id, msg.text)}
+                            className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-medium text-[#444746] hover:bg-[#F0F4F9] hover:text-[#1F1F1F] cursor-pointer"
+                          >
+                            {copiedMsgId === msg.id ? (
+                              <>
+                                <Check className="h-3 w-3 text-[#137333]" />
+                                Copied
+                              </>
+                            ) : (
+                              <>
+                                <Copy className="h-3 w-3" />
+                                Copy
+                              </>
+                            )}
+                          </button>
+
+                          <button
+                            type="button"
+                            onClick={() => void handleRegenerateReply(index)}
+                            disabled={isSending}
+                            className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-medium text-[#444746] hover:bg-[#F0F4F9] hover:text-[#1F1F1F] cursor-pointer disabled:opacity-50"
+                          >
+                            <RefreshCw className="h-3 w-3" />
+                            Regenerate
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+
+                {isSending && (
+                  <div className="flex items-start gap-3.5">
+                    <div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#D3E3FD] text-[#0B57D0]">
+                      <Sparkles className="h-3.5 w-3.5 animate-pulse" />
+                    </div>
+                    <div className="inline-flex items-center gap-1.5 py-2">
+                      <span className="ua-dot-1 h-2 w-2 rounded-full bg-[#0B57D0]" />
+                      <span className="ua-dot-2 h-2 w-2 rounded-full bg-[#0B57D0]" />
+                      <span className="ua-dot-3 h-2 w-2 rounded-full bg-[#0B57D0]" />
+                    </div>
+                  </div>
+                )}
+
+                {failedPrompt &&
+                  failedPrompt.chatId === activeChat?.id &&
+                  !isSending && (
+                    <div className="flex items-center gap-3 pl-10 text-xs text-[#B3261E]">
+                      <span>Urban Air Assistant is busy right now.</span>
+                      <button
+                        type="button"
+                        onClick={handleRetry}
+                        className="inline-flex items-center gap-1 rounded-full bg-[#0B57D0] px-3 py-1 text-xs font-medium text-white hover:bg-[#0842A0] cursor-pointer"
+                      >
+                        <RotateCcw className="h-3 w-3" />
+                        Retry
+                      </button>
+                    </div>
+                  )}
+
+                <div ref={feedEndRef} />
+              </div>
+            )}
           </div>
         </div>
 
-        {messages.length > 0 && (
-          <Button
-            variant="ghost"
-            onClick={handleClear}
-            disabled={isSending}
-            className="self-start px-3 py-1.5 text-xs text-[#444746] sm:self-auto"
-          >
-            <Trash2 className="h-3.5 w-3.5" />
-            Clear chat
-          </Button>
-        )}
-      </div>
-
-      {/* Chat Body */}
-      <div
-        ref={scrollContainerRef}
-        className="relative z-10 my-5 flex-1 space-y-4 overflow-y-auto pr-1 max-h-[380px]"
-      >
-        {messages.length === 0 ? (
-          <div className="flex h-full flex-col justify-center py-6">
-            <p className="text-xl font-medium tracking-[-0.01em] text-[#1F1F1F]">
-              Hi {firstName}, how can I help today?
-            </p>
-            <p className="mt-1 text-sm text-[#444746]">
-              Ask about commuting, outdoor plans, daily work, or food based on today&apos;s air quality.
-            </p>
-            <div className="mt-5 flex flex-col gap-2.5">
-              {quickPrompts.map((prompt) => (
-                <button
-                  key={prompt}
-                  type="button"
-                  onClick={() => void sendQuestion(prompt)}
-                  className="flex items-center gap-3 self-start rounded-2xl border border-[#E3E3E3] bg-[#F8FAFD] px-4 py-3 text-left text-sm font-medium text-[#1F1F1F] transition-all duration-150 hover:border-[#0B57D0] hover:bg-[#D3E3FD] hover:text-[#041E49] cursor-pointer"
-                >
-                  <Sparkles className="h-4 w-4 shrink-0 text-[#0B57D0]" />
-                  <span>{prompt}</span>
-                </button>
-              ))}
-            </div>
+        {/* Bottom Floating Pill Input Bar */}
+        <div className="mx-auto w-full max-w-3xl px-4 pb-4 pt-2">
+          <div className="flex items-end gap-2 rounded-full border border-transparent bg-[#F0F4F9] px-4 py-2 transition-colors focus-within:border-[#0B57D0] focus-within:bg-white">
+            <textarea
+              ref={textareaRef}
+              rows={1}
+              value={input}
+              onChange={(e) => {
+                setInput(e.target.value);
+                adjustTextareaHeight();
+              }}
+              onKeyDown={handleKeyDown}
+              placeholder="Ask Urban Air about travel, work, routine, or health..."
+              aria-label="Ask Urban Air"
+              disabled={isSending}
+              className="max-h-[120px] flex-1 resize-none bg-transparent py-1.5 text-sm text-[#1F1F1F] placeholder:text-[#747775] focus:outline-none"
+            />
+            <button
+              type="button"
+              onClick={() => void sendQuestion(input)}
+              disabled={!input.trim() || isSending}
+              aria-label="Send message"
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#0B57D0] text-white transition-colors hover:bg-[#0842A0] disabled:bg-[#E3E3E3] disabled:text-[#8E918F] cursor-pointer disabled:cursor-not-allowed"
+            >
+              <ArrowUp className="h-4 w-4" />
+            </button>
           </div>
-        ) : (
-          <>
-            {messages.map((msg) => {
-              const isUser = msg.role === 'user';
-              return (
-                <div
-                  key={msg.id}
-                  className={`animate-reveal flex ${
-                    isUser ? 'justify-end' : 'justify-start'
-                  }`}
-                >
-                  <div
-                    className={[
-                      'max-w-[85%] rounded-2xl px-4 py-3',
-                      isUser
-                        ? 'bg-[#D3E3FD] text-sm leading-relaxed text-[#041E49]'
-                        : 'border border-[#E3E3E3] bg-[#F8FAFD] text-[#1F1F1F]',
-                    ].join(' ')}
-                  >
-                    {isUser ? (
-                      <span className="whitespace-pre-wrap">{msg.text}</span>
-                    ) : (
-                      <FormattedMarkdown content={msg.text} />
-                    )}
-                  </div>
-                </div>
-              );
-            })}
-
-            {isSending && (
-              <div className="animate-reveal flex justify-start">
-                <div className="inline-flex items-center gap-1.5 rounded-2xl border border-[#E3E3E3] bg-[#F8FAFD] px-4 py-3">
-                  <span className="ua-dot-1 h-2 w-2 rounded-full bg-[#0B57D0]" />
-                  <span className="ua-dot-2 h-2 w-2 rounded-full bg-[#0B57D0]" />
-                  <span className="ua-dot-3 h-2 w-2 rounded-full bg-[#0B57D0]" />
-                </div>
-              </div>
-            )}
-
-            {failedPrompt && !isSending && (
-              <div className="animate-reveal flex justify-start">
-                <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-[#E3E3E3] bg-[#FCE8E6]/40 px-4 py-2.5 text-xs text-[#B3261E]">
-                  <span>Urban Air Assistant is busy right now.</span>
-                  <button
-                    type="button"
-                    onClick={handleRetry}
-                    className="inline-flex items-center gap-1 rounded-full bg-[#0B57D0] px-3 py-1 text-xs font-medium text-white transition-colors hover:bg-[#0842A0] cursor-pointer"
-                  >
-                    <RotateCcw className="h-3 w-3" />
-                    Retry
-                  </button>
-                </div>
-              </div>
-            )}
-          </>
-        )}
+        </div>
       </div>
-
-      {/* Floating Pill Composer */}
-      <form
-        onSubmit={handleSubmit}
-        className="relative z-10 flex items-center gap-2 rounded-full border border-[#E3E3E3] bg-[#F8FAFD] p-1.5 transition-colors focus-within:border-[#0B57D0] focus-within:bg-white"
-      >
-        <input
-          type="text"
-          value={input}
-          onChange={(e) => setInput(e.target.value)}
-          placeholder="Ask Urban Air about travel, work, routine, or food..."
-          aria-label="Ask Urban Air"
-          disabled={isSending}
-          className="flex-1 bg-transparent px-4 py-2 text-sm text-[#1F1F1F] placeholder:text-[#747775] focus:outline-none"
-        />
-        <button
-          type="submit"
-          disabled={!input.trim() || isSending}
-          aria-label="Send message"
-          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#0B57D0] text-white transition-colors hover:bg-[#0842A0] disabled:bg-[#E3E3E3] disabled:text-[#8E918F] cursor-pointer disabled:cursor-not-allowed"
-        >
-          <ArrowUp className="h-4 w-4" />
-        </button>
-      </form>
     </section>
   );
 }

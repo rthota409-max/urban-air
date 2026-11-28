@@ -494,7 +494,7 @@ export function NearbyHospitalsSection({
             <div className="flex items-center justify-between gap-2">
               <div className="flex min-w-0 items-center gap-2">
                 <h2 className="whitespace-nowrap text-base font-medium text-[#1F1F1F]">
-                  Nearby Medical Care
+                  Nearby Hospitals
                 </h2>
                 <span className="shrink-0 rounded-full bg-[#F0F4F9] px-2.5 py-0.5 text-xs font-medium text-[#444746]">
                   {isLoadingPlaces ? '...' : `${facilities.length} found`}

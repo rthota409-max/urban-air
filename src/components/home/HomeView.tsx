@@ -255,7 +255,14 @@ export function HomeView({
     slideDirection === 'right' ? 'animate-slide-right' : 'animate-slide-left';
 
   return (
-    <main className="mx-auto max-w-5xl overflow-x-hidden px-4 py-6 sm:px-6 sm:py-8">
+    <main
+      className={[
+        'mx-auto overflow-x-hidden px-3 sm:px-6',
+        activeTab === 'assistant'
+          ? 'max-w-6xl py-3 sm:py-4'
+          : 'max-w-5xl py-6 sm:py-8',
+      ].join(' ')}
+    >
       {isLoading && !result ? (
         <div className="space-y-5">
           <div className="h-56 animate-pulse rounded-[28px] border border-[#E3E3E3] bg-white p-8" />
@@ -465,7 +472,7 @@ export function HomeView({
             )}
           </div>
 
-          {result.data.attributions.length > 0 && (
+          {activeTab !== 'assistant' && result.data.attributions.length > 0 && (
             <footer className="flex flex-wrap items-center justify-between gap-2 px-1 pt-1 text-xs text-[#444746]">
               <span>
                 Data provided by{' '}
