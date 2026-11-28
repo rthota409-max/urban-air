@@ -38,6 +38,9 @@ export function computeProfileHash(profile: UserProfile): string {
     profession: profile.profession,
     maritalStatus: profile.maritalStatus,
     hasChildren: profile.hasChildren,
+    commuteMode: profile.commuteMode ?? null,
+    outdoorSports: profile.outdoorSports ?? null,
+    hasAirPurifier: profile.hasAirPurifier ?? null,
     health: [...profile.healthSensitivities].sort(),
     updatedAt: profile.updatedAt,
   });
@@ -120,9 +123,14 @@ function buildPrompt(
       : profile.healthSensitivities.join(', ');
 
   const household =
-    profile.maritalStatus === 'Married'
-      ? `Married, Has children: ${profile.hasChildren ?? 'Not specified'}`
-      : 'Single';
+    profile.profession === 'Student'
+      ? `Student (Outdoor sports/activities: ${profile.outdoorSports ?? 'Not specified'})`
+      : profile.maritalStatus === 'Married'
+        ? `Married, Has children: ${profile.hasChildren ?? 'Not specified'}`
+        : profile.maritalStatus ?? 'Not specified';
+
+  const commuteLine = profile.commuteMode ?? 'Not specified';
+  const purifierLine = profile.hasAirPurifier ?? 'Not specified';
 
   const bestWindowLine = bestWindow
     ? `Computed Best Outdoor Window Today (from Open-Meteo hourly forecast): ${bestWindow.summaryText}`
@@ -146,7 +154,9 @@ User Profile:
 - Name: ${profile.fullName}
 - Age: ${profile.age}
 - Daily Routine / Profession: ${profile.profession}
-- Household: ${household}
+- Commute Mode: ${commuteLine}
+- Household / Activity: ${household}
+- Home Air Purifier: ${purifierLine}
 - Health Sensitivities: ${sensitivities}
 
 Return strictly valid JSON with this exact schema:

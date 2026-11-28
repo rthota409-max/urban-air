@@ -88,7 +88,13 @@ function FormattedMarkdown({ content }: { content: string }) {
 function buildDynamicQuickPrompts(profile: UserProfile): string[] {
   const prompts: string[] = [];
 
-  if (profile.maritalStatus === 'Married' && profile.hasChildren === 'Yes') {
+  if (profile.profession === 'Student') {
+    prompts.push(
+      profile.outdoorSports === 'Yes'
+        ? 'Is it safe for my commute and outdoor sports today?'
+        : 'Is it safe for my campus commute today?'
+    );
+  } else if (profile.maritalStatus === 'Married' && profile.hasChildren === 'Yes') {
     prompts.push('Is it safe for my kids to play outside?');
   } else if (profile.profession === 'Athlete / Regular Outdoor Exerciser') {
     prompts.push('Is it safe for my outdoor workout today?');

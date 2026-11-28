@@ -29,9 +29,20 @@ export function isOnboardingStepValid(step: number, draft: OnboardingDraft): boo
     case 1:
       return draft.profession !== null;
     case 2:
-      if (draft.maritalStatus === 'Single') return true;
+      if (draft.profession === 'Student') {
+        return (
+          draft.commuteMode !== null &&
+          (draft.outdoorSports === 'Yes' || draft.outdoorSports === 'No')
+        );
+      }
+      if (draft.maritalStatus === 'Single') {
+        return draft.commuteMode !== null;
+      }
       if (draft.maritalStatus === 'Married') {
-        return draft.hasChildren === 'Yes' || draft.hasChildren === 'No';
+        return (
+          (draft.hasChildren === 'Yes' || draft.hasChildren === 'No') &&
+          draft.commuteMode !== null
+        );
       }
       return false;
     case 3:

@@ -11,6 +11,15 @@ export type MaritalStatus = 'Single' | 'Married';
 
 export type ChildrenStatus = 'Yes' | 'No';
 
+export type CommuteMode =
+  | 'Walking / Cycling'
+  | 'Two-Wheeler'
+  | 'Bus / Metro / Train'
+  | 'Car / Cab'
+  | 'Mostly Indoors';
+
+export type YesNoOption = 'Yes' | 'No';
+
 export type HealthSensitivity =
   | 'Asthma'
   | 'Seasonal Allergies / Sinusitis'
@@ -47,8 +56,11 @@ export interface UserProfile {
   fullName: string;
   age: number;
   profession: ProfessionOption;
-  maritalStatus: MaritalStatus;
+  maritalStatus: MaritalStatus | null;
   hasChildren: ChildrenStatus | null;
+  commuteMode?: CommuteMode | null;
+  outdoorSports?: YesNoOption | null;
+  hasAirPurifier?: YesNoOption | null;
   healthSensitivities: HealthSensitivity[];
   location: LocationState;
   createdAt: string;
@@ -59,6 +71,9 @@ export interface OnboardingDraft {
   profession: ProfessionOption | null;
   maritalStatus: MaritalStatus | null;
   hasChildren: ChildrenStatus | null;
+  commuteMode: CommuteMode | null;
+  outdoorSports: YesNoOption | null;
+  hasAirPurifier: YesNoOption | null;
   healthSensitivities: HealthSensitivity[];
   fullName: string;
   age: string;

@@ -1,9 +1,11 @@
 import type {
   ChildrenStatus,
+  CommuteMode,
   HealthSensitivity,
   LocationPreference,
   MaritalStatus,
   ProfessionOption,
+  YesNoOption,
 } from '../types/profile';
 
 export const PROFESSION_OPTIONS: readonly ProfessionOption[] = [
@@ -22,6 +24,16 @@ export const MARITAL_STATUS_OPTIONS: readonly MaritalStatus[] = [
 ] as const;
 
 export const CHILDREN_OPTIONS: readonly ChildrenStatus[] = ['Yes', 'No'] as const;
+
+export const COMMUTE_MODE_OPTIONS: readonly CommuteMode[] = [
+  'Walking / Cycling',
+  'Two-Wheeler',
+  'Bus / Metro / Train',
+  'Car / Cab',
+  'Mostly Indoors',
+] as const;
+
+export const YES_NO_OPTIONS: readonly YesNoOption[] = ['Yes', 'No'] as const;
 
 export const NONE_HEALTH_OPTION: HealthSensitivity = 'None of the above';
 

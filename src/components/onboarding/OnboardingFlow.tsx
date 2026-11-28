@@ -78,7 +78,11 @@ export function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
   };
 
   const handleFinish = async () => {
-    if (!canProceed || isFinishing || !draft.profession || !draft.maritalStatus) {
+    if (!canProceed || isFinishing || !draft.profession) {
+      return;
+    }
+    const isStudent = draft.profession === 'Student';
+    if (!isStudent && !draft.maritalStatus) {
       return;
     }
 
@@ -120,8 +124,14 @@ export function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
       fullName: draft.fullName.trim(),
       age: Number(draft.age.trim()),
       profession: draft.profession,
-      maritalStatus: draft.maritalStatus,
-      hasChildren: draft.maritalStatus === 'Married' ? draft.hasChildren : null,
+      maritalStatus: isStudent ? null : draft.maritalStatus,
+      hasChildren:
+        !isStudent && draft.maritalStatus === 'Married'
+          ? draft.hasChildren
+          : null,
+      commuteMode: draft.commuteMode ?? null,
+      outdoorSports: isStudent ? draft.outdoorSports : null,
+      hasAirPurifier: draft.hasAirPurifier ?? null,
       healthSensitivities: draft.healthSensitivities,
       location: locationState,
       createdAt: now,
@@ -170,18 +180,40 @@ export function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
                 <StepProfession
                   value={draft.profession}
                   onChange={(profession) =>
-                    updateDraft((prev) => ({ ...prev, profession }))
+                    updateDraft((prev) => ({
+                      ...prev,
+                      profession,
+                      maritalStatus:
+                        profession === 'Student' ? null : prev.maritalStatus,
+                      hasChildren:
+                        profession === 'Student' ? null : prev.hasChildren,
+                      outdoorSports:
+                        profession === 'Student' ? prev.outdoorSports : null,
+                    }))
                   }
                 />
               )}
 
               {step === 2 && (
                 <StepHousehold
+                  profession={draft.profession}
                   maritalStatus={draft.maritalStatus}
                   hasChildren={draft.hasChildren}
+                  commuteMode={draft.commuteMode}
+                  outdoorSports={draft.outdoorSports}
+                  hasAirPurifier={draft.hasAirPurifier}
                   onChangeMaritalStatus={handleMaritalStatusChange}
                   onChangeHasChildren={(hasChildren) =>
                     updateDraft((prev) => ({ ...prev, hasChildren }))
+                  }
+                  onChangeCommuteMode={(commuteMode) =>
+                    updateDraft((prev) => ({ ...prev, commuteMode }))
+                  }
+                  onChangeOutdoorSports={(outdoorSports) =>
+                    updateDraft((prev) => ({ ...prev, outdoorSports }))
+                  }
+                  onChangeHasAirPurifier={(hasAirPurifier) =>
+                    updateDraft((prev) => ({ ...prev, hasAirPurifier }))
                   }
                 />
               )}

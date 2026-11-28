@@ -4,20 +4,24 @@ import {
   AGE_MAX,
   AGE_MIN,
   CHILDREN_OPTIONS,
+  COMMUTE_MODE_OPTIONS,
   HEALTH_SENSITIVITY_OPTIONS,
   LOCATION_PREFERENCE_OPTIONS,
   MARITAL_STATUS_OPTIONS,
   NONE_HEALTH_OPTION,
   PROFESSION_OPTIONS,
+  YES_NO_OPTIONS,
 } from '../../constants/onboardingOptions';
 import { captureBrowserLocation } from '../../services/profileStorage';
 import type {
   ChildrenStatus,
+  CommuteMode,
   HealthSensitivity,
   LocationPreference,
   MaritalStatus,
   ProfessionOption,
   UserProfile,
+  YesNoOption,
 } from '../../types/profile';
 import {
   toggleHealthSensitivity,
@@ -40,8 +44,11 @@ interface EditFormState {
   fullName: string;
   age: string;
   profession: ProfessionOption;
-  maritalStatus: MaritalStatus;
+  maritalStatus: MaritalStatus | null;
   hasChildren: ChildrenStatus | null;
+  commuteMode: CommuteMode | null;
+  outdoorSports: YesNoOption | null;
+  hasAirPurifier: YesNoOption | null;
   healthSensitivities: HealthSensitivity[];
   locationPreference: LocationPreference;
 }
@@ -51,8 +58,11 @@ function toEditState(profile: UserProfile): EditFormState {
     fullName: profile.fullName,
     age: String(profile.age),
     profession: profile.profession,
-    maritalStatus: profile.maritalStatus,
-    hasChildren: profile.hasChildren,
+    maritalStatus: profile.maritalStatus ?? null,
+    hasChildren: profile.hasChildren ?? null,
+    commuteMode: profile.commuteMode ?? null,
+    outdoorSports: profile.outdoorSports ?? null,
+    hasAirPurifier: profile.hasAirPurifier ?? null,
     healthSensitivities: [...profile.healthSensitivities],
     locationPreference: profile.location.preference,
   };
@@ -95,12 +105,14 @@ export function ProfileModal({
   const initial = profile.fullName.trim().charAt(0).toUpperCase() || 'U';
   const nameError = validateFullName(form.fullName);
   const ageError = validateAge(form.age);
-  const childrenValid =
-    form.maritalStatus === 'Single' ||
-    (form.maritalStatus === 'Married' &&
-      (form.hasChildren === 'Yes' || form.hasChildren === 'No'));
+  const isFormStudent = form.profession === 'Student';
+  const householdValid = isFormStudent
+    ? form.outdoorSports === 'Yes' || form.outdoorSports === 'No'
+    : form.maritalStatus === 'Single' ||
+      (form.maritalStatus === 'Married' &&
+        (form.hasChildren === 'Yes' || form.hasChildren === 'No'));
   const healthValid = form.healthSensitivities.length > 0;
-  const isFormValid = !nameError && !ageError && childrenValid && healthValid;
+  const isFormValid = !nameError && !ageError && householdValid && healthValid;
 
   const locationMeta = LOCATION_PREFERENCE_OPTIONS.find(
     (item) => item.value === profile.location.preference
@@ -161,8 +173,14 @@ export function ProfileModal({
       fullName: form.fullName.trim(),
       age: Number(form.age.trim()),
       profession: form.profession,
-      maritalStatus: form.maritalStatus,
-      hasChildren: form.maritalStatus === 'Married' ? form.hasChildren : null,
+      maritalStatus: isFormStudent ? null : form.maritalStatus,
+      hasChildren:
+        !isFormStudent && form.maritalStatus === 'Married'
+          ? form.hasChildren
+          : null,
+      commuteMode: form.commuteMode,
+      outdoorSports: isFormStudent ? form.outdoorSports : null,
+      hasAirPurifier: form.hasAirPurifier,
       healthSensitivities: form.healthSensitivities,
       location: nextLocation,
       updatedAt: now,
@@ -246,26 +264,63 @@ export function ProfileModal({
               {/* Lifestyle & Household */}
               <section className="rounded-2xl border border-[#E3E3E3] p-4 sm:p-5">
                 <h3 className="mb-3 text-xs font-semibold uppercase tracking-wider text-[#444746]">
-                  Lifestyle &amp; Household
+                  Lifestyle &amp; Commute
                 </h3>
                 <dl className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                  <div className="sm:col-span-2">
+                  <div>
                     <dt className="text-xs text-[#444746]">Daily Routine</dt>
                     <dd className="mt-0.5 text-sm font-medium text-[#1F1F1F]">
                       {profile.profession}
                     </dd>
                   </div>
-                  <div>
-                    <dt className="text-xs text-[#444746]">Marital Status</dt>
-                    <dd className="mt-0.5 text-sm font-medium text-[#1F1F1F]">
-                      {profile.maritalStatus}
-                    </dd>
-                  </div>
-                  {profile.maritalStatus === 'Married' && (
+                  {profile.commuteMode && (
                     <div>
-                      <dt className="text-xs text-[#444746]">Children</dt>
+                      <dt className="text-xs text-[#444746]">Commute Mode</dt>
                       <dd className="mt-0.5 text-sm font-medium text-[#1F1F1F]">
-                        {profile.hasChildren ?? 'Not specified'}
+                        {profile.commuteMode}
+                      </dd>
+                    </div>
+                  )}
+                  {profile.profession === 'Student' ? (
+                    profile.outdoorSports && (
+                      <div>
+                        <dt className="text-xs text-[#444746]">
+                          Outdoor Sports / Activities
+                        </dt>
+                        <dd className="mt-0.5 text-sm font-medium text-[#1F1F1F]">
+                          {profile.outdoorSports}
+                        </dd>
+                      </div>
+                    )
+                  ) : (
+                    <>
+                      {profile.maritalStatus && (
+                        <div>
+                          <dt className="text-xs text-[#444746]">
+                            Marital Status
+                          </dt>
+                          <dd className="mt-0.5 text-sm font-medium text-[#1F1F1F]">
+                            {profile.maritalStatus}
+                          </dd>
+                        </div>
+                      )}
+                      {profile.maritalStatus === 'Married' && (
+                        <div>
+                          <dt className="text-xs text-[#444746]">Children</dt>
+                          <dd className="mt-0.5 text-sm font-medium text-[#1F1F1F]">
+                            {profile.hasChildren ?? 'Not specified'}
+                          </dd>
+                        </div>
+                      )}
+                    </>
+                  )}
+                  {profile.hasAirPurifier && (
+                    <div>
+                      <dt className="text-xs text-[#444746]">
+                        Home Air Purifier
+                      </dt>
+                      <dd className="mt-0.5 text-sm font-medium text-[#1F1F1F]">
+                        {profile.hasAirPurifier}
                       </dd>
                     </div>
                   )}
@@ -440,7 +495,16 @@ export function ProfileModal({
                       label={option}
                       selected={form.profession === option}
                       onClick={() =>
-                        setForm((prev) => ({ ...prev, profession: option }))
+                        setForm((prev) => ({
+                          ...prev,
+                          profession: option,
+                          maritalStatus:
+                            option === 'Student' ? null : prev.maritalStatus,
+                          hasChildren:
+                            option === 'Student' ? null : prev.hasChildren,
+                          outdoorSports:
+                            option === 'Student' ? prev.outdoorSports : null,
+                        }))
                       }
                       fullWidth
                     />
@@ -448,55 +512,127 @@ export function ProfileModal({
                 </div>
               </section>
 
-              {/* Household Edit */}
-              <section className="space-y-3 border-t border-[#E3E3E3] pt-5">
-                <h3 className="text-xs font-semibold uppercase tracking-wider text-[#444746]">
-                  Household
-                </h3>
-                <div className="grid grid-cols-2 gap-2.5">
-                  {MARITAL_STATUS_OPTIONS.map((option) => (
-                    <ChoiceChip
-                      key={option}
-                      label={option}
-                      selected={form.maritalStatus === option}
-                      onClick={() =>
-                        setForm((prev) => ({
-                          ...prev,
-                          maritalStatus: option,
-                          hasChildren:
-                            option === 'Single' ? null : prev.hasChildren,
-                        }))
-                      }
-                      fullWidth
-                    />
-                  ))}
-                </div>
-
-                {form.maritalStatus === 'Married' && (
-                  <div className="animate-reveal space-y-2 pt-2">
-                    <p className="text-sm font-medium text-[#1F1F1F]">
-                      Do you have children?
-                    </p>
+              {/* Context-Aware Household / Student Activities + Commute + Air Purifier */}
+              <section className="space-y-4 border-t border-[#E3E3E3] pt-5">
+                {!isFormStudent ? (
+                  <div className="space-y-3">
+                    <h3 className="text-xs font-semibold uppercase tracking-wider text-[#444746]">
+                      Household
+                    </h3>
                     <div className="grid grid-cols-2 gap-2.5">
-                      {CHILDREN_OPTIONS.map((option) => (
+                      {MARITAL_STATUS_OPTIONS.map((option) => (
                         <ChoiceChip
                           key={option}
                           label={option}
-                          selected={form.hasChildren === option}
+                          selected={form.maritalStatus === option}
                           onClick={() =>
-                            setForm((prev) => ({ ...prev, hasChildren: option }))
+                            setForm((prev) => ({
+                              ...prev,
+                              maritalStatus: option,
+                              hasChildren:
+                                option === 'Single' ? null : prev.hasChildren,
+                            }))
                           }
                           fullWidth
                         />
                       ))}
                     </div>
-                    {!childrenValid && (
+
+                    {form.maritalStatus === 'Married' && (
+                      <div className="animate-reveal space-y-2 pt-1">
+                        <p className="text-sm font-medium text-[#1F1F1F]">
+                          Do you have children?
+                        </p>
+                        <div className="grid grid-cols-2 gap-2.5">
+                          {CHILDREN_OPTIONS.map((option) => (
+                            <ChoiceChip
+                              key={option}
+                              label={option}
+                              selected={form.hasChildren === option}
+                              onClick={() =>
+                                setForm((prev) => ({
+                                  ...prev,
+                                  hasChildren: option,
+                                }))
+                              }
+                              fullWidth
+                            />
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                    {!householdValid && (
                       <p className="text-xs text-[#B3261E]">
-                        Please select whether you have children.
+                        Please complete your marital status and children selection.
+                      </p>
+                    )}
+                  </div>
+                ) : (
+                  <div className="space-y-2.5">
+                    <h3 className="text-xs font-semibold uppercase tracking-wider text-[#444746]">
+                      Outdoor Sports / Campus Activities
+                    </h3>
+                    <div className="grid grid-cols-2 gap-2.5">
+                      {YES_NO_OPTIONS.map((option) => (
+                        <ChoiceChip
+                          key={option}
+                          label={option}
+                          selected={form.outdoorSports === option}
+                          onClick={() =>
+                            setForm((prev) => ({
+                              ...prev,
+                              outdoorSports: option,
+                            }))
+                          }
+                          fullWidth
+                        />
+                      ))}
+                    </div>
+                    {!householdValid && (
+                      <p className="text-xs text-[#B3261E]">
+                        Please select whether you participate in outdoor sports or activities.
                       </p>
                     )}
                   </div>
                 )}
+
+                <div className="space-y-2.5">
+                  <h3 className="text-xs font-semibold uppercase tracking-wider text-[#444746]">
+                    Commute Mode
+                  </h3>
+                  <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                    {COMMUTE_MODE_OPTIONS.map((option) => (
+                      <ChoiceChip
+                        key={option}
+                        label={option}
+                        selected={form.commuteMode === option}
+                        onClick={() =>
+                          setForm((prev) => ({ ...prev, commuteMode: option }))
+                        }
+                        fullWidth
+                      />
+                    ))}
+                  </div>
+                </div>
+
+                <div className="space-y-2.5">
+                  <h3 className="text-xs font-semibold uppercase tracking-wider text-[#444746]">
+                    Home Air Purifier
+                  </h3>
+                  <div className="grid grid-cols-2 gap-2.5">
+                    {YES_NO_OPTIONS.map((option) => (
+                      <ChoiceChip
+                        key={option}
+                        label={option}
+                        selected={form.hasAirPurifier === option}
+                        onClick={() =>
+                          setForm((prev) => ({ ...prev, hasAirPurifier: option }))
+                        }
+                        fullWidth
+                      />
+                    ))}
+                  </div>
+                </div>
               </section>
 
               {/* Health Sensitivities Edit */}
