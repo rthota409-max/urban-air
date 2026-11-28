@@ -502,7 +502,10 @@ export function AiChatCard({
   return (
     <section
       id="section-assistant"
-      className="relative flex h-[calc(100vh-140px)] min-h-[560px] w-full overflow-hidden rounded-3xl border border-[#E3E3E3] bg-white md:h-[calc(100vh-112px)]"
+      className={[
+        'ua-edge-glow-ring relative flex h-[calc(100vh-140px)] min-h-[560px] w-full overflow-hidden rounded-3xl border border-[#E3E3E3] bg-white md:h-[calc(100vh-112px)]',
+        isSending ? 'ua-edge-glow-active' : '',
+      ].join(' ')}
     >
       {/* Desktop Collapsible Left Sidebar */}
       <aside
@@ -527,7 +530,7 @@ export function AiChatCard({
       )}
 
       {/* Main Chat Canvas */}
-      <div className="flex min-w-0 flex-1 flex-col bg-white">
+      <div className="ua-gemini-canvas ua-edge-glow-inner flex min-w-0 flex-1 flex-col">
         {/* Minimal Top Header inside chat */}
         <div className="flex items-center justify-between gap-2 border-b border-[#E3E3E3] px-4 py-3 sm:px-6">
           <div className="flex min-w-0 items-center gap-2.5">
