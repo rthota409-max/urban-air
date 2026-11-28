@@ -150,6 +150,77 @@ export function AirStudyScene({ aqi, standard }: AirStudySceneProps) {
           strokeWidth="1.3"
         />
 
+        {/* Chair seat & legs visible under the desk */}
+        <rect
+          x="56"
+          y="157"
+          width="44"
+          height="5"
+          rx="2"
+          fill="#C29F7D"
+          stroke={ink}
+          strokeWidth="1.1"
+        />
+        <rect
+          x="60"
+          y="162"
+          width="4.5"
+          height="24"
+          rx="1.5"
+          fill="#B08D6B"
+          stroke={ink}
+          strokeWidth="1.1"
+        />
+        <rect
+          x="91.5"
+          y="162"
+          width="4.5"
+          height="24"
+          rx="1.5"
+          fill="#B08D6B"
+          stroke={ink}
+          strokeWidth="1.1"
+        />
+
+        {/* Boy's Seated Legs & Sneakers under the desk */}
+        <rect
+          x="64"
+          y="156"
+          width="11"
+          height="25"
+          rx="4"
+          fill="#5C6F82"
+          stroke={ink}
+          strokeWidth="1.2"
+        />
+        <rect
+          x="81"
+          y="156"
+          width="11"
+          height="25"
+          rx="4"
+          fill="#5C6F82"
+          stroke={ink}
+          strokeWidth="1.2"
+        />
+        {/* Sneakers resting on ground */}
+        <path
+          d="M62 181 C62 178 65 177 70 177 C74 177 76 179 76 183 L76 186 L62 186 Z"
+          fill="#FFFFFF"
+          stroke={ink}
+          strokeWidth="1.2"
+          strokeLinejoin="round"
+        />
+        <path
+          d="M80 183 C80 179 82 177 86 177 C91 177 94 178 94 181 L94 186 L80 186 Z"
+          fill="#FFFFFF"
+          stroke={ink}
+          strokeWidth="1.2"
+          strokeLinejoin="round"
+        />
+        <line x1="62.5" y1="184.5" x2="75.5" y2="184.5" stroke="#0B57D0" strokeWidth="1.4" />
+        <line x1="80.5" y1="184.5" x2="93.5" y2="184.5" stroke="#0B57D0" strokeWidth="1.4" />
+
         {/* Cozy Hoodie Torso (straight-on front view) */}
         <path
           d="M46 150 C46 130 58 122 78 122 C98 122 110 130 110 150 Z"
