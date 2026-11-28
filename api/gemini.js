@@ -1,14 +1,18 @@
 import { GoogleGenAI } from '@google/genai';
 
 const ALLOWED_MODELS = [
-  'gemini-2.5-flash',
   'gemini-2.5-flash-lite',
-  'gemini-3.1-flash-lite',
   'gemini-3.5-flash-lite',
+  'gemini-3.1-flash-lite',
+  'gemini-flash-lite-latest',
+  'gemini-3.1-flash-lite-preview',
+  'gemini-flash-latest',
+  'gemini-3.5-flash',
+  'gemini-2.5-pro',
 ];
 const MAX_BODY_BYTES = 64 * 1024;
 const RATE_LIMIT_WINDOW_MS = 60 * 1000;
-const RATE_LIMIT_MAX_REQ = 30;
+const RATE_LIMIT_MAX_REQ = 120;
 
 // Lightweight per-IP rate limiter per warm serverless instance
 const ipRateMap = new Map();
@@ -37,17 +41,23 @@ function getClientIp(req) {
 
 function isTransientError(err) {
   const status = err?.status ?? err?.code ?? 0;
-  const msg = String(err?.message || '');
+  const msg = String(err?.message || '').toLowerCase();
   return (
-    status === 429 ||
-    status === 503 ||
+    status === 400 ||
     status === 404 ||
+    status === 429 ||
+    status === 500 ||
+    status === 503 ||
+    status === 504 ||
     msg.includes('429') ||
     msg.includes('503') ||
     msg.includes('404') ||
-    msg.includes('NOT_FOUND') ||
+    msg.includes('not_found') ||
     msg.includes('not found') ||
-    msg.includes('RESOURCE_EXHAUSTED')
+    msg.includes('resource_exhausted') ||
+    msg.includes('quota') ||
+    msg.includes('empty response') ||
+    msg.includes('overloaded')
   );
 }
 

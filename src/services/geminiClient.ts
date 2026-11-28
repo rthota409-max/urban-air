@@ -1,11 +1,15 @@
 const GEMINI_PROXY_URL = '/api/gemini';
 const BACKOFF_DELAYS_MS = [1000, 2000] as const;
-const AI_TIMEOUT_MS = 12000;
+const AI_TIMEOUT_MS = 25000;
 const DIRECT_DEV_MODELS = [
-  'gemini-2.5-flash',
   'gemini-2.5-flash-lite',
-  'gemini-3.1-flash-lite',
   'gemini-3.5-flash-lite',
+  'gemini-3.1-flash-lite',
+  'gemini-flash-lite-latest',
+  'gemini-3.1-flash-lite-preview',
+  'gemini-flash-latest',
+  'gemini-3.5-flash',
+  'gemini-2.5-pro',
 ] as const;
 
 function getDirectDevApiKey(): string {
@@ -214,7 +218,7 @@ export async function callGeminiWithFallback(
         headers: { 'Content-Type': 'application/json' },
         signal: linked.signal,
         body: JSON.stringify({
-          model: 'gemini-2.5-flash',
+          model: 'gemini-2.5-flash-lite',
           stream: false,
           ...requestBody,
         }),
@@ -290,7 +294,7 @@ export async function streamGeminiWithFallback(
         headers: { 'Content-Type': 'application/json' },
         signal: linked.signal,
         body: JSON.stringify({
-          model: 'gemini-2.5-flash',
+          model: 'gemini-2.5-flash-lite',
           stream: true,
           ...requestBody,
         }),
