@@ -1,7 +1,33 @@
-import type { LocationState, OnboardingDraft, UserProfile } from '../types/profile';
+import type {
+  LocationState,
+  OnboardingDraft,
+  ThemeMode,
+  UserProfile,
+} from '../types/profile';
 
 const PROFILE_STORAGE_KEY = 'urban_air.user_profile.v1';
 const DRAFT_STORAGE_KEY = 'urban_air.onboarding_draft.v1';
+const THEME_STORAGE_KEY = 'urban_air.theme.v1';
+
+export function getStoredTheme(): ThemeMode {
+  try {
+    const val = window.localStorage.getItem(THEME_STORAGE_KEY);
+    return val === 'dark' ? 'dark' : 'light';
+  } catch {
+    return 'light';
+  }
+}
+
+export function applyTheme(theme: ThemeMode): void {
+  try {
+    window.localStorage.setItem(THEME_STORAGE_KEY, theme);
+  } catch {
+    // Ignore storage errors
+  }
+  if (typeof document !== 'undefined') {
+    document.documentElement.classList.toggle('dark', theme === 'dark');
+  }
+}
 
 /**
  * Repository interface for user profile persistence.

@@ -153,6 +153,7 @@ export function getAirFlowTheme(
 interface AirFlowBackdropProps {
   aqi: number | '-';
   standard: AqiStandard;
+  isDark?: boolean;
 }
 
 const BREEZE_MOTES = [
@@ -175,7 +176,11 @@ const HAZE_SPECKS = [
   { cx: 620, cy: 225, r: 4.6, delay: '6.1s' },
 ] as const;
 
-export function AirFlowBackdrop({ aqi, standard }: AirFlowBackdropProps) {
+export function AirFlowBackdrop({
+  aqi,
+  standard,
+  isDark = false,
+}: AirFlowBackdropProps) {
   const theme = getAirFlowTheme(aqi, standard);
   const particles = theme.isHeavyHaze ? HAZE_SPECKS : BREEZE_MOTES;
 
@@ -184,7 +189,9 @@ export function AirFlowBackdrop({ aqi, standard }: AirFlowBackdropProps) {
       aria-hidden="true"
       className="pointer-events-none absolute inset-0 z-0 overflow-hidden transition-colors duration-700"
       style={{
-        background: `linear-gradient(135deg, #FFFFFF 12%, ${theme.wash} 100%)`,
+        background: isDark
+          ? `linear-gradient(135deg, #1E1F20 18%, rgba(40, 42, 44, 0.95) 100%)`
+          : `linear-gradient(135deg, #FFFFFF 12%, ${theme.wash} 100%)`,
         ['--wave-duration' as string]: `${theme.durationSec}s`,
       }}
     >

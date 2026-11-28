@@ -51,6 +51,8 @@ export interface LocationState {
   sourceMode?: 'gps' | 'manual' | 'ip';
 }
 
+export type ThemeMode = 'light' | 'dark';
+
 export interface UserProfile {
   id: string;
   fullName: string;
@@ -61,6 +63,7 @@ export interface UserProfile {
   commuteMode?: CommuteMode | null;
   outdoorSports?: YesNoOption | null;
   hasAirPurifier?: YesNoOption | null;
+  theme?: ThemeMode;
   healthSensitivities: HealthSensitivity[];
   location: LocationState;
   createdAt: string;

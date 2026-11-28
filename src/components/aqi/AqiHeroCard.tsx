@@ -83,7 +83,11 @@ export function AqiHeroCard({
       className="relative scroll-mt-24 overflow-hidden rounded-[28px] border border-[#E3E3E3] bg-white p-6 sm:p-8"
     >
       {/* Ambient Wind & Wave Background Layer */}
-      <AirFlowBackdrop aqi={displayAqi} standard={aqiStandard} />
+      <AirFlowBackdrop
+        aqi={displayAqi}
+        standard={aqiStandard}
+        isDark={profile.theme === 'dark'}
+      />
 
       {/* Foreground Content */}
       <div className="relative z-10">

@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { HomeView } from './components/home/HomeView';
 import { Header, type AppSectionTab } from './components/layout/Header';
 import { OnboardingFlow } from './components/onboarding/OnboardingFlow';
@@ -6,10 +6,12 @@ import { ProfileModal } from './components/profile/ProfileModal';
 import { Snackbar } from './components/ui/Snackbar';
 import type { AutocompleteLocation } from './services/geoapifyService';
 import {
+  applyTheme,
   captureBrowserLocation,
+  getStoredTheme,
   profileRepository,
 } from './services/profileStorage';
-import type { UserProfile } from './types/profile';
+import type { ThemeMode, UserProfile } from './types/profile';
 
 const TAB_ORDER: Record<AppSectionTab, number> = {
   overview: 0,
@@ -22,6 +24,27 @@ export function App() {
   const [profile, setProfile] = useState<UserProfile | null>(() =>
     profileRepository.getProfile()
   );
+  const [theme, setTheme] = useState<ThemeMode>(() => {
+    const saved = profileRepository.getProfile()?.theme ?? getStoredTheme();
+    return saved === 'dark' ? 'dark' : 'light';
+  });
+
+  useEffect(() => {
+    applyTheme(theme);
+  }, [theme]);
+
+  const handleChangeTheme = (nextTheme: ThemeMode) => {
+    setTheme(nextTheme);
+    applyTheme(nextTheme);
+    if (profile) {
+      const updated: UserProfile = {
+        ...profile,
+        theme: nextTheme,
+      };
+      profileRepository.saveProfile(updated);
+      setProfile(updated);
+    }
+  };
   const [isProfileOpen, setIsProfileOpen] = useState(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<AppSectionTab>('overview');
@@ -174,6 +197,8 @@ export function App() {
       <ProfileModal
         profile={profile}
         isOpen={isProfileOpen}
+        theme={theme}
+        onChangeTheme={handleChangeTheme}
         onClose={() => setIsProfileOpen(false)}
         onSave={handleProfileSave}
         onResetProfile={handleResetOnboarding}

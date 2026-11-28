@@ -234,6 +234,90 @@
   }
 }
 
+/* Google Material Design 3 Dark Mode Theme */
+html.dark,
+html.dark body {
+  background-color: #131314;
+  color: #E3E3E3;
+}
+
+html.dark .bg-\[\#F0F4F9\],
+html.dark .bg-\[\#F0F4F9\]\/90 {
+  background-color: #131314 !important;
+}
+
+html.dark .bg-white,
+html.dark .bg-white\/95,
+html.dark .bg-white\/90,
+html.dark .bg-white\/85,
+html.dark .bg-white\/80,
+html.dark .bg-\[\#FFFFFF\] {
+  background-color: #1E1F20 !important;
+}
+
+html.dark .bg-\[\#F8FAFD\] {
+  background-color: #282A2C !important;
+}
+
+html.dark .bg-\[\#D3E3FD\],
+html.dark .bg-\[\#D3E3FD\]\/70,
+html.dark .bg-\[\#D3E3FD\]\/65 {
+  background-color: #004A77 !important;
+}
+
+html.dark .bg-\[\#E8F0FE\] {
+  background-color: #282A2C !important;
+}
+
+html.dark .text-\[\#1F1F1F\] {
+  color: #E3E3E3 !important;
+}
+
+html.dark .text-\[\#444746\] {
+  color: #C4C7C5 !important;
+}
+
+html.dark .text-\[\#041E49\] {
+  color: #C2E7FF !important;
+}
+
+html.dark .text-\[\#0B57D0\] {
+  color: #A8C7FA !important;
+}
+
+html.dark .border-\[\#E3E3E3\] {
+  border-color: #3C4043 !important;
+}
+
+html.dark .border-\[\#747775\] {
+  border-color: #5F6368 !important;
+}
+
+html.dark .hover\:bg-\[\#F0F4F9\]:hover,
+html.dark .hover\:bg-\[\#F8FAFD\]:hover,
+html.dark .hover\:bg-\[\#E3E8EE\]:hover {
+  background-color: #282A2C !important;
+}
+
+html.dark .hover\:bg-\[\#D3E3FD\]:hover,
+html.dark .hover\:bg-\[\#C2D7FC\]:hover {
+  background-color: #08568C !important;
+}
+
+html.dark input,
+html.dark textarea {
+  color: #E3E3E3 !important;
+}
+
+html.dark input::placeholder,
+html.dark textarea::placeholder {
+  color: #9AA0A6 !important;
+}
+
+html.dark .leaflet-tile-pane {
+  filter: brightness(0.88) contrast(1.04);
+}
+
 @keyframes userLocationPulse {
   0% {
     transform: scale(0.95);
