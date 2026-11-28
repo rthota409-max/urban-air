@@ -1,0 +1,403 @@
+import { NONE_HEALTH_OPTION } from '../constants/onboardingOptions';
+import type { AqiStandard } from '../types/aqi';
+import type { UserProfile } from '../types/profile';
+
+export interface AqiCategoryMeta {
+  label: string;
+  description: string;
+  pillBg: string;
+  pillText: string;
+  accentColor: string;
+  barColor: string;
+  severityLevel: 'good' | 'moderate' | 'sensitive' | 'unhealthy' | 'severe';
+}
+
+export function getAqiCategory(
+  aqi: number | '-',
+  standard: AqiStandard = 'us_epa'
+): AqiCategoryMeta {
+  if (aqi === '-' || Number.isNaN(aqi)) {
+    return {
+      label: 'Unavailable',
+      description: 'Live AQI reading is temporarily unavailable from this station.',
+      pillBg: 'bg-[#F0F4F9]',
+      pillText: 'text-[#444746]',
+      accentColor: '#747775',
+      barColor: '#747775',
+      severityLevel: 'moderate',
+    };
+  }
+
+  if (standard === 'india_naqi') {
+    if (aqi <= 50) {
+      return {
+        label: 'Good',
+        description: 'Minimal health impact under India NAQI guidelines.',
+        pillBg: 'bg-[#E6F4EA]',
+        pillText: 'text-[#137333]',
+        accentColor: '#1E8E3E',
+        barColor: '#1E8E3E',
+        severityLevel: 'good',
+      };
+    }
+    if (aqi <= 100) {
+      return {
+        label: 'Satisfactory',
+        description: 'Minor breathing discomfort possible only for sensitive people.',
+        pillBg: 'bg-[#FEF7E0]',
+        pillText: 'text-[#B06000]',
+        accentColor: '#F9AB00',
+        barColor: '#F9AB00',
+        severityLevel: 'moderate',
+      };
+    }
+    if (aqi <= 200) {
+      return {
+        label: 'Moderate',
+        description: 'Breathing discomfort for people with asthma, lung, or heart conditions.',
+        pillBg: 'bg-[#FEEFE3]',
+        pillText: 'text-[#B06000]',
+        accentColor: '#E37400',
+        barColor: '#E37400',
+        severityLevel: 'sensitive',
+      };
+    }
+    if (aqi <= 300) {
+      return {
+        label: 'Poor',
+        description: 'Breathing discomfort to most people on prolonged exposure.',
+        pillBg: 'bg-[#FCE8E6]',
+        pillText: 'text-[#B3261E]',
+        accentColor: '#D93025',
+        barColor: '#D93025',
+        severityLevel: 'unhealthy',
+      };
+    }
+    if (aqi <= 400) {
+      return {
+        label: 'Very Poor',
+        description: 'Respiratory illness risk on prolonged exposure; limit outdoor activity.',
+        pillBg: 'bg-[#FCE8E6]',
+        pillText: 'text-[#8C1D18]',
+        accentColor: '#A50E0E',
+        barColor: '#A50E0E',
+        severityLevel: 'severe',
+      };
+    }
+    return {
+      label: 'Severe',
+      description: 'Affects healthy people and seriously impacts those with existing conditions.',
+      pillBg: 'bg-[#F9DEDC]',
+      pillText: 'text-[#410E0B]',
+      accentColor: '#8C1D18',
+      barColor: '#8C1D18',
+      severityLevel: 'severe',
+    };
+  }
+
+  // US EPA AQI
+  if (aqi <= 50) {
+    return {
+      label: 'Good',
+      description: 'Air quality is satisfactory with little or no health risk.',
+      pillBg: 'bg-[#E6F4EA]',
+      pillText: 'text-[#137333]',
+      accentColor: '#1E8E3E',
+      barColor: '#1E8E3E',
+      severityLevel: 'good',
+    };
+  }
+  if (aqi <= 100) {
+    return {
+      label: 'Moderate',
+      description: 'Acceptable air quality; unusually sensitive individuals should monitor symptoms.',
+      pillBg: 'bg-[#FEF7E0]',
+      pillText: 'text-[#B06000]',
+      accentColor: '#F9AB00',
+      barColor: '#F9AB00',
+      severityLevel: 'moderate',
+    };
+  }
+  if (aqi <= 150) {
+    return {
+      label: 'Sensitive Groups',
+      description: 'Members of sensitive groups may experience health effects.',
+      pillBg: 'bg-[#FEEFE3]',
+      pillText: 'text-[#B06000]',
+      accentColor: '#E37400',
+      barColor: '#E37400',
+      severityLevel: 'sensitive',
+    };
+  }
+  if (aqi <= 200) {
+    return {
+      label: 'Unhealthy',
+      description: 'Everyone may begin to experience health effects; limit prolonged outdoor exertion.',
+      pillBg: 'bg-[#FCE8E6]',
+      pillText: 'text-[#B3261E]',
+      accentColor: '#D93025',
+      barColor: '#D93025',
+      severityLevel: 'unhealthy',
+    };
+  }
+  if (aqi <= 300) {
+    return {
+      label: 'Very Unhealthy',
+      description: 'Health alert: everyone may experience more serious health effects.',
+      pillBg: 'bg-[#FCE8E6]',
+      pillText: 'text-[#8C1D18]',
+      accentColor: '#A50E0E',
+      barColor: '#A50E0E',
+      severityLevel: 'severe',
+    };
+  }
+  return {
+    label: 'Hazardous',
+    description: 'Emergency conditions: avoid all outdoor physical activity.',
+    pillBg: 'bg-[#F9DEDC]',
+    pillText: 'text-[#410E0B]',
+    accentColor: '#8C1D18',
+    barColor: '#8C1D18',
+    severityLevel: 'severe',
+  };
+}
+
+export interface QuickActionChip {
+  id: 'outdoor' | 'mask' | 'windows' | 'precaution';
+  label: string;
+  value: string;
+  tone: 'good' | 'caution' | 'alert';
+}
+
+export function getDeterministicQuickActions(
+  aqi: number | '-',
+  profile: UserProfile
+): QuickActionChip[] {
+  const hasSensitiveCondition =
+    profile.healthSensitivities.length > 0 &&
+    !profile.healthSensitivities.includes(NONE_HEALTH_OPTION);
+
+  const hasAsthmaOrHeart = profile.healthSensitivities.some(
+    (s) =>
+      s === 'Asthma' ||
+      s === 'COPD / Chronic Bronchitis' ||
+      s === 'Heart / Cardiovascular Condition'
+  );
+
+  if (aqi === '-' || Number.isNaN(aqi)) {
+    return [
+      { id: 'outdoor', label: 'Outdoor Activity', value: 'Check local haze', tone: 'caution' },
+      { id: 'mask', label: 'Mask', value: 'Optional', tone: 'caution' },
+      { id: 'windows', label: 'Windows', value: 'Normal', tone: 'good' },
+      { id: 'precaution', label: 'Precaution', value: 'Monitor symptoms', tone: 'caution' },
+    ];
+  }
+
+  if (aqi <= 50) {
+    return [
+      { id: 'outdoor', label: 'Outdoor Activity', value: 'Safe for all', tone: 'good' },
+      { id: 'mask', label: 'Mask', value: 'Not needed', tone: 'good' },
+      { id: 'windows', label: 'Windows', value: 'Keep open', tone: 'good' },
+      {
+        id: 'precaution',
+        label: hasAsthmaOrHeart ? 'Inhaler / Meds' : 'Precaution',
+        value: hasAsthmaOrHeart ? 'Routine carry' : 'No restrictions',
+        tone: 'good',
+      },
+    ];
+  }
+
+  if (aqi <= 100) {
+    return [
+      {
+        id: 'outdoor',
+        label: 'Outdoor Activity',
+        value: hasSensitiveCondition ? 'Pace exertion' : 'Generally safe',
+        tone: hasSensitiveCondition ? 'caution' : 'good',
+      },
+      { id: 'mask', label: 'Mask', value: 'Not required', tone: 'good' },
+      { id: 'windows', label: 'Windows', value: 'Okay away from traffic', tone: 'good' },
+      {
+        id: 'precaution',
+        label: hasAsthmaOrHeart ? 'Inhaler / Meds' : 'Precaution',
+        value: hasAsthmaOrHeart ? 'Keep meds handy' : 'Avoid peak traffic',
+        tone: hasSensitiveCondition ? 'caution' : 'good',
+      },
+    ];
+  }
+
+  if (aqi <= 150) {
+    return [
+      {
+        id: 'outdoor',
+        label: 'Outdoor Activity',
+        value: hasSensitiveCondition ? 'Reduce prolonged time' : 'Take breaks',
+        tone: 'caution',
+      },
+      { id: 'mask', label: 'Mask', value: 'Optional on commutes', tone: 'caution' },
+      { id: 'windows', label: 'Windows', value: 'Close during peak hours', tone: 'caution' },
+      {
+        id: 'precaution',
+        label: hasAsthmaOrHeart ? 'Inhaler / Meds' : 'Precaution',
+        value: hasAsthmaOrHeart ? 'Carry rescue inhaler' : 'Monitor irritation',
+        tone: 'caution',
+      },
+    ];
+  }
+
+  if (aqi <= 200) {
+    return [
+      { id: 'outdoor', label: 'Outdoor Activity', value: 'Limit exercise', tone: 'alert' },
+      { id: 'mask', label: 'Mask', value: 'N95 / KN95 outdoors', tone: 'alert' },
+      { id: 'windows', label: 'Windows', value: 'Keep closed', tone: 'alert' },
+      {
+        id: 'precaution',
+        label: hasAsthmaOrHeart ? 'Inhaler / Meds' : 'Precaution',
+        value: 'Prefer indoor air',
+        tone: 'alert',
+      },
+    ];
+  }
+
+  return [
+    { id: 'outdoor', label: 'Outdoor Activity', value: 'Stay indoors', tone: 'alert' },
+    { id: 'mask', label: 'Mask', value: 'N95 required outside', tone: 'alert' },
+    { id: 'windows', label: 'Windows', value: 'Keep sealed + purify', tone: 'alert' },
+    {
+      id: 'precaution',
+      label: hasAsthmaOrHeart ? 'Inhaler / Meds' : 'Precaution',
+      value: 'Avoid all exertion',
+      tone: 'alert',
+    },
+  ];
+}
+
+export const STRICT_AQI_RULES_TEXT = `STRICT AQI ADVICE CONSISTENCY RULES (MUST FOLLOW):
+- AQI 0-50: Safe for all outdoor activities. No mask needed.
+- AQI 51-100: Generally safe for most people. Sensitive users (Asthma/COPD/Heart) should keep rescue medication handy and avoid peak-traffic intense exertion; NEVER recommend N95 masks at AQI 51-100.
+- AQI 101-150: Reduce prolonged outdoor exertion for sensitive groups; well-fitting mask is optional during long commutes.
+- AQI 151-200: Recommend well-fitting N95/KN95 mask outdoors, keep windows closed, limit outdoor exercise.
+- AQI 201+: Strongly advise staying indoors, wearing N95 if going out, and avoiding outdoor exercise.`;
+
+export function hasHighRiskCondition(profile: UserProfile): boolean {
+  return profile.healthSensitivities.some(
+    (s) =>
+      s === 'Asthma' ||
+      s === 'COPD / Chronic Bronchitis' ||
+      s === 'Heart / Cardiovascular Condition'
+  );
+}
+
+export interface PollutantMeta {
+  key: string;
+  shortLabel: string;
+  fullName: string;
+  unit: string;
+  maxScale: number;
+  safeLimitValue: number;
+  safeLimitLabel: string;
+  tooltip: string;
+}
+
+export const POLLUTANT_LIST: readonly PollutantMeta[] = [
+  {
+    key: 'pm25',
+    shortLabel: 'PM2.5',
+    fullName: 'Fine Particulate Matter',
+    unit: 'AQI',
+    maxScale: 200,
+    safeLimitValue: 50,
+    safeLimitLabel: 'WHO 24h safe: 15 µg/m³ (~50 AQI)',
+    tooltip: 'Microscopic particles under 2.5 microns that can travel deep into the lungs and bloodstream.',
+  },
+  {
+    key: 'pm10',
+    shortLabel: 'PM10',
+    fullName: 'Coarse Particulate Matter',
+    unit: 'AQI',
+    maxScale: 200,
+    safeLimitValue: 50,
+    safeLimitLabel: 'WHO 24h safe: 45 µg/m³ (~50 AQI)',
+    tooltip: 'Inhalable dust, pollen, and road particles under 10 microns that irritate the nose and airways.',
+  },
+  {
+    key: 'o3',
+    shortLabel: 'O₃',
+    fullName: 'Ground-level Ozone',
+    unit: 'AQI',
+    maxScale: 150,
+    safeLimitValue: 50,
+    safeLimitLabel: 'WHO 8h safe: 100 µg/m³ (~50 AQI)',
+    tooltip: 'A reactive gas formed when sunlight interacts with vehicle and industrial emissions; peaks in afternoons.',
+  },
+  {
+    key: 'no2',
+    shortLabel: 'NO₂',
+    fullName: 'Nitrogen Dioxide',
+    unit: 'AQI',
+    maxScale: 150,
+    safeLimitValue: 50,
+    safeLimitLabel: 'WHO 24h safe: 25 µg/m³ (~50 AQI)',
+    tooltip: 'A traffic-related gas from fuel combustion that can inflame airways and worsen asthma symptoms.',
+  },
+  {
+    key: 'so2',
+    shortLabel: 'SO₂',
+    fullName: 'Sulfur Dioxide',
+    unit: 'AQI',
+    maxScale: 100,
+    safeLimitValue: 40,
+    safeLimitLabel: 'WHO 24h safe: 40 µg/m³',
+    tooltip: 'An industrial gas from burning sulfur-containing fuels that can trigger throat irritation and coughing.',
+  },
+  {
+    key: 'co',
+    shortLabel: 'CO',
+    fullName: 'Carbon Monoxide',
+    unit: 'AQI',
+    maxScale: 50,
+    safeLimitValue: 25,
+    safeLimitLabel: 'WHO 24h safe: 4 mg/m³',
+    tooltip: 'A colorless gas from incomplete combustion in vehicles that reduces oxygen delivery in the body.',
+  },
+] as const;
+
+export function formatPollutantName(code?: string): string {
+  if (!code) return 'N/A';
+  const match = POLLUTANT_LIST.find((p) => p.key === code.toLowerCase());
+  return match ? match.shortLabel : code.toUpperCase();
+}
+
+export function formatStationTimestamp(isoString: string, fallbackStr: string): {
+  label: string;
+  isDelayed: boolean;
+} {
+  const parsed = new Date(isoString);
+  if (Number.isNaN(parsed.getTime())) {
+    return { label: `Updated ${fallbackStr}`, isDelayed: false };
+  }
+
+  const localTime = parsed.toLocaleTimeString('en-US', {
+    hour: 'numeric',
+    minute: '2-digit',
+  });
+
+  const diffMs = Date.now() - parsed.getTime();
+  const diffMins = Math.max(0, Math.floor(diffMs / 60000));
+  const diffHours = Math.floor(diffMins / 60);
+
+  let relative = 'just now';
+  if (diffHours >= 24) {
+    const days = Math.floor(diffHours / 24);
+    relative = `${days}d ago`;
+  } else if (diffHours >= 1) {
+    relative = `${diffHours}h ago`;
+  } else if (diffMins >= 1) {
+    relative = `${diffMins}m ago`;
+  }
+
+  return {
+    label: `Updated ${localTime} · ${relative}`,
+    isDelayed: diffMs > 2 * 60 * 60 * 1000,
+  };
+}

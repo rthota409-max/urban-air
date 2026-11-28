@@ -1,0 +1,267 @@
+import type {
+  MedicalCategoryFilter,
+  MedicalFacility,
+} from '../types/hospital';
+
+export function getGeoapifyApiKey(): string {
+  return (import.meta.env.VITE_GEOAPIFY_API_KEY as string | undefined)?.trim() ?? '';
+}
+
+const CATEGORY_MAP: Record<MedicalCategoryFilter, string> = {
+  all: 'healthcare.hospital,healthcare.clinic_or_praxis',
+  hospital: 'healthcare.hospital',
+  clinic: 'healthcare.clinic_or_praxis',
+};
+
+export function formatDistance(distanceMeters: number): string {
+  if (!Number.isFinite(distanceMeters) || distanceMeters < 0) return '';
+  if (distanceMeters < 1000) {
+    return `${Math.round(distanceMeters)} m`;
+  }
+  return `${(distanceMeters / 1000).toFixed(1)} km`;
+}
+
+export interface AutocompleteLocation {
+  id: string;
+  label: string;
+  city: string;
+  lat: number;
+  lng: number;
+}
+
+interface GeoapifyAutocompleteResponse {
+  features?: Array<{
+    properties?: {
+      place_id?: string;
+      formatted?: string;
+      city?: string;
+      town?: string;
+      village?: string;
+      state?: string;
+      country?: string;
+      lat?: number;
+      lon?: number;
+    };
+  }>;
+}
+
+export async function searchLocationAutocomplete(
+  query: string,
+  signal?: AbortSignal
+): Promise<AutocompleteLocation[]> {
+  const apiKey = getGeoapifyApiKey();
+  const trimmed = query.trim();
+  if (!apiKey || trimmed.length < 2) return [];
+
+  const url =
+    `https://api.geoapify.com/v1/geocode/autocomplete` +
+    `?text=${encodeURIComponent(trimmed)}` +
+    `&limit=5` +
+    `&apiKey=${encodeURIComponent(apiKey)}`;
+
+  const response = await fetch(url, { signal });
+  if (!response.ok) return [];
+
+  const data = (await response.json()) as GeoapifyAutocompleteResponse;
+  const features = Array.isArray(data.features) ? data.features : [];
+
+  return features
+    .filter(
+      (f) =>
+        typeof f.properties?.lat === 'number' &&
+        typeof f.properties?.lon === 'number'
+    )
+    .map((f) => {
+      const p = f.properties!;
+      const city = p.city || p.town || p.village || p.formatted || trimmed;
+      return {
+        id: p.place_id || `${p.lat}-${p.lon}`,
+        label: p.formatted || city,
+        city,
+        lat: p.lat!,
+        lng: p.lon!,
+      };
+    });
+}
+
+const NARROW_SPECIALTY_KEYWORDS = [
+  'eye',
+  'ophthalm',
+  'vision',
+  'netralaya',
+  'dental',
+  'dentist',
+  'orthodont',
+  'speech',
+  'hearing',
+  'ent ',
+  'skin',
+  'derma',
+  'hair',
+  'cosmetic',
+  'fertility',
+  'ivf',
+  'maternity',
+  'veterinary',
+  'pet ',
+  'ayurved',
+  'homeopath',
+  'physio',
+];
+
+const GENERAL_PRIORITY_KEYWORDS = [
+  'general',
+  'multi',
+  'emergency',
+  'trauma',
+  'chest',
+  'pulmon',
+  'respiratory',
+  'cardio',
+  'heart',
+  'medical college',
+  'district hospital',
+  'apollo',
+  'fortis',
+  'manipal',
+  'narayana',
+  'j.s.s',
+  'jss',
+];
+
+export function isNarrowSpecialtyFacility(facility: MedicalFacility): boolean {
+  const lower = facility.name.toLowerCase();
+  return NARROW_SPECIALTY_KEYWORDS.some((kw) => lower.includes(kw));
+}
+
+export function isGeneralOrEmergencyHospital(facility: MedicalFacility): boolean {
+  if (facility.type !== 'Hospital') return false;
+  if (isNarrowSpecialtyFacility(facility)) return false;
+  return true;
+}
+
+export function rankFacilitiesForProfile(
+  facilities: MedicalFacility[],
+  boostGeneralAndRespiratory: boolean
+): MedicalFacility[] {
+  const copy = [...facilities];
+  if (!boostGeneralAndRespiratory) {
+    return copy.sort((a, b) => a.distanceMeters - b.distanceMeters);
+  }
+
+  const score = (f: MedicalFacility): number => {
+    const lower = f.name.toLowerCase();
+    if (isNarrowSpecialtyFacility(f)) return 2;
+    if (
+      f.type === 'Hospital' &&
+      GENERAL_PRIORITY_KEYWORDS.some((kw) => lower.includes(kw))
+    ) {
+      return 0;
+    }
+    if (f.type === 'Hospital') return 0;
+    return 1;
+  };
+
+  return copy.sort((a, b) => {
+    const tierDiff = score(a) - score(b);
+    if (tierDiff !== 0) return tierDiff;
+    return a.distanceMeters - b.distanceMeters;
+  });
+}
+
+interface GeoapifyPlaceFeature {
+  properties?: {
+    place_id?: string;
+    name?: string;
+    formatted?: string;
+    address_line2?: string;
+    distance?: number;
+    lat?: number;
+    lon?: number;
+    categories?: string[];
+    contact?: {
+      phone?: string;
+    };
+    opening_hours?: string;
+  };
+}
+
+interface GeoapifyPlacesResponse {
+  features?: GeoapifyPlaceFeature[];
+}
+
+export async function fetchNearbyMedicalCare(params: {
+  lat: number;
+  lng: number;
+  radiusMeters: number;
+  filter: MedicalCategoryFilter;
+  signal?: AbortSignal;
+}): Promise<MedicalFacility[]> {
+  const apiKey = getGeoapifyApiKey();
+  if (!apiKey) {
+    throw new Error('MISSING_API_KEY');
+  }
+
+  const categories = CATEGORY_MAP[params.filter];
+  const limit = params.radiusMeters >= 10000 ? 40 : 20;
+
+  // CRITICAL: Geoapify requires longitude,latitude order in filter=circle and bias=proximity
+  const url =
+    `https://api.geoapify.com/v2/places` +
+    `?categories=${encodeURIComponent(categories)}` +
+    `&filter=circle:${params.lng},${params.lat},${params.radiusMeters}` +
+    `&bias=proximity:${params.lng},${params.lat}` +
+    `&limit=${limit}` +
+    `&apiKey=${encodeURIComponent(apiKey)}`;
+
+  const response = await fetch(url, { signal: params.signal });
+  if (!response.ok) {
+    throw new Error(`Geoapify Places API returned HTTP ${response.status}.`);
+  }
+
+  const data = (await response.json()) as GeoapifyPlacesResponse;
+  const features = Array.isArray(data.features) ? data.features : [];
+
+  const seenIds = new Set<string>();
+  const seenNameCoord = new Set<string>();
+  const facilities: MedicalFacility[] = [];
+
+  for (const feature of features) {
+    const props = feature.properties;
+    if (!props || typeof props.lat !== 'number' || typeof props.lon !== 'number') {
+      continue;
+    }
+
+    const id =
+      props.place_id || `${props.lat.toFixed(5)}-${props.lon.toFixed(5)}`;
+    if (seenIds.has(id)) continue;
+
+    const rawName = props.name?.trim();
+    if (!rawName) continue;
+
+    const dedupKey = `${rawName.toLowerCase()}|${props.lat.toFixed(4)}|${props.lon.toFixed(4)}`;
+    if (seenNameCoord.has(dedupKey)) continue;
+
+    seenIds.add(id);
+    seenNameCoord.add(dedupKey);
+
+    const categoriesList = Array.isArray(props.categories) ? props.categories : [];
+    const isHospital = categoriesList.includes('healthcare.hospital');
+
+    facilities.push({
+      id,
+      name: rawName || 'Unnamed Medical Center',
+      address: props.formatted || props.address_line2 || '',
+      distanceMeters:
+        typeof props.distance === 'number' ? props.distance : 0,
+      lat: props.lat,
+      lng: props.lon,
+      type: isHospital ? 'Hospital' : 'Clinic',
+      phone: props.contact?.phone || null,
+      openingHours: props.opening_hours || null,
+    });
+  }
+
+  facilities.sort((a, b) => a.distanceMeters - b.distanceMeters);
+  return facilities;
+}
