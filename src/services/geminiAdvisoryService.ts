@@ -3,9 +3,9 @@ import type { AqiStandard, BestOutdoorWindow, WaqiData } from '../types/aqi';
 import type { UserProfile } from '../types/profile';
 import {
   formatPollutantName,
-  getAqiCategory,
-  STRICT_AQI_RULES_TEXT,
+  getDisplayAqi,
 } from '../utils/aqiAdvisory';
+import { computeDeterministicAqiPolicy } from '../utils/aqiPolicy';
 import { callGeminiWithFallback } from './geminiClient';
 
 const SESSION_CACHE_PREFIX = 'urban_air.ai_advisory.v2.';
@@ -102,7 +102,9 @@ function buildPrompt(
   standard: AqiStandard,
   bestWindow: BestOutdoorWindow | null
 ): string {
-  const category = getAqiCategory(data.aqi, standard);
+  const displayAqi = getDisplayAqi(data.aqi, standard);
+  const policy = computeDeterministicAqiPolicy(displayAqi, standard, profile);
+  const category = policy.category;
   const standardLabel = standard === 'india_naqi' ? 'India NAQI' : 'US EPA AQI';
   const pollutants = ['pm25', 'pm10', 'o3', 'no2', 'so2', 'co']
     .filter((k) => data.iaqi[k] !== undefined)
@@ -112,7 +114,7 @@ function buildPrompt(
   const weather = [
     data.iaqi.t !== undefined ? `Temperature: ${data.iaqi.t.v}°C` : null,
     data.iaqi.h !== undefined ? `Humidity: ${data.iaqi.h.v}%` : null,
-    data.iaqi.w !== undefined ? `Wind: ${data.iaqi.w.v} m/s` : null,
+    data.iaqi.w !== undefined ? `Wind: ${(Math.round(data.iaqi.w.v * 3.6 * 10) / 10).toFixed(1)} km/h` : null,
   ]
     .filter(Boolean)
     .join(', ');
@@ -133,18 +135,22 @@ function buildPrompt(
   const purifierLine = profile.hasAirPurifier ?? 'Not specified';
 
   const bestWindowLine = bestWindow
-    ? `Computed Best Outdoor Window Today (from Open-Meteo hourly forecast): ${bestWindow.summaryText}`
-    : 'Computed Best Outdoor Window Today: Not available (use general daytime guidance).';
+    ? `Computed Best Outdoor Window Today: ${bestWindow.summaryText}`
+    : 'Computed Best Outdoor Window Today: Not available.';
 
   return `You are a calm, trustworthy air quality health advisor for the "Urban Air" app.
-Provide concise, practical, personalized health and daily-activity suggestions strictly matching the rules, live air quality, hourly best window, and user profile below. Do not use emojis or markdown formatting.
+Phrase the deterministic policy below into concise, natural suggestions. Do NOT invent conflicting mask, outdoor, or ventilation rules, and NEVER use absolutes like "completely safe" or "No restrictions" when the user has health conditions. Do not use emojis or markdown formatting.
 
-${STRICT_AQI_RULES_TEXT}
+DETERMINISTIC POLICY (MUST OBEY):
+- Outdoor Guidance: ${policy.outdoorGuidance}
+- Mask Guidance: ${policy.maskGuidance}
+- Ventilation Rule: ${policy.ventilationRule}
+- Precaution Guidance: ${policy.precautionGuidance}
 
 Live Air Quality:
 - Location: ${data.city.name}
 - Scale: ${standardLabel}
-- Current AQI: ${data.aqi} (${category.label})
+- Current AQI: ${displayAqi} (${category.label})
 - Dominant Pollutant: ${formatPollutantName(data.dominentpol)}
 - Pollutants: ${pollutants || 'Not detailed'}
 - Weather: ${weather || 'Not detailed'}
@@ -165,7 +171,7 @@ Return strictly valid JSON with this exact schema:
   "recommendations": [
     "Actionable tip 1 tailored to their routine (${profile.profession}) and current AQI",
     "Actionable tip 2 tailored to their health sensitivities, age, or household (mention children only if Has children is Yes)",
-    "Actionable tip 3 regarding ventilation, mask (strictly obeying AQI rules above), or outdoor activity"
+    "Actionable tip 3 regarding ventilation, mask (strictly obeying policy above), or outdoor activity"
   ],
   "bestTimeNote": "Reference the computed best outdoor window if available, otherwise give 1 short timing note."
 }`;
@@ -254,73 +260,27 @@ export function buildDeterministicFallbackAdvisory(
   standard: AqiStandard,
   bestWindow: BestOutdoorWindow | null
 ): CachedAiAdvisory {
-  const displayAqi = typeof data.aqi === 'number' ? data.aqi : 50;
-  const category = getAqiCategory(displayAqi, standard);
-  const hasSensitive =
-    profile.healthSensitivities.length > 0 &&
-    !profile.healthSensitivities.includes(NONE_HEALTH_OPTION);
+  const numericRaw = typeof data.aqi === 'number' ? data.aqi : 50;
+  const displayAqi = getDisplayAqi(numericRaw, standard);
+  const numericDisplay = typeof displayAqi === 'number' ? displayAqi : 50;
+  const policy = computeDeterministicAqiPolicy(numericDisplay, standard, profile);
   const firstName = profile.fullName.trim().split(/\s+/)[0] || profile.fullName;
 
-  let headline = `${firstName}, air quality is ${category.label} (${displayAqi}) for your ${profile.profession.toLowerCase()} routine.`;
-  const recommendations: string[] = [];
-
-  if (displayAqi <= 50) {
-    recommendations.push(
-      `Safe for all outdoor activities and your ${profile.commuteMode ?? profile.profession} schedule today.`
-    );
-    recommendations.push(
-      hasSensitive
-        ? `Even with ${profile.healthSensitivities[0]}, no special air-quality restrictions or mask are needed.`
-        : 'Normal outdoor exercise and natural home ventilation are safe.'
-    );
-    recommendations.push('No mask needed; keep windows open for fresh airflow.');
-  } else if (displayAqi <= 100) {
-    recommendations.push(
-      `Generally safe for your ${profile.profession.toLowerCase()} routine; pace intense outdoor exertion near heavy traffic.`
-    );
-    recommendations.push(
-      hasSensitive
-        ? `With ${profile.healthSensitivities[0]}, keep rescue medication handy and avoid peak-traffic corridors.`
-        : 'Standard outdoor plans are fine; stay hydrated during commutes.'
-    );
-    recommendations.push('No N95 mask needed at this level; ventilate away from busy roads.');
-  } else if (displayAqi <= 150) {
-    recommendations.push(
-      `Reduce prolonged outdoor exertion for your ${profile.profession.toLowerCase()} routine.`
-    );
-    recommendations.push(
-      hasSensitive
-        ? `Because of ${profile.healthSensitivities[0]}, carry rescue medication and limit outdoor time.`
-        : 'Consider shifting strenuous outdoor workouts indoors today.'
-    );
-    recommendations.push(
-      'A well-fitting mask is optional during long commutes; close windows during peak traffic.'
-    );
-  } else {
-    headline = `${firstName}, air quality is ${category.label} (${displayAqi})—limit outdoor exposure today.`;
-    recommendations.push(
-      `Avoid prolonged outdoor activity during your ${profile.profession.toLowerCase()} routine${
-        profile.maritalStatus === 'Married' && profile.hasChildren === 'Yes'
-          ? ' and keep children indoors'
-          : ''
-      }.`
-    );
-    recommendations.push(
-      hasSensitive
-        ? `With ${profile.healthSensitivities[0]}, keep rescue medication accessible and stay indoors.`
-        : 'Keep indoor air clean and avoid outdoor exercise.'
-    );
-    recommendations.push(
-      profile.hasAirPurifier === 'Yes'
-        ? 'Wear a well-fitting N95/KN95 mask outdoors, keep windows closed, and run your air purifier.'
-        : 'Wear a well-fitting N95/KN95 mask outdoors and keep windows closed.'
-    );
-  }
+  const headline = `${firstName}, air quality is ${policy.category.label} (${numericDisplay}) — ${policy.outdoorGuidance.toLowerCase()}.`;
+  const recommendations = [
+    `${policy.outdoorGuidance} during your ${profile.commuteMode ?? profile.profession} routine.`,
+    `${policy.precautionGuidance}${
+      policy.hasHealthCondition
+        ? ` (${profile.healthSensitivities[0]})`
+        : ''
+    }.`,
+    `Mask: ${policy.maskGuidance}. Windows: ${policy.ventilationRule}.`,
+  ];
 
   return {
-    cacheKey: buildAdvisoryCacheKey(profile, displayAqi, standard),
-    aqi: displayAqi,
-    aqiBucket: getAqiBucket(displayAqi),
+    cacheKey: buildAdvisoryCacheKey(profile, numericRaw, standard),
+    aqi: numericRaw,
+    aqiBucket: getAqiBucket(numericRaw),
     aqiStandard: standard,
     profileHash: computeProfileHash(profile),
     city: data.city.name,

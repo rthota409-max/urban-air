@@ -1,11 +1,13 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import {
   Check,
   Copy,
+  ExternalLink,
   Fan,
   Home,
   Leaf,
   MessageCircle,
+  RotateCcw,
   ShieldCheck,
   Sparkles,
   Users,
@@ -15,6 +17,8 @@ import {
 } from 'lucide-react';
 import {
   BRIEF_LANGUAGE_OPTIONS,
+  buildDeterministicBriefFallback,
+  buildDeterministicImpactBullets,
   generateDirectImpactExplanation,
   generateFamilyCommunityBrief,
   type BriefLanguage,
@@ -28,6 +32,7 @@ import {
   getInitialRoutineSwaps,
   HOME_AUDIT_HACKS,
   ROUTINE_SWAP_OPTIONS,
+  saveRoutineSwaps,
   usAqiToPm25Ug,
   type HomeAuditSourceId,
   type RoutineSwapId,
@@ -42,6 +47,20 @@ interface RoutineImpactViewProps {
   bestWindow: BestOutdoorWindow | null;
   currentOpenMeteoPm25?: number | null;
   onTogglePurifier?: (hasPurifier: boolean) => void;
+}
+
+function renderWhatsAppPreview(text: string): ReactNode[] {
+  const parts = text.split(/(\*[^*\n]+\*)/g);
+  return parts.map((part, idx) => {
+    if (part.startsWith('*') && part.endsWith('*') && part.length > 2) {
+      return (
+        <strong key={idx} className="font-semibold text-[#1F1F1F]">
+          {part.slice(1, -1)}
+        </strong>
+      );
+    }
+    return <span key={idx}>{part}</span>;
+  });
 }
 
 function preprocessSpeechText(raw: string): string {
@@ -167,7 +186,11 @@ export function RoutineImpactView({
   );
 
   const toggleSwap = (id: RoutineSwapId) => {
-    setSwaps((prev) => ({ ...prev, [id]: !prev[id] }));
+    setSwaps((prev) => {
+      const next = { ...prev, [id]: !prev[id] };
+      saveRoutineSwaps(next);
+      return next;
+    });
   };
 
   const handleTogglePurifier = () => {
@@ -197,12 +220,20 @@ export function RoutineImpactView({
       });
       setImpactBullets(bullets);
       setExplainStale(false);
-    } catch (err) {
-      setExplainError(
-        err instanceof Error
-          ? err.message
-          : 'Unable to generate explanation right now.'
+    } catch {
+      // Zero dead error boxes: render deterministic 3-bullet breakdown + Retry option
+      setImpactBullets(
+        buildDeterministicImpactBullets({
+          aqiData,
+          profile,
+          standard: aqiStandard,
+          swaps,
+          personal,
+          community,
+        })
       );
+      setExplainError('Showing offline breakdown (live AI busy).');
+      setExplainStale(false);
     } finally {
       setIsExplaining(false);
     }
@@ -224,12 +255,19 @@ export function RoutineImpactView({
       });
       setBriefText(generated);
       setBriefStale(false);
-    } catch (err) {
-      setBriefError(
-        err instanceof Error
-          ? err.message
-          : 'Unable to generate brief right now.'
+    } catch {
+      setBriefText(
+        buildDeterministicBriefFallback({
+          aqiData,
+          profile,
+          standard: aqiStandard,
+          language: briefLanguage,
+          bestWindow,
+          swaps,
+        })
       );
+      setBriefError('Generated offline template (live AI busy).');
+      setBriefStale(false);
     } finally {
       setIsGeneratingBrief(false);
     }
@@ -523,7 +561,17 @@ export function RoutineImpactView({
           </div>
 
           {explainError && (
-            <p className="mt-3 text-xs text-[#B3261E]">{explainError}</p>
+            <div className="mt-3 flex flex-wrap items-center gap-2 text-xs text-[#444746]">
+              <span>{explainError}</span>
+              <button
+                type="button"
+                onClick={() => void handleExplainImpact()}
+                className="inline-flex items-center gap-1 font-medium text-[#0B57D0] hover:underline cursor-pointer"
+              >
+                <RotateCcw className="h-3 w-3" />
+                Retry
+              </button>
+            </div>
           )}
 
           {impactBullets && impactBullets.length > 0 && (
@@ -748,13 +796,23 @@ export function RoutineImpactView({
         )}
 
         {briefError && (
-          <p className="mt-3 text-xs text-[#B3261E]">{briefError}</p>
+          <div className="mt-3 flex flex-wrap items-center gap-2 text-xs text-[#444746]">
+            <span>{briefError}</span>
+            <button
+              type="button"
+              onClick={() => void handleGenerateBrief()}
+              className="inline-flex items-center gap-1 font-medium text-[#0B57D0] hover:underline cursor-pointer"
+            >
+              <RotateCcw className="h-3 w-3" />
+              Retry
+            </button>
+          </div>
         )}
 
         {briefText && (
           <div className="mt-5 space-y-3">
             <div className="rounded-2xl border border-[#E3E3E3] bg-[#F8FAFD] p-4 text-sm leading-relaxed text-[#1F1F1F] whitespace-pre-wrap">
-              {briefText}
+              {renderWhatsAppPreview(briefText)}
             </div>
 
             <div className="flex flex-wrap items-center gap-2.5">
@@ -775,6 +833,16 @@ export function RoutineImpactView({
                   </>
                 )}
               </Button>
+
+              <a
+                href={`https://wa.me/?text=${encodeURIComponent(briefText)}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 rounded-full bg-[#0B57D0] px-4 py-2 text-xs font-medium text-white transition-colors hover:bg-[#0842A0]"
+              >
+                Share on WhatsApp
+                <ExternalLink className="h-3.5 w-3.5" />
+              </a>
 
               <Button
                 variant="outlined"

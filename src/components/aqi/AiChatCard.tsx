@@ -284,7 +284,7 @@ export function AiChatCard({
 
     try {
       const replyText = await streamUrbanAirChatMessage(
-        historyForRequest,
+        historyForRequest.filter((m) => m.status !== 'error'),
         promptText,
         aqiData,
         profile,
@@ -303,6 +303,7 @@ export function AiChatCard({
         role: 'model',
         text: replyText,
         timestamp: new Date().toISOString(),
+        status: 'ok',
       };
 
       setChats((prev) =>
@@ -311,12 +312,37 @@ export function AiChatCard({
             ? {
                 ...chat,
                 updatedAt: modelMsg.timestamp,
-                messages: [...chat.messages, modelMsg],
+                messages: [
+                  ...chat.messages.filter((m) => m.status !== 'error'),
+                  modelMsg,
+                ],
               }
             : chat
         )
       );
     } catch {
+      const errorMsg: ChatMessage = {
+        id: `m-err-${Date.now()}`,
+        role: 'model',
+        text: 'Urban Air Assistant is busy right now.',
+        timestamp: new Date().toISOString(),
+        status: 'error',
+        retryPrompt: promptText,
+      };
+      setChats((prev) =>
+        prev.map((chat) =>
+          chat.id === targetChatId
+            ? {
+                ...chat,
+                updatedAt: errorMsg.timestamp,
+                messages: [
+                  ...chat.messages.filter((m) => m.status !== 'error'),
+                  errorMsg,
+                ],
+              }
+            : chat
+        )
+      );
       setFailedPrompt({
         chatId: targetChatId,
         text: promptText,
@@ -362,15 +388,6 @@ export function AiChatCard({
     }
 
     await executeChatRequest(targetChatId, historyBeforeSend, trimmed);
-  };
-
-  const handleRetry = () => {
-    if (!failedPrompt || isSending) return;
-    void executeChatRequest(
-      failedPrompt.chatId,
-      failedPrompt.historySnapshot,
-      failedPrompt.text
-    );
   };
 
   const handleRegenerateReply = async (modelMsgIndex: number) => {
@@ -645,6 +662,36 @@ export function AiChatCard({
                     );
                   }
 
+                  if (msg.status === 'error') {
+                    return (
+                      <div
+                        key={msg.id}
+                        className="flex flex-wrap items-center gap-3 pl-10 text-xs text-[#B3261E]"
+                      >
+                        <span>{msg.text}</span>
+                        {msg.retryPrompt && !isSending && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const preceding = activeChat.messages
+                                .slice(0, index - 1)
+                                .filter((m) => m.status !== 'error');
+                              void executeChatRequest(
+                                activeChat.id,
+                                preceding,
+                                msg.retryPrompt!
+                              );
+                            }}
+                            className="inline-flex items-center gap-1 rounded-full bg-[#0B57D0] px-3 py-1 text-xs font-medium text-white hover:bg-[#0842A0] cursor-pointer"
+                          >
+                            <RotateCcw className="h-3 w-3" />
+                            Retry
+                          </button>
+                        )}
+                      </div>
+                    );
+                  }
+
                   return (
                     <div
                       key={msg.id}
@@ -709,22 +756,6 @@ export function AiChatCard({
                     )}
                   </div>
                 )}
-
-                {failedPrompt &&
-                  failedPrompt.chatId === activeChat?.id &&
-                  !isSending && (
-                    <div className="flex items-center gap-3 pl-10 text-xs text-[#B3261E]">
-                      <span>Urban Air Assistant is busy right now.</span>
-                      <button
-                        type="button"
-                        onClick={handleRetry}
-                        className="inline-flex items-center gap-1 rounded-full bg-[#0B57D0] px-3 py-1 text-xs font-medium text-white hover:bg-[#0842A0] cursor-pointer"
-                      >
-                        <RotateCcw className="h-3 w-3" />
-                        Retry
-                      </button>
-                    </div>
-                  )}
 
                 <div ref={feedEndRef} />
               </div>

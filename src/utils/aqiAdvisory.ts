@@ -375,10 +375,17 @@ export function formatPollutantName(code?: string): string {
 export function formatStationTimestamp(isoString: string, fallbackStr: string): {
   label: string;
   isDelayed: boolean;
+  isStale3h: boolean;
+  hoursAgo: number;
 } {
   const parsed = new Date(isoString);
   if (Number.isNaN(parsed.getTime())) {
-    return { label: `Updated ${fallbackStr}`, isDelayed: false };
+    return {
+      label: `Updated ${fallbackStr}`,
+      isDelayed: false,
+      isStale3h: false,
+      hoursAgo: 0,
+    };
   }
 
   const localTime = parsed.toLocaleTimeString('en-US', {
@@ -386,8 +393,8 @@ export function formatStationTimestamp(isoString: string, fallbackStr: string): 
     minute: '2-digit',
   });
 
-  const diffMs = Date.now() - parsed.getTime();
-  const diffMins = Math.max(0, Math.floor(diffMs / 60000));
+  const diffMs = Math.max(0, Date.now() - parsed.getTime());
+  const diffMins = Math.floor(diffMs / 60000);
   const diffHours = Math.floor(diffMins / 60);
 
   let relative = 'just now';
@@ -403,6 +410,8 @@ export function formatStationTimestamp(isoString: string, fallbackStr: string): 
   return {
     label: `Updated ${localTime} · ${relative}`,
     isDelayed: diffMs > 2 * 60 * 60 * 1000,
+    isStale3h: diffMs > 3 * 60 * 60 * 1000,
+    hoursAgo: diffHours,
   };
 }
 
@@ -616,7 +625,11 @@ export function getHourlyTodaySummary(
   hourlyData: OpenMeteoHourlyPoint[],
   standard: AqiStandard
 ): { min: number; avg: number; max: number } | null {
-  const values = hourlyData
+  const todayStr = new Date().toISOString().slice(0, 10);
+  const todayPoints = hourlyData.filter((p) => p.timeIso.startsWith(todayStr));
+  const source = todayPoints.length > 0 ? todayPoints : hourlyData.slice(0, 24);
+
+  const values = source
     .map((p) => getHourlyPointAqi(p, standard))
     .filter((v): v is number => typeof v === 'number');
 
@@ -625,4 +638,38 @@ export function getHourlyTodaySummary(
   const max = Math.max(...values);
   const avg = Math.round(values.reduce((a, b) => a + b, 0) / values.length);
   return { min, avg, max };
+}
+
+export interface DailyForecastSummary {
+  day: string;
+  min: number;
+  avg: number;
+  max: number;
+}
+
+export function getMultiDayForecastFromHourly(
+  hourlyData: OpenMeteoHourlyPoint[],
+  standard: AqiStandard
+): DailyForecastSummary[] {
+  const byDay = new Map<string, number[]>();
+  for (const point of hourlyData) {
+    const day = point.timeIso.slice(0, 10);
+    const val = getHourlyPointAqi(point, standard);
+    if (typeof val !== 'number') continue;
+    const list = byDay.get(day) ?? [];
+    list.push(val);
+    byDay.set(day, list);
+  }
+
+  const summaries: DailyForecastSummary[] = [];
+  for (const [day, values] of byDay.entries()) {
+    if (values.length === 0) continue;
+    summaries.push({
+      day,
+      min: Math.min(...values),
+      avg: Math.round(values.reduce((a, b) => a + b, 0) / values.length),
+      max: Math.max(...values),
+    });
+  }
+  return summaries.slice(0, 5);
 }

@@ -20,6 +20,8 @@ export interface ChatMessage {
   role: 'user' | 'model';
   text: string;
   timestamp: string;
+  status?: 'ok' | 'error';
+  retryPrompt?: string;
 }
 
 export interface ChatSession {
@@ -43,10 +45,20 @@ export interface ChatRepository {
 
 function sanitizeChatSessions(sessions: ChatSession[]): ChatSession[] {
   return sessions.map((chat) => {
-    // Strip empty assistant messages and trailing orphaned user messages if they had no reply
     const cleanedMsgs = chat.messages.filter(
       (m) => !(m.role === 'model' && !m.text.trim())
     );
+    const lastMsg = cleanedMsgs[cleanedMsgs.length - 1];
+    if (lastMsg && lastMsg.role === 'user') {
+      cleanedMsgs.push({
+        id: `m-fallback-${Date.now()}`,
+        role: 'model',
+        text: 'Urban Air Assistant could not complete that reply. Click Retry below to resend.',
+        timestamp: new Date().toISOString(),
+        status: 'error',
+        retryPrompt: lastMsg.text,
+      });
+    }
     return {
       ...chat,
       messages: cleanedMsgs,

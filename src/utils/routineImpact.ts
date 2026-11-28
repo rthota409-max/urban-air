@@ -62,20 +62,46 @@ export const ROUTINE_SWAP_OPTIONS: readonly RoutineSwapMeta[] = [
   },
 ] as const;
 
+const ROUTINE_SWAPS_STORAGE_KEY = 'urban_air.routine_swaps.v1';
+
 export function getInitialRoutineSwaps(
   profile?: UserProfile | null
 ): RoutineSwapsState {
+  try {
+    const raw = window.localStorage.getItem(ROUTINE_SWAPS_STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw) as Partial<RoutineSwapsState>;
+      return {
+        commute: Boolean(parsed.commute),
+        cleaning: parsed.cleaning !== undefined ? Boolean(parsed.cleaning) : true,
+        cooking: Boolean(parsed.cooking),
+        exercise: Boolean(parsed.exercise),
+        ventilation: Boolean(parsed.ventilation),
+      };
+    }
+  } catch {
+    // Ignore storage errors
+  }
+
   const commuteActive =
     profile?.commuteMode === 'Bus / Metro / Train' ||
     profile?.commuteMode === 'Walking / Cycling';
 
   return {
     commute: Boolean(commuteActive),
-    cleaning: false,
+    cleaning: true,
     cooking: false,
     exercise: false,
     ventilation: false,
   };
+}
+
+export function saveRoutineSwaps(swaps: RoutineSwapsState): void {
+  try {
+    window.localStorage.setItem(ROUTINE_SWAPS_STORAGE_KEY, JSON.stringify(swaps));
+  } catch {
+    // Ignore storage errors
+  }
 }
 
 export function usAqiToPm25Ug(usAqi: number): number {

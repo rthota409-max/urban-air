@@ -14,7 +14,7 @@ export function AtmosphereMetrics({
 }: AtmosphereMetricsProps) {
   const windValue =
     iaqi.w?.v !== undefined
-      ? `${iaqi.w.v.toFixed(1)} m/s`
+      ? `${(Math.round(iaqi.w.v * 3.6 * 10) / 10).toFixed(1)} km/h`
       : typeof openMeteoWind === 'number'
         ? `${openMeteoWind.toFixed(1)} km/h`
         : null;

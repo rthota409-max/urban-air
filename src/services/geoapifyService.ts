@@ -102,6 +102,9 @@ const NARROW_SPECIALTY_KEYWORDS = [
   'fertility',
   'ivf',
   'maternity',
+  'kidney',
+  'nephro',
+  'ortho',
   'veterinary',
   'pet ',
   'ayurved',
@@ -140,14 +143,28 @@ export function isGeneralOrEmergencyHospital(facility: MedicalFacility): boolean
   return true;
 }
 
+export function buildHospitalDirectionsUrl(
+  facility: MedicalFacility,
+  activeCityName?: string
+): string {
+  const hasRealName =
+    facility.name &&
+    facility.name.trim().length > 0 &&
+    facility.name !== 'Unnamed Medical Center';
+  if (hasRealName) {
+    const dest = `${facility.name},${facility.address || activeCityName || ''}`;
+    return `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(dest)}`;
+  }
+  return `https://www.google.com/maps/dir/?api=1&destination=${facility.lat},${facility.lng}`;
+}
+
 export function rankFacilitiesForProfile(
   facilities: MedicalFacility[],
-  boostGeneralAndRespiratory: boolean
+  filterGeneralAndRespiratoryOnly: boolean
 ): MedicalFacility[] {
-  const copy = [...facilities];
-  if (!boostGeneralAndRespiratory) {
-    return copy.sort((a, b) => a.distanceMeters - b.distanceMeters);
-  }
+  const pool = filterGeneralAndRespiratoryOnly
+    ? facilities.filter((f) => !isNarrowSpecialtyFacility(f))
+    : [...facilities];
 
   const score = (f: MedicalFacility): number => {
     const lower = f.name.toLowerCase();
@@ -162,7 +179,7 @@ export function rankFacilitiesForProfile(
     return 1;
   };
 
-  return copy.sort((a, b) => {
+  return pool.sort((a, b) => {
     const tierDiff = score(a) - score(b);
     if (tierDiff !== 0) return tierDiff;
     return a.distanceMeters - b.distanceMeters;

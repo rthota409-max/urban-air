@@ -19,7 +19,12 @@ export function HourlyTrendCard({
 }: HourlyTrendCardProps) {
   if (!openMeteo || openMeteo.hourly.length === 0) return null;
 
-  const samplePoints = openMeteo.hourly.filter((_, idx) => idx % 2 === 0);
+  const todayStr = new Date().toISOString().slice(0, 10);
+  const todayOnly = openMeteo.hourly.filter((p) =>
+    p.timeIso.startsWith(todayStr)
+  );
+  const baseHours = todayOnly.length > 0 ? todayOnly : openMeteo.hourly.slice(0, 24);
+  const samplePoints = baseHours.filter((_, idx) => idx % 2 === 0);
   const values = samplePoints.map(
     (p) => getHourlyPointAqi(p, aqiStandard) ?? 0
   );

@@ -8,17 +8,16 @@ import {
   RefreshCw,
   ShieldAlert,
 } from 'lucide-react';
-import type { AqiStandard, WaqiData } from '../../types/aqi';
+import type { AqiStandard, OpenMeteoHourlyPoint, WaqiData } from '../../types/aqi';
 import type { UserProfile } from '../../types/profile';
 import {
   formatPollutantName,
   formatStationTimestamp,
-  getAqiCategory,
-  getDeterministicQuickActions,
   getDisplayAqi,
   INDIA_NAQI_SCALE_SEGMENTS,
   US_EPA_SCALE_SEGMENTS,
 } from '../../utils/aqiAdvisory';
+import { computeDeterministicAqiPolicy } from '../../utils/aqiPolicy';
 import { Button } from '../ui/Button';
 import { AirFlowBackdrop, getAirFlowTheme } from './AirFlowBackdrop';
 import { AirStudyScene } from './AirStudyScene';
@@ -28,6 +27,7 @@ interface AqiHeroCardProps {
   sourceMode: 'coordinates' | 'ip' | 'manual' | 'preset';
   profile: UserProfile;
   aqiStandard: AqiStandard;
+  hourlyData?: OpenMeteoHourlyPoint[];
   onChangeAqiStandard: (standard: AqiStandard) => void;
   isRefreshing: boolean;
   onRefresh: () => void;
@@ -38,6 +38,7 @@ export function AqiHeroCard({
   sourceMode,
   profile,
   aqiStandard,
+  hourlyData = [],
   onChangeAqiStandard,
   isRefreshing,
   onRefresh,
@@ -60,8 +61,14 @@ export function AqiHeroCard({
   }, [showRangePopover]);
 
   const displayAqi = getDisplayAqi(data.aqi, aqiStandard);
-  const category = getAqiCategory(displayAqi, aqiStandard);
-  const quickActions = getDeterministicQuickActions(data.aqi, profile);
+  const policy = computeDeterministicAqiPolicy(
+    displayAqi,
+    aqiStandard,
+    profile,
+    hourlyData
+  );
+  const category = policy.category;
+  const quickActions = policy.quickActions;
   const timestamp = formatStationTimestamp(data.time.iso, data.time.s);
   const theme = getAirFlowTheme(displayAqi, aqiStandard);
 
@@ -109,11 +116,15 @@ export function AqiHeroCard({
                 <Clock className="h-3.5 w-3.5" />
                 {timestamp.label}
               </span>
-              {timestamp.isDelayed && (
+              {timestamp.isStale3h ? (
+                <span className="inline-flex items-center rounded-full bg-[#FEF7E0] px-2.5 py-0.5 text-[11px] font-medium text-[#B06000]">
+                  Last reading {timestamp.hoursAgo}h ago — live conditions may differ
+                </span>
+              ) : timestamp.isDelayed ? (
                 <span className="inline-flex items-center rounded-full bg-[#FEF7E0] px-2.5 py-0.5 text-[11px] font-medium text-[#B06000]">
                   Station reading delayed
                 </span>
-              )}
+              ) : null}
             </div>
             <h1 className="text-xl font-medium tracking-[-0.01em] text-[#1F1F1F] sm:text-2xl">
               {data.city.name}
@@ -185,7 +196,9 @@ export function AqiHeroCard({
                   onClick={() => setShowRangePopover((v) => !v)}
                   aria-expanded={showRangePopover}
                   title="Click to view AQI scale ranges"
-                  className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold transition-opacity hover:opacity-90 cursor-pointer ${category.pillBg} ${category.pillText}`}
+                  className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold transition-opacity hover:opacity-90 cursor-pointer ${category.pillBg} ${category.pillText} ${
+                    timestamp.isStale3h ? 'opacity-80' : ''
+                  }`}
                 >
                   <CategoryIcon className="h-3.5 w-3.5" />
                   <span>{category.label}</span>

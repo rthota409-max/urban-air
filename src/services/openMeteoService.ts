@@ -83,7 +83,7 @@ export async function fetchOpenMeteoHourly(
   const airUrl =
     `https://air-quality-api.open-meteo.com/v1/air-quality` +
     `?latitude=${lat}&longitude=${lng}` +
-    `&hourly=us_aqi,pm2_5,uv_index&timezone=auto&forecast_days=1`;
+    `&hourly=us_aqi,pm2_5,uv_index&timezone=auto&forecast_days=5`;
 
   const weatherUrl =
     `https://api.open-meteo.com/v1/forecast` +

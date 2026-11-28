@@ -1,9 +1,13 @@
 import { Clock, ExternalLink, MapPin, Phone } from 'lucide-react';
-import { formatDistance } from '../../services/geoapifyService';
+import {
+  buildHospitalDirectionsUrl,
+  formatDistance,
+} from '../../services/geoapifyService';
 import type { MedicalFacility } from '../../types/hospital';
 
 interface HospitalCardProps {
   facility: MedicalFacility;
+  activeCityName?: string;
   isSelected: boolean;
   onSelect: (facility: MedicalFacility) => void;
   cardRef?: (el: HTMLDivElement | null) => void;
@@ -11,12 +15,13 @@ interface HospitalCardProps {
 
 export function HospitalCard({
   facility,
+  activeCityName,
   isSelected,
   onSelect,
   cardRef,
 }: HospitalCardProps) {
   const distanceLabel = formatDistance(facility.distanceMeters);
-  const directionsUrl = `https://www.google.com/maps/dir/?api=1&destination=${facility.lat},${facility.lng}`;
+  const directionsUrl = buildHospitalDirectionsUrl(facility, activeCityName);
   const isHospital = facility.type === 'Hospital';
 
   return (

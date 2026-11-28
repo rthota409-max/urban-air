@@ -25,11 +25,10 @@ import type {
 import type { MedicalFacility } from '../../types/hospital';
 import type { UserProfile } from '../../types/profile';
 import {
-  getBestVentilationWindow,
   getDisplayAqi,
-  getHourlyTodaySummary,
   hasHighRiskCondition,
 } from '../../utils/aqiAdvisory';
+import { getBestVentilationWindow } from '../../utils/aqiPolicy';
 import { AiAdvisoryCard } from '../aqi/AiAdvisoryCard';
 import { AiChatCard } from '../aqi/AiChatCard';
 import { AqiHeroCard } from '../aqi/AqiHeroCard';
@@ -91,20 +90,14 @@ export function HomeView({
   const aiRequestIdRef = useRef<number>(0);
   const firstName = profile.fullName.trim().split(/\s+/)[0] || profile.fullName;
 
+  const displayAqi = result ? getDisplayAqi(result.data.aqi, aqiStandard) : '-';
+
   const bestWindow = useMemo(
     () =>
       openMeteo
-        ? getBestVentilationWindow(openMeteo.hourly, aqiStandard)
+        ? getBestVentilationWindow(openMeteo.hourly, displayAqi, aqiStandard)
         : null,
-    [openMeteo, aqiStandard]
-  );
-
-  const todayHourlySummary = useMemo(
-    () =>
-      openMeteo
-        ? getHourlyTodaySummary(openMeteo.hourly, aqiStandard)
-        : null,
-    [openMeteo, aqiStandard]
+    [openMeteo, displayAqi, aqiStandard]
   );
 
   useEffect(() => {
@@ -384,6 +377,7 @@ export function HomeView({
                   sourceMode={heroSourceMode}
                   profile={profile}
                   aqiStandard={aqiStandard}
+                  hourlyData={openMeteo?.hourly}
                   onChangeAqiStandard={setAqiStandard}
                   isRefreshing={isRefreshing}
                   onRefresh={() => void loadAqi(true)}
@@ -504,8 +498,8 @@ export function HomeView({
 
                 <ForecastSection
                   pm25Forecast={result.data.forecast?.daily?.pm25}
+                  openMeteo={openMeteo}
                   aqiStandard={aqiStandard}
-                  todayHourlySummary={todayHourlySummary}
                 />
               </>
             )}
@@ -529,6 +523,12 @@ export function HomeView({
               <NearbyHospitalsSection
                 userLat={resolvedLat}
                 userLng={resolvedLng}
+                activeCityName={
+                  profile.location.city ||
+                  result.data.city.name.split(',')[0]?.trim() ||
+                  result.data.city.name
+                }
+                isActiveTab={activeTab === 'hospitals'}
                 hasHighRiskCondition={hasHighRiskCondition(profile)}
                 emergencyTriggerCount={emergencyTriggerCount}
                 onNearestHospitalChange={setNearestHospital}

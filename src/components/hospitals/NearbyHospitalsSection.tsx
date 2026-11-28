@@ -11,6 +11,7 @@ import {
   X,
 } from 'lucide-react';
 import {
+  buildHospitalDirectionsUrl,
   fetchNearbyMedicalCare,
   formatDistance,
   getGeoapifyApiKey,
@@ -28,6 +29,8 @@ import { HospitalCard } from './HospitalCard';
 interface NearbyHospitalsSectionProps {
   userLat?: number;
   userLng?: number;
+  activeCityName?: string;
+  isActiveTab?: boolean;
   hasHighRiskCondition?: boolean;
   emergencyTriggerCount?: number;
   onNearestHospitalChange?: (hospital: MedicalFacility | null) => void;
@@ -86,9 +89,12 @@ function escapeHtml(text: string): string {
     .replaceAll('"', '&quot;');
 }
 
-function buildPopupHtml(facility: MedicalFacility): string {
+function buildPopupHtml(
+  facility: MedicalFacility,
+  activeCityName?: string
+): string {
   const distance = formatDistance(facility.distanceMeters);
-  const directionsUrl = `https://www.google.com/maps/dir/?api=1&destination=${facility.lat},${facility.lng}`;
+  const directionsUrl = buildHospitalDirectionsUrl(facility, activeCityName);
   return `
     <div style="min-width:190px;max-width:240px;padding:4px 2px;font-family:Inter,Roboto,sans-serif;">
       <div style="font-size:13px;font-weight:600;color:#1F1F1F;line-height:1.3;">${escapeHtml(facility.name)}</div>
@@ -144,6 +150,8 @@ function spreadOverlappingCoordinates(
 export function NearbyHospitalsSection({
   userLat,
   userLng,
+  activeCityName,
+  isActiveTab = true,
   hasHighRiskCondition = false,
   emergencyTriggerCount = 0,
   onNearestHospitalChange,
@@ -300,6 +308,20 @@ export function NearbyHospitalsSection({
     map.fitBounds(circle.getBounds(), { padding: [24, 24] });
   }, [coords, radiusKm]);
 
+  // Ensure Leaflet recalculates container dimensions when tab becomes visible
+  useEffect(() => {
+    if (!isActiveTab || !mapInstanceRef.current) return;
+    const timer = window.setTimeout(() => {
+      mapInstanceRef.current?.invalidateSize();
+      if (radiusCircleRef.current) {
+        mapInstanceRef.current?.fitBounds(radiusCircleRef.current.getBounds(), {
+          padding: [24, 24],
+        });
+      }
+    }, 120);
+    return () => window.clearTimeout(timer);
+  }, [isActiveTab]);
+
   // Fetch nearby medical care whenever coords, filter, or radius changes
   useEffect(() => {
     if (!apiKey || !coords) return;
@@ -357,7 +379,7 @@ export function NearbyHospitalsSection({
         zIndexOffset: isSelected ? 900 : 100,
       });
 
-      marker.bindPopup(buildPopupHtml(facility), {
+      marker.bindPopup(buildPopupHtml(facility, activeCityName), {
         className: 'ua-leaflet-popup',
       });
 
@@ -372,7 +394,7 @@ export function NearbyHospitalsSection({
       marker.addTo(layer);
       markerByIdRef.current.set(facility.id, marker);
     });
-  }, [facilities, selectedId]);
+  }, [facilities, selectedId, activeCityName]);
 
   const handleSelectFacility = useCallback((facility: MedicalFacility) => {
     setSelectedId(facility.id);
@@ -491,6 +513,11 @@ export function NearbyHospitalsSection({
         <div className="order-2 flex w-full flex-col border-t border-[#E3E3E3] lg:order-1 lg:h-full lg:w-[400px] lg:shrink-0 lg:border-t-0 lg:border-r">
           {/* Top Control Bar */}
           <div className="space-y-3 border-b border-[#E3E3E3] p-4 sm:p-5">
+            {activeCityName && (
+              <p className="text-[11px] font-medium text-[#0B57D0]">
+                Showing emergency care near {activeCityName}
+              </p>
+            )}
             <div className="flex items-center justify-between gap-2">
               <div className="flex min-w-0 items-center gap-2">
                 <h2 className="whitespace-nowrap text-base font-medium text-[#1F1F1F]">
@@ -609,17 +636,22 @@ export function NearbyHospitalsSection({
                   <X className="h-3.5 w-3.5" />
                 </button>
               </div>
-              <p className="mt-1.5 text-xs text-[#1F1F1F]">
-                Emergency helplines:{' '}
-                <a href="tel:108" className="font-semibold text-[#B3261E] underline">
-                  108
-                </a>{' '}
-                (Ambulance) ·{' '}
-                <a href="tel:112" className="font-semibold text-[#B3261E] underline">
-                  112
-                </a>{' '}
-                (Emergency)
-              </p>
+              <div className="mt-2 flex flex-wrap items-center gap-2">
+                <a
+                  href="tel:108"
+                  className="inline-flex items-center gap-1 rounded-full bg-[#B3261E] px-3 py-1 text-xs font-medium text-white hover:bg-[#8C1D18]"
+                >
+                  <Phone className="h-3 w-3" />
+                  Call 108 (Ambulance)
+                </a>
+                <a
+                  href="tel:112"
+                  className="inline-flex items-center gap-1 rounded-full border border-[#B3261E] bg-white px-3 py-1 text-xs font-medium text-[#B3261E] hover:bg-[#FCE8E6]"
+                >
+                  <Phone className="h-3 w-3" />
+                  Call 112 (Emergency)
+                </a>
+              </div>
 
               {nearestEmergencyHospital && (
                 <div className="mt-2.5 rounded-xl border border-[#E3E3E3] bg-white p-3">
@@ -631,7 +663,10 @@ export function NearbyHospitalsSection({
                   </p>
                   <div className="mt-2 flex flex-wrap gap-2">
                     <a
-                      href={`https://www.google.com/maps/dir/?api=1&destination=${nearestEmergencyHospital.lat},${nearestEmergencyHospital.lng}`}
+                      href={buildHospitalDirectionsUrl(
+                        nearestEmergencyHospital,
+                        activeCityName
+                      )}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="inline-flex items-center gap-1 rounded-full bg-[#B3261E] px-3 py-1 text-xs font-medium text-white hover:bg-[#8C1D18]"
@@ -694,6 +729,7 @@ export function NearbyHospitalsSection({
                 <HospitalCard
                   key={facility.id}
                   facility={facility}
+                  activeCityName={activeCityName}
                   isSelected={facility.id === selectedId}
                   onSelect={handleSelectFacility}
                   cardRef={(el) => {
