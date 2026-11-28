@@ -134,10 +134,10 @@ export function Header({
             )}
         </div>
 
-        {/* Center: Slide Navigation (Desktop & Tablet) */}
+        {/* Center: Slide Navigation (Desktop & Laptop 1024px+) */}
         <nav
           aria-label="Page sections"
-          className="hidden shrink-0 items-center gap-0.5 md:flex lg:gap-1"
+          className="hidden shrink-0 items-center gap-0.5 lg:flex lg:gap-1"
         >
           {NAV_TABS.map(({ id, label, Icon }) => {
             const active = activeTab === id;
@@ -272,7 +272,7 @@ export function Header({
             )}
           </button>
 
-          <span className="hidden text-xs font-medium text-[#444746] sm:inline">
+          <span className="hidden text-xs font-medium text-[#444746] xl:inline">
             Hi, {firstName}
           </span>
 
@@ -288,10 +288,10 @@ export function Header({
         </div>
       </div>
 
-      {/* Mobile Slide Bar */}
+      {/* Mobile & Tablet Slide Bar */}
       <nav
         aria-label="Mobile sections"
-        className="flex items-center gap-1 overflow-x-auto border-t border-[#E3E3E3] bg-white px-2 py-1.5 md:hidden"
+        className="flex items-center gap-1 overflow-x-auto border-t border-[#E3E3E3] bg-white px-2 py-1.5 lg:hidden"
       >
         {NAV_TABS.map(({ id, label, Icon }) => {
           const active = activeTab === id;

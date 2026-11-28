@@ -252,6 +252,7 @@ export function NearbyHospitalsSection({
       center: [coords.lat, coords.lng],
       zoom: 14,
       zoomControl: true,
+      zoomAnimation: false,
     });
 
     const tileUrl = L.Browser.retina
@@ -305,20 +306,21 @@ export function NearbyHospitalsSection({
     }).addTo(map);
 
     radiusCircleRef.current = circle;
-    map.fitBounds(circle.getBounds(), { padding: [24, 24] });
+    map.fitBounds(circle.getBounds(), { padding: [24, 24], animate: false });
   }, [coords, radiusKm]);
 
   // Ensure Leaflet recalculates container dimensions when tab becomes visible
   useEffect(() => {
     if (!isActiveTab || !mapInstanceRef.current) return;
     const timer = window.setTimeout(() => {
-      mapInstanceRef.current?.invalidateSize();
+      mapInstanceRef.current?.invalidateSize({ animate: false });
       if (radiusCircleRef.current) {
         mapInstanceRef.current?.fitBounds(radiusCircleRef.current.getBounds(), {
           padding: [24, 24],
+          animate: false,
         });
       }
-    }, 120);
+    }, 150);
     return () => window.clearTimeout(timer);
   }, [isActiveTab]);
 
