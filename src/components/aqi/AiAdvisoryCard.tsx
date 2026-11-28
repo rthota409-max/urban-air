@@ -22,6 +22,112 @@ interface AiAdvisoryCardProps {
 
 const REFRESH_COOLDOWN_MS = 5000;
 
+function SnapFingersLoader() {
+  return (
+    <div className="flex items-center gap-4 py-3">
+      <div className="relative flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#D3E3FD]/70">
+        <svg
+          viewBox="0 0 48 48"
+          className="h-10 w-10"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+          aria-hidden="true"
+        >
+          {/* Snap Sparkles */}
+          <g className="ua-snap-spark">
+            <line
+              x1="28"
+              y1="6"
+              x2="28"
+              y2="11"
+              stroke="#0B57D0"
+              strokeWidth="2.2"
+              strokeLinecap="round"
+            />
+            <line
+              x1="36"
+              y1="9"
+              x2="32.5"
+              y2="12.5"
+              stroke="#0B57D0"
+              strokeWidth="2.2"
+              strokeLinecap="round"
+            />
+            <line
+              x1="39"
+              y1="17"
+              x2="34"
+              y2="17"
+              stroke="#34A853"
+              strokeWidth="2.2"
+              strokeLinecap="round"
+            />
+            <line
+              x1="21"
+              y1="9"
+              x2="24"
+              y2="12.5"
+              stroke="#FBBC04"
+              strokeWidth="2.2"
+              strokeLinecap="round"
+            />
+          </g>
+
+          {/* Minimalist Snapping Hand */}
+          <g className="ua-snap-hand">
+            {/* Palm */}
+            <rect
+              x="16"
+              y="24"
+              width="15"
+              height="15"
+              rx="6"
+              fill="#F5CCA8"
+              stroke="#0B57D0"
+              strokeWidth="1.5"
+            />
+            {/* Index finger */}
+            <path
+              d="M21 24 L20 14 C20 12.5 22.5 12.5 22.8 14 L24 24"
+              fill="#F5CCA8"
+              stroke="#0B57D0"
+              strokeWidth="1.4"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+            {/* Thumb & Middle finger snapping */}
+            <path
+              d="M25 25 L29 16 C29.8 14.8 31.8 15.8 31 17.2 L27 26"
+              fill="#F5CCA8"
+              stroke="#0B57D0"
+              strokeWidth="1.4"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+            <path
+              d="M16 30 L12 24 C11.2 22.8 13 21.6 14 22.8 L17.5 27"
+              fill="#F5CCA8"
+              stroke="#0B57D0"
+              strokeWidth="1.4"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </g>
+        </svg>
+      </div>
+
+      <div className="space-y-1">
+        <p className="text-sm font-medium text-[#1F1F1F]">
+          Snapping together your personalized advice...
+        </p>
+        <p className="text-xs text-[#444746]">
+          Calibrating routine, health profile, and live AQI
+        </p>
+      </div>
+    </div>
+  );
+}
+
 export function AiAdvisoryCard({
   cached,
   isLoading,
@@ -55,8 +161,13 @@ export function AiAdvisoryCard({
   };
 
   return (
-    <section className="rounded-3xl border border-[#E3E3E3] bg-white p-6">
-      <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+    <section
+      className={[
+        'ua-edge-glow-ring ua-gemini-canvas ua-edge-glow-inner relative overflow-hidden rounded-3xl border border-[#E3E3E3] p-6',
+        isLoading ? 'ua-edge-glow-active' : '',
+      ].join(' ')}
+    >
+      <div className="relative z-10 flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
         <div className="flex items-center gap-3">
           <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#D3E3FD] text-[#0B57D0]">
             <Sparkles className="h-4 w-4" />
@@ -89,14 +200,15 @@ export function AiAdvisoryCard({
       </div>
 
       {isLoading ? (
-        <div className="mt-5 space-y-3">
-          <div className="h-5 w-3/4 animate-pulse rounded-lg bg-[#F0F4F9]" />
-          <div className="h-12 animate-pulse rounded-xl bg-[#F0F4F9]" />
-          <div className="h-12 animate-pulse rounded-xl bg-[#F0F4F9]" />
-          <div className="h-12 animate-pulse rounded-xl bg-[#F0F4F9]" />
+        <div className="relative z-10 mt-4">
+          <SnapFingersLoader />
+          <div className="mt-2 space-y-2.5">
+            <div className="h-11 animate-pulse rounded-xl bg-white/60" />
+            <div className="h-11 animate-pulse rounded-xl bg-white/60" />
+          </div>
         </div>
       ) : error && !cached ? (
-        <div className="mt-5 flex items-center justify-between gap-4 rounded-2xl border border-[#E3E3E3] bg-[#FCE8E6]/40 p-4">
+        <div className="relative z-10 mt-5 flex items-center justify-between gap-4 rounded-2xl border border-[#E3E3E3] bg-[#FCE8E6]/40 p-4">
           <div className="flex items-center gap-2.5 text-sm text-[#B3261E]">
             <AlertCircle className="h-4 w-4 shrink-0" />
             <span>{error}</span>
@@ -111,7 +223,7 @@ export function AiAdvisoryCard({
           </Button>
         </div>
       ) : cached ? (
-        <div className="mt-5 space-y-4">
+        <div className="relative z-10 mt-5 space-y-4">
           <p className="text-[15px] font-medium leading-snug text-[#1F1F1F]">
             {cached.advisory.headline}
           </p>
@@ -120,7 +232,7 @@ export function AiAdvisoryCard({
             {cached.advisory.recommendations.map((tip, index) => (
               <li
                 key={index}
-                className="flex items-start gap-3 rounded-xl border border-[#E3E3E3] bg-[#F8FAFD] px-4 py-3 text-sm leading-relaxed text-[#1F1F1F]"
+                className="flex items-start gap-3 rounded-xl border border-[#E3E3E3] bg-white/85 px-4 py-3 text-sm leading-relaxed text-[#1F1F1F]"
               >
                 <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#0B57D0]" />
                 <span>{tip}</span>
