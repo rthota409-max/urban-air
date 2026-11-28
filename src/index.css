@@ -100,6 +100,89 @@
   animation: dotBounce 1.2s infinite ease-in-out 0.4s;
 }
 
+@keyframes airWaveDriftA {
+  0%, 100% {
+    transform: translate3d(-3%, 0%, 0) scale(1.02);
+  }
+  50% {
+    transform: translate3d(3%, -2%, 0) scale(1.05);
+  }
+}
+
+@keyframes airWaveDriftB {
+  0%, 100% {
+    transform: translate3d(3%, 1.5%, 0) scale(1.04);
+  }
+  50% {
+    transform: translate3d(-3%, -1.5%, 0) scale(1.01);
+  }
+}
+
+@keyframes windStreamline {
+  0% {
+    stroke-dashoffset: 420;
+    opacity: 0;
+  }
+  20% {
+    opacity: 1;
+  }
+  80% {
+    opacity: 1;
+  }
+  100% {
+    stroke-dashoffset: -420;
+    opacity: 0;
+  }
+}
+
+@keyframes breezeMote {
+  0% {
+    transform: translate3d(-12px, 6px, 0);
+    opacity: 0;
+  }
+  25% {
+    opacity: 0.65;
+  }
+  75% {
+    opacity: 0.55;
+  }
+  100% {
+    transform: translate3d(64px, -10px, 0);
+    opacity: 0;
+  }
+}
+
+.ua-wave-a {
+  animation: airWaveDriftA var(--wave-duration, 12s) ease-in-out infinite;
+  will-change: transform;
+}
+
+.ua-wave-b {
+  animation: airWaveDriftB calc(var(--wave-duration, 12s) * 1.25) ease-in-out infinite;
+  will-change: transform;
+}
+
+.ua-streamline {
+  stroke-dasharray: 140 280;
+  animation: windStreamline var(--wave-duration, 12s) linear infinite;
+}
+
+.ua-mote {
+  animation: breezeMote calc(var(--wave-duration, 12s) * 0.85) ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ua-wave-a,
+  .ua-wave-b,
+  .ua-streamline,
+  .ua-mote,
+  .ua-gemini-aura,
+  .ua-user-pulse {
+    animation: none !important;
+  }
+}
+
 @keyframes userLocationPulse {
   0% {
     transform: scale(0.95);
