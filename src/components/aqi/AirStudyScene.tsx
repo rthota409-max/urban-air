@@ -17,38 +17,37 @@ export function AirStudyScene({ aqi, standard }: AirStudySceneProps) {
     category.severityLevel === 'unhealthy' ||
     category.severityLevel === 'severe';
 
-  // Soft watercolor-style foliage palette reacting to AQI
   const leafDark = isGood
-    ? '#87B89E'
+    ? '#7FB69A'
     : isModerate
-      ? '#9DB984'
+      ? '#98B680'
       : isSensitive
         ? '#C7AE6E'
         : '#A6887B';
 
   const leafMid = isGood
-    ? '#A8D1BA'
+    ? '#A3D0B7'
     : isModerate
-      ? '#BDD49E'
+      ? '#BBD49B'
       : isSensitive
         ? '#DEC688'
         : '#BFA397';
 
   const leafLight = isGood
-    ? '#C9E5D5'
+    ? '#C8E6D5'
     : isModerate
       ? '#DCE8C4'
       : isSensitive
         ? '#EFE0B4'
         : '#D8C3BA';
 
-  const ink = '#3E464E';
+  const ink = '#3D454D';
   const hairSpeed = numericAqi > 150 ? '4.2s' : '2.7s';
 
   return (
     <div
       className="relative flex items-center justify-center sm:justify-end"
-      aria-label="Watercolor-style illustration of a boy studying at a wooden desk beside a tall tree reacting to current air quality"
+      aria-label="Eye-level illustration of a boy studying at a desk beside a tall tree reacting to current air quality"
     >
       <svg
         viewBox="0 0 320 205"
@@ -56,284 +55,227 @@ export function AirStudyScene({ aqi, standard }: AirStudySceneProps) {
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
       >
-        {/* Subtle grassy ground patch */}
+        {/* Ground line & subtle grass */}
         <path
-          d="M16 186 Q105 180 185 184 Q255 188 308 184 L308 196 L16 196 Z"
+          d="M14 186 Q120 182 220 185 Q275 187 308 185 L308 196 L14 196 Z"
           fill={leafLight}
           fillOpacity="0.45"
         />
-        <path
-          d="M22 186 Q115 181 205 185 Q265 188 304 185"
+        <line
+          x1="14"
+          y1="186"
+          x2="308"
+          y2="186"
           stroke={ink}
-          strokeOpacity="0.35"
+          strokeOpacity="0.28"
           strokeWidth="1.2"
           strokeLinecap="round"
         />
 
-        {/* Delicate wind swirl lines */}
+        {/* Delicate wind curls */}
         <path
-          d="M108 42 Q132 34 152 44 Q165 50 174 42"
+          d="M116 44 Q140 36 160 46 Q172 52 180 44"
           stroke={leafDark}
-          strokeOpacity="0.55"
+          strokeOpacity="0.5"
           strokeWidth="1.3"
           strokeLinecap="round"
           className="ua-streamline"
         />
-        <path
-          d="M74 66 Q98 58 124 66"
-          stroke={leafDark}
-          strokeOpacity="0.45"
-          strokeWidth="1.2"
-          strokeLinecap="round"
-          className="ua-streamline"
-        />
 
-        {/* Tall Curved Tree beside the boy (much taller than the boy) */}
+        {/* Tall Tree beside the study table (much taller than the boy) */}
         <g className="ua-branch-sway">
-          {/* Textured Trunk & Roots */}
+          {/* Tapered Trunk */}
           <path
-            d="M222 185 C235 179 240 162 242 138 C244 114 238 92 224 72 L231 68 C246 88 254 112 254 142 C254 166 262 179 278 185 Z"
-            fill="#937D6E"
+            d="M222 186 C230 176 232 154 233 128 C234 105 232 88 228 72 L238 72 C242 88 244 108 244 132 C245 158 248 176 258 186 Z"
+            fill="#8F796A"
             stroke={ink}
-            strokeWidth="1.4"
+            strokeWidth="1.3"
             strokeLinejoin="round"
           />
-          {/* Bark grain lines */}
+          {/* Branches */}
           <path
-            d="M245 166 Q247 146 246 128 M249 154 Q251 140 250 124"
-            stroke={ink}
-            strokeOpacity="0.4"
-            strokeWidth="1"
-            strokeLinecap="round"
-          />
-          {/* Spreading Branches */}
-          <path
-            d="M242 104 C228 92 212 86 196 82 M246 92 C258 80 272 72 288 70 M234 78 C222 64 214 54 208 46"
-            stroke="#937D6E"
+            d="M234 108 C220 94 206 88 192 84 M240 96 C254 82 268 74 282 72 M235 80 C230 66 226 56 224 48"
+            stroke="#8F796A"
             strokeWidth="4.5"
             strokeLinecap="round"
           />
           <path
-            d="M242 104 C228 92 212 86 196 82 M246 92 C258 80 272 72 288 70"
+            d="M234 108 C220 94 206 88 192 84 M240 96 C254 82 268 74 282 72"
             stroke={ink}
-            strokeOpacity="0.7"
-            strokeWidth="1.2"
+            strokeOpacity="0.6"
+            strokeWidth="1.1"
             strokeLinecap="round"
           />
 
           {/* Canopy Back Layer */}
           <g className="ua-leaf-sway-b">
-            <circle cx="186" cy="64" r="24" fill={leafDark} stroke={ink} strokeOpacity="0.35" strokeWidth="1.1" />
-            <circle cx="220" cy="46" r="28" fill={leafDark} stroke={ink} strokeOpacity="0.35" strokeWidth="1.1" />
-            <circle cx="262" cy="44" r="29" fill={leafDark} stroke={ink} strokeOpacity="0.35" strokeWidth="1.1" />
-            <circle cx="292" cy="64" r="23" fill={leafDark} stroke={ink} strokeOpacity="0.35" strokeWidth="1.1" />
+            <circle cx="192" cy="68" r="24" fill={leafDark} stroke={ink} strokeOpacity="0.3" strokeWidth="1.1" />
+            <circle cx="226" cy="44" r="29" fill={leafDark} stroke={ink} strokeOpacity="0.3" strokeWidth="1.1" />
+            <circle cx="264" cy="48" r="27" fill={leafDark} stroke={ink} strokeOpacity="0.3" strokeWidth="1.1" />
+            <circle cx="286" cy="70" r="21" fill={leafDark} stroke={ink} strokeOpacity="0.3" strokeWidth="1.1" />
           </g>
 
           {/* Canopy Mid & Highlight Layers */}
           <g className="ua-leaf-sway-a">
-            <circle cx="198" cy="56" r="22" fill={leafMid} />
-            <circle cx="238" cy="36" r="25" fill={leafMid} />
-            <circle cx="274" cy="54" r="23" fill={leafMid} />
-            <circle cx="222" cy="54" r="19" fill={leafLight} fillOpacity="0.9" />
-            <circle cx="256" cy="44" r="20" fill={leafLight} fillOpacity="0.9" />
-            <circle cx="284" cy="62" r="15" fill={leafLight} fillOpacity="0.85" />
+            <circle cx="204" cy="60" r="21" fill={leafMid} />
+            <circle cx="242" cy="36" r="25" fill={leafMid} />
+            <circle cx="272" cy="58" r="22" fill={leafMid} />
+            <circle cx="224" cy="56" r="19" fill={leafLight} fillOpacity="0.92" />
+            <circle cx="256" cy="46" r="19" fill={leafLight} fillOpacity="0.92" />
+            <circle cx="280" cy="66" r="14" fill={leafLight} fillOpacity="0.88" />
           </g>
 
           {/* Drifting leaves */}
           <ellipse
-            cx="158"
-            cy="52"
-            rx="4.2"
-            ry="2.2"
-            transform="rotate(-24 158 52)"
+            cx="166"
+            cy="56"
+            rx="4"
+            ry="2.1"
+            transform="rotate(-22 166 56)"
             fill={leafDark}
-            className="ua-mote"
-          />
-          <ellipse
-            cx="206"
-            cy="104"
-            rx="3.6"
-            ry="1.9"
-            transform="rotate(18 206 104)"
-            fill={leafMid}
-            style={{ animationDelay: '1.8s' }}
             className="ua-mote"
           />
         </g>
 
-        {/* Wooden Study Table (3/4 eye-level view) */}
-        {/* Table Legs */}
-        <rect x="44" y="152" width="7" height="33" rx="1.5" fill="#D5B392" stroke={ink} strokeWidth="1.2" />
-        <rect x="132" y="154" width="7" height="31" rx="1.5" fill="#D5B392" stroke={ink} strokeWidth="1.2" />
-        <rect x="150" y="146" width="6" height="34" rx="1.5" fill="#C29F7D" stroke={ink} strokeWidth="1.2" />
-
-        {/* Table Top Surface (3/4 trapezoid) */}
-        <path
-          d="M36 146 L72 126 L168 128 L142 148 Z"
-          fill="#F1D8BE"
-          stroke={ink}
-          strokeWidth="1.3"
-          strokeLinejoin="round"
-        />
-        {/* Table Front Edge */}
-        <path
-          d="M36 146 L142 148 L142 155 L36 153 Z"
-          fill="#DEC0A2"
-          stroke={ink}
-          strokeWidth="1.3"
-          strokeLinejoin="round"
-        />
-
-        {/* Desk Lamp */}
-        <path d="M84 128 L92 128" stroke={ink} strokeWidth="1.8" strokeLinecap="round" />
-        <path
-          d="M88 128 L83 110 L96 102"
-          stroke={ink}
-          strokeWidth="1.6"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-        <path
-          d="M93 99 L104 103 L100 111 L90 106 Z"
-          fill="#E5C9A8"
-          stroke={ink}
-          strokeWidth="1.2"
-          strokeLinejoin="round"
-        />
-
-        {/* Tiny Potted Plant on Desk */}
-        <path d="M52 138 L61 138 L59.5 145 L53.5 145 Z" fill="#C98D74" stroke={ink} strokeWidth="1.1" />
-        <circle cx="56.5" cy="134.5" r="4" fill={leafDark} stroke={ink} strokeWidth="1" />
-        <circle cx="53.5" cy="136" r="2.6" fill={leafMid} />
-        <circle cx="59.5" cy="136" r="2.6" fill={leafMid} />
-
-        {/* Small Mug on Desk */}
-        <rect x="70" y="129" width="8" height="8" rx="1.5" fill="#DCE5EC" stroke={ink} strokeWidth="1.1" />
-
-        {/* Open Notebook on Desk */}
-        <path
-          d="M82 142 L106 135 L126 140 L102 147 Z"
-          fill="#FFFFFF"
-          stroke={ink}
-          strokeWidth="1.2"
-          strokeLinejoin="round"
-        />
-        <line x1="94" y1="138.5" x2="114" y2="143.5" stroke={ink} strokeOpacity="0.45" strokeWidth="1" />
-
-        {/* Boy Seated on Wooden Chair (3/4 eye-level peaceful pose) */}
-        {/* Chair Backrest & Seat */}
-        <path
-          d="M150 114 L165 112 L160 156 L146 156 Z"
+        {/* Boy sitting at straight-on eye-level study table (smaller than tree) */}
+        {/* Chair backrest behind shoulders */}
+        <rect
+          x="52"
+          y="114"
+          width="52"
+          height="36"
+          rx="9"
           fill="#D4B290"
           stroke={ink}
           strokeWidth="1.3"
-          strokeLinejoin="round"
         />
-        <rect x="148" y="156" width="5" height="28" rx="1.5" fill="#C29F7D" stroke={ink} strokeWidth="1.2" />
 
-        {/* Boy Hoodie Torso */}
+        {/* Cozy Hoodie Torso (straight-on front view) */}
         <path
-          d="M116 138 C116 118 128 110 142 112 C152 114 156 128 152 146 L124 146 Z"
+          d="M46 150 C46 130 58 122 78 122 C98 122 110 130 110 150 Z"
           fill="#B9CDE0"
           stroke={ink}
-          strokeWidth="1.4"
+          strokeWidth="1.3"
           strokeLinejoin="round"
         />
-        {/* Hoodie Collar / Hood Fold */}
+        {/* Hoodie Collar & Drawstrings */}
         <path
-          d="M132 111 C140 107 152 110 154 119 C148 122 140 120 135 116 Z"
-          fill="#A4BBD2"
+          d="M66 123 Q78 131 90 123"
           stroke={ink}
           strokeWidth="1.2"
-          strokeLinejoin="round"
-        />
-
-        {/* Writing Arm & Hand holding pen */}
-        <path
-          d="M136 122 C130 130 122 138 112 141"
-          stroke="#B9CDE0"
-          strokeWidth="9"
           strokeLinecap="round"
         />
-        <path
-          d="M138 121 C132 130 122 138 112 141"
-          stroke={ink}
-          strokeWidth="1.3"
-          strokeLinecap="round"
-        />
-        <circle cx="110" cy="141" r="3.4" fill="#F6D7C3" stroke={ink} strokeWidth="1.1" />
-        {/* Pen */}
-        <line x1="111" y1="136" x2="105" y2="143" stroke={ink} strokeWidth="1.3" strokeLinecap="round" />
+        <line x1="73" y1="128" x2="73" y2="138" stroke={ink} strokeOpacity="0.55" strokeWidth="1.1" strokeLinecap="round" />
+        <line x1="83" y1="128" x2="83" y2="138" stroke={ink} strokeOpacity="0.55" strokeWidth="1.1" strokeLinecap="round" />
 
-        {/* Neck */}
-        <rect x="128" y="106" width="8" height="9" rx="3" fill="#EFC6AE" />
+        {/* Short Neck */}
+        <rect x="73" y="114" width="10" height="10" rx="4" fill="#F2C8B0" />
 
-        {/* Boy Head (3/4 eye-level looking peacefully toward notebook) */}
-        <path
-          d="M113 96 C113 85 120 80 129 80 C138 80 144 86 143 97 C142 106 135 112 126 112 C118 112 113 105 113 96 Z"
-          fill="#F6D7C3"
+        {/* Ears (symmetrical eye-level) */}
+        <circle cx="60" cy="100" r="3.4" fill="#F2C8B0" stroke={ink} strokeWidth="1.1" />
+        <circle cx="96" cy="100" r="3.4" fill="#F2C8B0" stroke={ink} strokeWidth="1.1" />
+
+        {/* Head (Clean symmetrical eye-level oval) */}
+        <rect
+          x="61"
+          y="80"
+          width="34"
+          height="37"
+          rx="16"
+          fill="#FAD8C0"
           stroke={ink}
           strokeWidth="1.3"
         />
-        {/* Ear */}
-        <circle cx="139" cy="98" r="3.2" fill="#F2C8B0" stroke={ink} strokeWidth="1.1" />
 
-        {/* Soft Cheek Tint */}
-        <ellipse cx="119" cy="102" rx="3" ry="1.8" fill="#E89D8B" fillOpacity="0.4" />
+        {/* Soft Cheek Blush */}
+        <ellipse cx="68" cy="104" rx="3" ry="1.6" fill="#F09E8C" fillOpacity="0.38" />
+        <ellipse cx="88" cy="104" rx="3" ry="1.6" fill="#F09E8C" fillOpacity="0.38" />
 
-        {/* Fluffy Tousled Dark-Slate Hair (moves gently in the wind) */}
+        {/* Clean Symmetrical Fluffy Hair (moves gently in the wind) */}
         <g className="ua-hair-sway" style={{ animationDuration: hairSpeed }}>
           <path
-            d="M111 94 C109 82 116 74 128 74 C140 74 148 82 145 95 C142 92 140 89 136 89 C133 93 128 94 124 91 C120 94 115 95 111 94 Z"
-            fill="#5C646D"
+            d="M59 95 C58 79 66 72 78 72 C90 72 98 79 97 95 C95 88 91 84 85 85 C81 88 76 89 72 86 C66 85 61 88 59 95 Z"
+            fill="#4F5861"
             stroke={ink}
             strokeWidth="1.3"
             strokeLinejoin="round"
           />
-          {/* Wind-tousled top hair tufts */}
+          {/* Soft breeze-blown hair strands */}
           <path
-            d="M117 77 C121 71 128 70 133 74 C138 71 144 74 146 79"
+            d="M67 75 C72 69 80 69 85 73 C89 70 94 72 96 76"
             stroke={ink}
             strokeWidth="1.2"
             strokeLinecap="round"
           />
         </g>
 
-        {/* Peaceful Eyes & Expression (AQI-reactive) */}
+        {/* Clean Expressive Eyes with White Catchlights */}
         {isGood || isModerate ? (
           <>
-            {/* Calm downward-looking eyes */}
-            <path d="M117 97 Q119.5 99 122 97" stroke={ink} strokeWidth="1.4" strokeLinecap="round" />
-            <path d="M127 97 Q129.5 99 132 97" stroke={ink} strokeWidth="1.4" strokeLinecap="round" />
-            <path d="M116 93 Q119 92 122 93" stroke={ink} strokeWidth="1.1" strokeLinecap="round" />
-            <path d="M127 93 Q130 92 133 93" stroke={ink} strokeWidth="1.1" strokeLinecap="round" />
+            <ellipse cx="71" cy="99" rx="2.1" ry="2.7" fill={ink} />
+            <ellipse cx="85" cy="99" rx="2.1" ry="2.7" fill={ink} />
+            <circle cx="71.7" cy="98" r="0.8" fill="#FFFFFF" />
+            <circle cx="85.7" cy="98" r="0.8" fill="#FFFFFF" />
+            <path d="M68 94 Q71 92.8 74 94" stroke={ink} strokeWidth="1.1" strokeLinecap="round" />
+            <path d="M82 94 Q85 92.8 88 94" stroke={ink} strokeWidth="1.1" strokeLinecap="round" />
           </>
         ) : (
           <>
-            <path d="M117 97 L122 96" stroke={ink} strokeWidth="1.4" strokeLinecap="round" />
-            <path d="M127 96 L132 97" stroke={ink} strokeWidth="1.4" strokeLinecap="round" />
+            <path d="M68 99 Q71 97.5 74 99" stroke={ink} strokeWidth="1.5" strokeLinecap="round" />
+            <path d="M82 99 Q85 97.5 88 99" stroke={ink} strokeWidth="1.5" strokeLinecap="round" />
+            <path d="M68 94.5 L74 93.5" stroke={ink} strokeWidth="1.1" strokeLinecap="round" />
+            <path d="M88 94.5 L82 93.5" stroke={ink} strokeWidth="1.1" strokeLinecap="round" />
           </>
         )}
 
-        {/* Nose */}
-        <path d="M121 100 L120 102.5 L122 103" stroke="#C9997F" strokeWidth="1.1" strokeLinecap="round" />
-
-        {/* Mouth or N95 Mask */}
+        {/* Mouth or Protective Mask */}
         {needsMask ? (
           <g>
-            <path d="M114 102 L117 104 M137 100 L132 104" stroke="#FFFFFF" strokeWidth="1.1" strokeLinecap="round" />
+            <path d="M61 102 L67 105 M95 102 L89 105" stroke="#FFFFFF" strokeWidth="1.1" strokeLinecap="round" />
             <path
-              d="M116 103 C121 101 128 101 132 104 L130 111 C125 113 119 112 115 109 Z"
+              d="M66 104 C72 102 84 102 90 104 L88.5 113.5 C83 116 73 116 67.5 113.5 Z"
               fill="#FFFFFF"
               stroke="#0B57D0"
               strokeWidth="1.1"
             />
           </g>
         ) : isGood ? (
-          <path d="M120 106.5 Q123 108 126 106.5" stroke="#9B6754" strokeWidth="1.2" strokeLinecap="round" />
+          <path d="M74 107.5 Q78 110 82 107.5" stroke="#9E6250" strokeWidth="1.3" strokeLinecap="round" />
+        ) : isModerate ? (
+          <line x1="74.5" y1="108" x2="81.5" y2="108" stroke="#9E6250" strokeWidth="1.3" strokeLinecap="round" />
         ) : (
-          <line x1="120.5" y1="107" x2="125.5" y2="107" stroke="#9B6754" strokeWidth="1.2" strokeLinecap="round" />
+          <path d="M74.5 109 Q78 107 81.5 109" stroke="#9E6250" strokeWidth="1.3" strokeLinecap="round" />
         )}
+
+        {/* Straight-on Eye-Level Study Desk */}
+        <rect
+          x="22"
+          y="150"
+          width="116"
+          height="9"
+          rx="3"
+          fill="#EBD2B7"
+          stroke={ink}
+          strokeWidth="1.3"
+        />
+        {/* Desk Legs */}
+        <rect x="30" y="159" width="6.5" height="27" rx="1.5" fill="#D4B290" stroke={ink} strokeWidth="1.2" />
+        <rect x="123.5" y="159" width="6.5" height="27" rx="1.5" fill="#D4B290" stroke={ink} strokeWidth="1.2" />
+
+        {/* Desk Lamp (Left side) */}
+        <line x1="36" y1="150" x2="36" y2="132" stroke={ink} strokeWidth="1.5" strokeLinecap="round" />
+        <line x1="36" y1="132" x2="46" y2="126" stroke={ink} strokeWidth="1.5" strokeLinecap="round" />
+        <path d="M43 123 L52 128 L47 134 L40 129 Z" fill="#E5C9A8" stroke={ink} strokeWidth="1.1" strokeLinejoin="round" />
+
+        {/* Tiny Potted Plant */}
+        <path d="M113 142 L123 142 L121.5 150 L114.5 150 Z" fill="#C98D74" stroke={ink} strokeWidth="1.1" />
+        <circle cx="118" cy="138.5" r="4" fill={leafDark} stroke={ink} strokeWidth="1" />
+
+        {/* Open Study Book & Hands */}
+        <path d="M62 150 L77.5 145 L78 150 Z" fill="#FFFFFF" stroke={ink} strokeWidth="1.1" strokeLinejoin="round" />
+        <path d="M94 150 L78.5 145 L78 150 Z" fill="#FFFFFF" stroke={ink} strokeWidth="1.1" strokeLinejoin="round" />
+        <circle cx="62" cy="149" r="3.4" fill="#FAD8C0" stroke={ink} strokeWidth="1.1" />
+        <circle cx="94" cy="149" r="3.4" fill="#FAD8C0" stroke={ink} strokeWidth="1.1" />
       </svg>
     </div>
   );

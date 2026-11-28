@@ -200,22 +200,22 @@
 }
 
 .ua-hair-sway {
-  transform-origin: 126px 96px;
+  transform-origin: 78px 94px;
   animation: hairSway 2.8s ease-in-out infinite;
 }
 
 .ua-branch-sway {
-  transform-origin: 248px 182px;
+  transform-origin: 238px 186px;
   animation: treeBranchSway 4s ease-in-out infinite;
 }
 
 .ua-leaf-sway-a {
-  transform-origin: 220px 68px;
+  transform-origin: 238px 66px;
   animation: treeLeafSway 3.2s ease-in-out infinite;
 }
 
 .ua-leaf-sway-b {
-  transform-origin: 240px 54px;
+  transform-origin: 248px 54px;
   animation: treeLeafSway 4.1s ease-in-out infinite 0.5s;
 }
 
