@@ -42,294 +42,284 @@ export function AirStudyScene({ aqi, standard }: AirStudySceneProps) {
         ? '#EAD282'
         : '#D2B5A5';
 
-  // Subtle sweat/concern or sparkle mood
   const hairSpeed = numericAqi > 150 ? '4.2s' : '2.6s';
 
   return (
     <div
       className="relative flex items-center justify-center sm:justify-end"
-      aria-label="Illustration of a student at a study table beside a tree reacting to current air quality"
+      aria-label="Illustration of a student at a study table beside a tall tree reacting to current air quality"
     >
       <svg
-        viewBox="0 0 230 165"
-        className="h-[142px] w-[205px] sm:h-[154px] sm:w-[220px]"
+        viewBox="0 0 260 180"
+        className="h-[155px] w-[225px] sm:h-[168px] sm:w-[244px]"
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
       >
-        {/* Tree beside the study table (eye-level view) */}
+        {/* Tall Tree beside the study table (much taller than the boy) */}
         <g className="ua-branch-sway">
-          {/* Trunk & Branches */}
+          {/* Tapered Trunk & Branches */}
           <path
-            d="M174 146 L174 96 M174 114 L158 96 M174 106 L192 90"
+            d="M188 168 L190 92 L196 92 L198 168 Z"
+            fill="#7A5C48"
+          />
+          <path
+            d="M192 114 L168 88 M194 102 L218 78 M192 88 L184 62"
             stroke="#7A5C48"
-            strokeWidth="5.5"
+            strokeWidth="5"
             strokeLinecap="round"
-            strokeLinejoin="round"
           />
 
-          {/* Canopy Back Layer */}
+          {/* Lush Layered Canopy (back) */}
           <g className="ua-leaf-sway-b">
-            <circle cx="156" cy="84" r="20" fill={leafDark} fillOpacity="0.88" />
-            <circle cx="192" cy="82" r="21" fill={leafDark} fillOpacity="0.88" />
-            <circle cx="175" cy="62" r="23" fill={leafDark} fillOpacity="0.92" />
+            <circle cx="162" cy="74" r="26" fill={leafDark} fillOpacity="0.9" />
+            <circle cx="222" cy="70" r="27" fill={leafDark} fillOpacity="0.9" />
+            <circle cx="192" cy="42" r="32" fill={leafDark} fillOpacity="0.95" />
           </g>
 
-          {/* Canopy Mid & Front Layers */}
+          {/* Lush Layered Canopy (mid & highlight) */}
           <g className="ua-leaf-sway-a">
-            <circle cx="163" cy="76" r="18" fill={leafMid} />
-            <circle cx="187" cy="74" r="18" fill={leafMid} />
-            <circle cx="175" cy="56" r="19" fill={leafLight} fillOpacity="0.95" />
-            <circle cx="152" cy="88" r="12" fill={leafLight} fillOpacity="0.85" />
-            <circle cx="197" cy="86" r="13" fill={leafLight} fillOpacity="0.85" />
+            <circle cx="174" cy="64" r="24" fill={leafMid} />
+            <circle cx="212" cy="60" r="24" fill={leafMid} />
+            <circle cx="192" cy="36" r="26" fill={leafLight} fillOpacity="0.95" />
+            <circle cx="154" cy="82" r="16" fill={leafLight} fillOpacity="0.88" />
+            <circle cx="228" cy="78" r="17" fill={leafLight} fillOpacity="0.88" />
+            <circle cx="192" cy="68" r="22" fill={leafMid} fillOpacity="0.92" />
           </g>
 
-          {/* Falling / drifting leaf */}
+          {/* Gently drifting leaf */}
           <ellipse
-            cx="144"
-            cy="68"
-            rx="3.8"
-            ry="2"
-            transform="rotate(-22 144 68)"
+            cx="140"
+            cy="56"
+            rx="4"
+            ry="2.2"
+            transform="rotate(-24 140 56)"
             fill={leafMid}
             className="ua-mote"
           />
         </g>
 
-        {/* Boy sitting at study table (Front / Eye-Shot Angle) */}
-        {/* Chair backrest behind shoulders */}
+        {/* Boy sitting at study table (Smaller than tree, natural eye-level proportions) */}
+        {/* Chair backrest */}
         <rect
-          x="52"
-          y="96"
-          width="52"
-          height="38"
-          rx="10"
+          x="45"
+          y="118"
+          width="38"
+          height="28"
+          rx="8"
           fill="#D3E3FD"
           stroke="#0B57D0"
-          strokeOpacity="0.25"
-          strokeWidth="1.5"
+          strokeOpacity="0.22"
+          strokeWidth="1.2"
         />
 
-        {/* Shoulders / Shirt (front view) */}
+        {/* Torso & Sleeves (clean modern hoodie/sweater) */}
         <path
-          d="M46 138 C46 116 60 108 78 108 C96 108 110 116 110 138 Z"
+          d="M41 149 C41 131 50 124 64 124 C78 124 87 131 87 149 Z"
           fill="#0B57D0"
         />
-        {/* Collar */}
+        {/* Subtle collar */}
         <path
-          d="M68 109 L78 118 L88 109"
+          d="M57 125 Q64 131 71 125"
           stroke="#FFFFFF"
-          strokeWidth="2.5"
+          strokeWidth="1.8"
           strokeLinecap="round"
-          strokeLinejoin="round"
         />
 
-        {/* Neck */}
-        <rect x="72" y="96" width="12" height="14" rx="5" fill="#F2C6A0" />
+        {/* Short natural neck */}
+        <rect x="60" y="117" width="8" height="9" rx="3.5" fill="#EAC09E" />
 
         {/* Ears */}
-        <circle cx="55" cy="77" r="5" fill="#EBB88F" />
-        <circle cx="101" cy="77" r="5" fill="#EBB88F" />
+        <circle cx="51" cy="105" r="3" fill="#E5B692" />
+        <circle cx="77" cy="105" r="3" fill="#E5B692" />
 
-        {/* Head (Front Eye-Level) */}
-        <rect
-          x="57"
-          y="51"
-          width="42"
-          height="47"
-          rx="20"
-          fill="#F6D0B1"
-        />
-
-        {/* Back Hair Base */}
+        {/* Head (natural proportioned oval) */}
         <path
-          d="M56 72 C56 52 66 44 78 44 C90 44 100 52 100 72 C97 62 90 56 78 56 C66 56 59 62 56 72 Z"
-          fill="#2D2A2E"
+          d="M52 98 C52 88 57 84 64 84 C71 84 76 88 76 98 C76 109 71 118 64 118 C57 118 52 109 52 98 Z"
+          fill="#F5CCA8"
         />
 
-        {/* Animated Moving Hair Strands (always moving gently in the breeze) */}
+        {/* Hair base */}
+        <path
+          d="M51 98 C50 86 56 80 64 80 C72 80 78 86 77 98 C75 91 71 88 64 88 C57 88 53 91 51 98 Z"
+          fill="#262528"
+        />
+
+        {/* Animated Moving Hair Strands (subtle natural breeze movement) */}
         <g
           className="ua-hair-sway"
           style={{ animationDuration: hairSpeed }}
         >
           <path
-            d="M59 60 C64 44 78 40 93 48 C87 48 83 52 79 55 C74 52 67 54 59 60 Z"
-            fill="#2D2A2E"
+            d="M52 91 C56 81 66 78 75 84 C70 84 66 87 63 89 C59 87 55 88 52 91 Z"
+            fill="#262528"
           />
           <path
-            d="M72 47 C80 39 92 40 99 47 C93 48 86 49 78 52 Z"
-            fill="#3C383D"
+            d="M62 82 C68 77 76 79 80 84 C75 84 70 85 65 87 Z"
+            fill="#38353A"
           />
           <path
-            d="M84 48 C93 43 102 46 106 53 C99 52 93 52 87 55 Z"
-            fill="#2D2A2E"
+            d="M70 83 C76 81 81 84 83 88 C78 87 74 87 70 89 Z"
+            fill="#262528"
           />
         </g>
 
-        {/* Eyes & Eyebrows (reaction changes with AQI) */}
+        {/* Subtle, natural eyes & brows */}
         {isGood || isModerate ? (
           <>
-            <circle cx="69" cy="74" r="2.4" fill="#1F1F1F" />
-            <circle cx="87" cy="74" r="2.4" fill="#1F1F1F" />
+            <circle cx="59" cy="102" r="1.5" fill="#1F1F1F" />
+            <circle cx="69" cy="102" r="1.5" fill="#1F1F1F" />
             <path
-              d="M64 67 Q69 65 73 67"
-              stroke="#2D2A2E"
-              strokeWidth="1.6"
+              d="M56 97.5 Q59 96.5 61.5 97.5"
+              stroke="#262528"
+              strokeWidth="1.2"
               strokeLinecap="round"
             />
             <path
-              d="M83 67 Q87 65 92 67"
-              stroke="#2D2A2E"
-              strokeWidth="1.6"
+              d="M66.5 97.5 Q69 96.5 72 97.5"
+              stroke="#262528"
+              strokeWidth="1.2"
               strokeLinecap="round"
             />
           </>
         ) : (
           <>
-            {/* Slightly squinted / concerned eyes */}
             <path
-              d="M65 74 Q69 72 73 74"
+              d="M56.5 102 Q59 100.5 61.5 102"
               stroke="#1F1F1F"
-              strokeWidth="2"
+              strokeWidth="1.4"
               strokeLinecap="round"
             />
             <path
-              d="M83 74 Q87 72 91 74"
+              d="M66.5 102 Q69 100.5 71.5 102"
               stroke="#1F1F1F"
-              strokeWidth="2"
+              strokeWidth="1.4"
               strokeLinecap="round"
             />
             <path
-              d="M64 68 L73 66"
-              stroke="#2D2A2E"
-              strokeWidth="1.6"
+              d="M56 98 L61.5 97"
+              stroke="#262528"
+              strokeWidth="1.2"
               strokeLinecap="round"
             />
             <path
-              d="M92 68 L83 66"
-              stroke="#2D2A2E"
-              strokeWidth="1.6"
+              d="M72 98 L66.5 97"
+              stroke="#262528"
+              strokeWidth="1.2"
               strokeLinecap="round"
             />
           </>
         )}
 
-        {/* Nose */}
+        {/* Subtle nose dot/line */}
         <path
-          d="M78 76 L77 81 L80 82"
+          d="M64 103.5 L63.5 106.5 L65 107"
           stroke="#D4A27D"
-          strokeWidth="1.4"
+          strokeWidth="1.1"
           strokeLinecap="round"
-          strokeLinejoin="round"
         />
 
-        {/* Mouth or Protective Mask based on AQI */}
+        {/* Natural subtle mouth or N95 mask */}
         {needsMask ? (
           <g>
-            {/* Mask ear straps */}
             <path
-              d="M57 79 L64 83 M99 79 L92 83"
+              d="M52 105 L57 108 M76 105 L71 108"
               stroke="#FFFFFF"
-              strokeWidth="1.5"
+              strokeWidth="1.1"
               strokeLinecap="round"
             />
-            {/* Clean N95 / Medical Mask */}
             <path
-              d="M63 82 C68 79 88 79 93 82 L91 94 C85 98 71 98 65 94 Z"
+              d="M56 107 C60 105 68 105 72 107 L71 115 C67 117.5 61 117.5 57 115 Z"
               fill="#FFFFFF"
               stroke="#0B57D0"
               strokeOpacity="0.45"
-              strokeWidth="1.4"
-            />
-            <path
-              d="M68 87 H88"
-              stroke="#D3E3FD"
-              strokeWidth="1.5"
-              strokeLinecap="round"
+              strokeWidth="1.1"
             />
           </g>
         ) : isGood ? (
           <path
-            d="M71 86 Q78 92 85 86"
-            stroke="#A85D44"
-            strokeWidth="2"
+            d="M60.5 110.5 Q64 113 67.5 110.5"
+            stroke="#9E5E48"
+            strokeWidth="1.4"
             strokeLinecap="round"
           />
         ) : isModerate ? (
-          <path
-            d="M72 87 Q78 89 84 87"
-            stroke="#A85D44"
-            strokeWidth="1.8"
+          <line
+            x1="61"
+            y1="111"
+            x2="67"
+            y2="111"
+            stroke="#9E5E48"
+            strokeWidth="1.4"
             strokeLinecap="round"
           />
         ) : (
           <path
-            d="M72 89 Q78 85 84 89"
-            stroke="#A85D44"
-            strokeWidth="1.8"
+            d="M61 112 Q64 110 67 112"
+            stroke="#9E5E48"
+            strokeWidth="1.4"
             strokeLinecap="round"
           />
         )}
 
-        {/* Study Table (Foreground Eye-Level) */}
+        {/* Study Table (Clean eye-level desk) */}
         <rect
-          x="18"
-          y="136"
-          width="124"
-          height="10"
-          rx="4"
+          x="16"
+          y="148"
+          width="102"
+          height="7"
+          rx="3"
           fill="#E8EAED"
           stroke="#C4C7C5"
-          strokeWidth="1.2"
+          strokeWidth="1.1"
         />
         {/* Table legs */}
-        <rect x="28" y="146" width="6" height="16" rx="2" fill="#C4C7C5" />
-        <rect x="126" y="146" width="6" height="16" rx="2" fill="#C4C7C5" />
+        <rect x="24" y="155" width="4.5" height="13" rx="1.5" fill="#C4C7C5" />
+        <rect x="105" y="155" width="4.5" height="13" rx="1.5" fill="#C4C7C5" />
 
-        {/* Open Study Book on Table */}
+        {/* Open Study Book & Hands */}
         <path
-          d="M54 136 L77 132 L78 136 L54 136 Z"
+          d="M46 148 L63.5 144.5 L64 148 Z"
           fill="#FFFFFF"
           stroke="#747775"
-          strokeWidth="1.1"
+          strokeWidth="1"
         />
         <path
-          d="M102 136 L79 132 L78 136 L102 136 Z"
+          d="M82 148 L64.5 144.5 L64 148 Z"
           fill="#FFFFFF"
           stroke="#747775"
-          strokeWidth="1.1"
+          strokeWidth="1"
         />
-        {/* Hands resting near book */}
-        <circle cx="56" cy="135" r="4.5" fill="#F6D0B1" />
-        <circle cx="100" cy="135" r="4.5" fill="#F6D0B1" />
+        <circle cx="48" cy="147.5" r="3" fill="#F5CCA8" />
+        <circle cx="80" cy="147.5" r="3" fill="#F5CCA8" />
 
-        {/* Small Pen Holder / Mug on Table */}
+        {/* Small Pen Cup */}
         <rect
-          x="32"
-          y="124"
-          width="11"
-          height="12"
-          rx="2.5"
+          x="27"
+          y="138"
+          width="8"
+          height="10"
+          rx="2"
           fill="#D3E3FD"
           stroke="#0B57D0"
-          strokeOpacity="0.4"
+          strokeOpacity="0.38"
           strokeWidth="1"
         />
         <line
-          x1="36"
-          y1="118"
-          x2="37"
-          y2="124"
+          x1="30"
+          y1="133"
+          x2="31"
+          y2="138"
           stroke="#0B57D0"
-          strokeWidth="1.8"
+          strokeWidth="1.4"
           strokeLinecap="round"
         />
 
         {/* Ground line */}
         <line
-          x1="12"
-          y1="162"
-          x2="215"
-          y2="162"
+          x1="10"
+          y1="168"
+          x2="245"
+          y2="168"
           stroke="#E3E3E3"
           strokeWidth="1.5"
           strokeLinecap="round"
