@@ -7,12 +7,15 @@ import {
   LocateFixed,
   MapPin,
   MessageSquare,
+  Moon,
   Search,
+  Sun,
 } from 'lucide-react';
 import {
   searchLocationAutocomplete,
   type AutocompleteLocation,
 } from '../../services/geoapifyService';
+import type { ThemeMode } from '../../types/profile';
 
 export type AppSectionTab = 'overview' | 'assistant' | 'forecast' | 'hospitals';
 
@@ -21,6 +24,8 @@ interface HeaderProps {
   onOpenProfile: () => void;
   activeTab: AppSectionTab;
   onSelectTab: (tab: AppSectionTab) => void;
+  theme: ThemeMode;
+  onToggleTheme: () => void;
   activeCityLabel?: string | null;
   activeAqi?: number | '-' | null;
   onSelectCityLocation?: (loc: AutocompleteLocation) => void;
@@ -43,6 +48,8 @@ export function Header({
   onOpenProfile,
   activeTab,
   onSelectTab,
+  theme,
+  onToggleTheme,
   activeCityLabel,
   activeAqi,
   onSelectCityLocation,
@@ -208,6 +215,24 @@ export function Header({
               )}
             </div>
           )}
+
+          <button
+            type="button"
+            onClick={onToggleTheme}
+            aria-label={
+              theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'
+            }
+            title={
+              theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'
+            }
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#E3E3E3] bg-[#F8FAFD] text-[#444746] transition-colors hover:bg-[#F0F4F9] hover:text-[#1F1F1F] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0B57D0]"
+          >
+            {theme === 'dark' ? (
+              <Sun className="h-4 w-4 text-[#A8C7FA]" />
+            ) : (
+              <Moon className="h-4 w-4" />
+            )}
+          </button>
 
           <span className="hidden text-xs font-medium text-[#444746] sm:inline">
             Hi, {firstName}

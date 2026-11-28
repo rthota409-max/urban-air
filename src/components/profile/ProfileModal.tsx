@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Lock, MapPin, Moon, Pencil, RefreshCw, Sun, Trash2, X } from 'lucide-react';
+import { Lock, MapPin, Pencil, RefreshCw, Trash2, X } from 'lucide-react';
 import {
   AGE_MAX,
   AGE_MIN,
@@ -20,7 +20,6 @@ import type {
   LocationPreference,
   MaritalStatus,
   ProfessionOption,
-  ThemeMode,
   UserProfile,
   YesNoOption,
 } from '../../types/profile';
@@ -36,8 +35,6 @@ import { OutlinedInput } from '../ui/OutlinedInput';
 interface ProfileModalProps {
   profile: UserProfile;
   isOpen: boolean;
-  theme: ThemeMode;
-  onChangeTheme: (theme: ThemeMode) => void;
   onClose: () => void;
   onSave: (updated: UserProfile) => void;
   onResetProfile: () => void;
@@ -74,8 +71,6 @@ function toEditState(profile: UserProfile): EditFormState {
 export function ProfileModal({
   profile,
   isOpen,
-  theme,
-  onChangeTheme,
   onClose,
   onSave,
   onResetProfile,
@@ -406,53 +401,6 @@ export function ProfileModal({
                           'Using regional station detection.'}
                       </p>
                     )}
-                  </div>
-                </div>
-              </section>
-
-              {/* Appearance (Light / Dark Mode) */}
-              <section className="rounded-2xl border border-[#E3E3E3] p-4 sm:p-5">
-                <div className="flex items-center justify-between gap-3">
-                  <div>
-                    <h3 className="text-xs font-semibold uppercase tracking-wider text-[#444746]">
-                      Appearance
-                    </h3>
-                    <p className="mt-0.5 text-xs text-[#444746]">
-                      Choose Light (White) or Dark theme
-                    </p>
-                  </div>
-
-                  <div
-                    role="group"
-                    aria-label="Theme mode"
-                    className="inline-flex rounded-full border border-[#E3E3E3] bg-[#F0F4F9] p-0.5"
-                  >
-                    <button
-                      type="button"
-                      onClick={() => onChangeTheme('light')}
-                      className={[
-                        'inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer',
-                        theme === 'light'
-                          ? 'bg-white text-[#0B57D0] border border-[#E3E3E3]'
-                          : 'text-[#444746] hover:text-[#1F1F1F]',
-                      ].join(' ')}
-                    >
-                      <Sun className="h-3.5 w-3.5" />
-                      Light
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => onChangeTheme('dark')}
-                      className={[
-                        'inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer',
-                        theme === 'dark'
-                          ? 'bg-[#D3E3FD] text-[#041E49]'
-                          : 'text-[#444746] hover:text-[#1F1F1F]',
-                      ].join(' ')}
-                    >
-                      <Moon className="h-3.5 w-3.5" />
-                      Dark
-                    </button>
                   </div>
                 </div>
               </section>

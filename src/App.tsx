@@ -179,6 +179,10 @@ export function App() {
         onOpenProfile={() => setIsProfileOpen(true)}
         activeTab={activeTab}
         onSelectTab={handleSelectTab}
+        theme={theme}
+        onToggleTheme={() =>
+          handleChangeTheme(theme === 'dark' ? 'light' : 'dark')
+        }
         activeCityLabel={profile.location.city || headerSummary.city}
         activeAqi={headerSummary.aqi}
         onSelectCityLocation={handleSelectCityLocation}
@@ -197,8 +201,6 @@ export function App() {
       <ProfileModal
         profile={profile}
         isOpen={isProfileOpen}
-        theme={theme}
-        onChangeTheme={handleChangeTheme}
         onClose={() => setIsProfileOpen(false)}
         onSave={handleProfileSave}
         onResetProfile={handleResetOnboarding}
