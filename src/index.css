@@ -26,6 +26,80 @@
   animation: fadeSlideIn 200ms cubic-bezier(0.2, 0, 0, 1) forwards;
 }
 
+@keyframes slideInFromRight {
+  from {
+    opacity: 0;
+    transform: translateX(28px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes slideInFromLeft {
+  from {
+    opacity: 0;
+    transform: translateX(-28px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.animate-slide-right {
+  animation: slideInFromRight 280ms cubic-bezier(0.2, 0, 0, 1) forwards;
+}
+
+.animate-slide-left {
+  animation: slideInFromLeft 280ms cubic-bezier(0.2, 0, 0, 1) forwards;
+}
+
+@keyframes geminiAuraFlow {
+  0% {
+    background-position: 0% 50%;
+    opacity: 0.45;
+  }
+  50% {
+    background-position: 100% 50%;
+    opacity: 0.75;
+  }
+  100% {
+    background-position: 0% 50%;
+    opacity: 0.45;
+  }
+}
+
+.ua-gemini-aura {
+  background: radial-gradient(circle at 20% 20%, rgba(11, 87, 208, 0.16), transparent 55%),
+    radial-gradient(circle at 80% 30%, rgba(30, 142, 62, 0.14), transparent 55%),
+    radial-gradient(circle at 50% 85%, rgba(249, 171, 0, 0.12), transparent 60%);
+  background-size: 180% 180%;
+  animation: geminiAuraFlow 3.5s ease-in-out infinite;
+}
+
+@keyframes dotBounce {
+  0%, 80%, 100% {
+    transform: scale(0.65);
+    opacity: 0.4;
+  }
+  40% {
+    transform: scale(1.1);
+    opacity: 1;
+  }
+}
+
+.ua-dot-1 {
+  animation: dotBounce 1.2s infinite ease-in-out 0s;
+}
+.ua-dot-2 {
+  animation: dotBounce 1.2s infinite ease-in-out 0.2s;
+}
+.ua-dot-3 {
+  animation: dotBounce 1.2s infinite ease-in-out 0.4s;
+}
+
 @keyframes userLocationPulse {
   0% {
     transform: scale(0.95);

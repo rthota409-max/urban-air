@@ -1,5 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { AlertCircle, ShieldAlert, X } from 'lucide-react';
+import {
+  Activity,
+  AlertCircle,
+  ArrowRight,
+  Hospital,
+  MessageSquare,
+  ShieldAlert,
+  X,
+} from 'lucide-react';
 import {
   computeProfileHash,
   generateAiAdvisory,
@@ -24,20 +32,23 @@ import { ForecastSection } from '../aqi/ForecastSection';
 import { HourlyTrendCard } from '../aqi/HourlyTrendCard';
 import { PollutantBreakdown } from '../aqi/PollutantBreakdown';
 import { NearbyHospitalsSection } from '../hospitals/NearbyHospitalsSection';
+import type { AppSectionTab } from '../layout/Header';
 import { Button } from '../ui/Button';
 
 interface HomeViewProps {
   profile: UserProfile;
+  activeTab: AppSectionTab;
+  slideDirection: 'left' | 'right';
+  onSelectTab: (tab: AppSectionTab) => void;
   onResolvedLocationMeta?: (meta: {
     city: string;
     stationName: string;
     lat: number;
     lng: number;
   }) => void;
-  onStickySummaryChange?: (summary: {
+  onHeaderSummaryChange?: (summary: {
     city: string;
     aqi: number | '-';
-    visible: boolean;
   }) => void;
 }
 
@@ -45,8 +56,11 @@ const POLL_INTERVAL_MS = 5 * 60 * 1000;
 
 export function HomeView({
   profile,
+  activeTab,
+  slideDirection,
+  onSelectTab,
   onResolvedLocationMeta,
-  onStickySummaryChange,
+  onHeaderSummaryChange,
 }: HomeViewProps) {
   const [result, setResult] = useState<AqiFetchResult | null>(null);
   const [openMeteo, setOpenMeteo] = useState<OpenMeteoData | null>(null);
@@ -66,6 +80,10 @@ export function HomeView({
 
   const lastSyncedProfileHashRef = useRef<string>(computeProfileHash(profile));
   const firstName = profile.fullName.trim().split(/\s+/)[0] || profile.fullName;
+
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, [activeTab]);
 
   // Load WAQI + Open-Meteo when location changes
   const loadAqi = useCallback(
@@ -137,7 +155,7 @@ export function HomeView({
     return () => window.clearInterval(timer);
   }, [profile.location.preference, loadAqi]);
 
-  // Profile-sync & AQI-sync effect for AI Suggestions (eliminates stale closures)
+  // Profile-sync & AQI-sync effect for AI Suggestions
   const runAiSync = useCallback(
     async (
       targetProfile: UserProfile,
@@ -159,7 +177,6 @@ export function HomeView({
         return;
       }
 
-      // Immediately clear stale suggestion text into skeleton loader
       setAiAdvisory(null);
       setIsAiLoading(true);
       setAiError(null);
@@ -207,24 +224,15 @@ export function HomeView({
     return () => controller.abort();
   }, [profile, result, aqiStandard, openMeteo?.bestWindow, runAiSync]);
 
-  // Sticky Header summary observer
   useEffect(() => {
-    if (!onStickySummaryChange || !result) return;
+    if (!onHeaderSummaryChange || !result) return;
     const cityShort =
       result.data.city.name.split(',')[0]?.trim() || result.data.city.name;
-
-    const handleScroll = () => {
-      onStickySummaryChange({
-        city: cityShort,
-        aqi: getDisplayAqi(result.data.aqi, aqiStandard),
-        visible: window.scrollY > 340,
-      });
-    };
-
-    handleScroll();
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, [result, aqiStandard, onStickySummaryChange]);
+    onHeaderSummaryChange({
+      city: cityShort,
+      aqi: getDisplayAqi(result.data.aqi, aqiStandard),
+    });
+  }, [result, aqiStandard, onHeaderSummaryChange]);
 
   const showEmergencyBanner =
     !bannerDismissed &&
@@ -243,8 +251,11 @@ export function HomeView({
       ? 'manual'
       : result?.sourceMode ?? 'ip';
 
+  const slideAnimClass =
+    slideDirection === 'right' ? 'animate-slide-right' : 'animate-slide-left';
+
   return (
-    <main className="mx-auto max-w-5xl px-4 py-7 sm:px-6 sm:py-8">
+    <main className="mx-auto max-w-5xl overflow-x-hidden px-4 py-6 sm:px-6 sm:py-8">
       {isLoading && !result ? (
         <div className="space-y-5">
           <div className="h-56 animate-pulse rounded-[28px] border border-[#E3E3E3] bg-white p-8" />
@@ -275,7 +286,6 @@ export function HomeView({
         </section>
       ) : result ? (
         <div className="space-y-5">
-          {/* High-AQI Emergency Banner for Sensitive Profiles */}
           {showEmergencyBanner && (
             <div
               role="alert"
@@ -297,9 +307,7 @@ export function HomeView({
                   type="button"
                   onClick={() => {
                     setEmergencyTriggerCount((c) => c + 1);
-                    document
-                      .getElementById('section-hospitals')
-                      ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    onSelectTab('hospitals');
                   }}
                   className="whitespace-nowrap rounded-full bg-[#B3261E] px-4 py-1.5 text-xs font-medium text-white hover:bg-[#8C1D18] cursor-pointer"
                 >
@@ -317,68 +325,145 @@ export function HomeView({
             </div>
           )}
 
-          {/* 1. Hero Live AQI Card + Quick Actions + Environmental Bar */}
-          <AqiHeroCard
-            data={result.data}
-            sourceMode={heroSourceMode}
-            profile={profile}
-            aqiStandard={aqiStandard}
-            onChangeAqiStandard={setAqiStandard}
-            isRefreshing={isRefreshing}
-            onRefresh={() => void loadAqi(true)}
-          />
+          {/* Animated Slide Container */}
+          <div key={activeTab} className={`space-y-5 ${slideAnimClass}`}>
+            {activeTab === 'overview' && (
+              <>
+                <AqiHeroCard
+                  data={result.data}
+                  sourceMode={heroSourceMode}
+                  profile={profile}
+                  aqiStandard={aqiStandard}
+                  onChangeAqiStandard={setAqiStandard}
+                  isRefreshing={isRefreshing}
+                  onRefresh={() => void loadAqi(true)}
+                />
 
-          <AtmosphereMetrics
-            iaqi={result.data.iaqi}
-            openMeteoWind={openMeteo?.currentWindSpeed}
-            openMeteoUv={openMeteo?.currentUvIndex}
-          />
+                <AtmosphereMetrics
+                  iaqi={result.data.iaqi}
+                  openMeteoWind={openMeteo?.currentWindSpeed}
+                  openMeteoUv={openMeteo?.currentUvIndex}
+                />
 
-          {/* 2. AI Health Suggestions Card */}
-          <AiAdvisoryCard
-            cached={aiAdvisory}
-            isLoading={isAiLoading}
-            error={aiError}
-            firstName={firstName}
-            onRegenerate={() =>
-              void runAiSync(
-                profile,
-                result.data,
-                aqiStandard,
-                openMeteo?.bestWindow ?? null,
-                true
-              )
-            }
-          />
+                <AiAdvisoryCard
+                  cached={aiAdvisory}
+                  isLoading={isAiLoading}
+                  error={aiError}
+                  firstName={firstName}
+                  onRegenerate={() =>
+                    void runAiSync(
+                      profile,
+                      result.data,
+                      aqiStandard,
+                      openMeteo?.bestWindow ?? null,
+                      true
+                    )
+                  }
+                />
 
-          {/* 3. Ask Urban Air (Chat) */}
-          <AiChatCard
-            aqiData={result.data}
-            profile={profile}
-            aqiStandard={aqiStandard}
-            bestWindow={openMeteo?.bestWindow ?? null}
-            nearestHospital={nearestHospital}
-          />
+                {/* Slide Quick-Jump Cards */}
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                  <button
+                    type="button"
+                    onClick={() => onSelectTab('assistant')}
+                    className="group flex items-center justify-between rounded-2xl border border-[#E3E3E3] bg-white p-4 text-left transition-colors hover:border-[#0B57D0] hover:bg-[#F8FAFD] cursor-pointer"
+                  >
+                    <div className="flex items-center gap-3">
+                      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#D3E3FD] text-[#0B57D0]">
+                        <MessageSquare className="h-4 w-4" />
+                      </div>
+                      <div>
+                        <p className="text-sm font-medium text-[#1F1F1F]">
+                          Ask Urban Air
+                        </p>
+                        <p className="text-xs text-[#444746]">
+                          Chat about travel, food &amp; routine
+                        </p>
+                      </div>
+                    </div>
+                    <ArrowRight className="h-4 w-4 text-[#444746] transition-transform group-hover:translate-x-0.5 group-hover:text-[#0B57D0]" />
+                  </button>
 
-          {/* 4. Pollutant Breakdown */}
-          <PollutantBreakdown
-            iaqi={result.data.iaqi}
-            dominantPollutant={result.data.dominentpol}
-          />
+                  <button
+                    type="button"
+                    onClick={() => onSelectTab('forecast')}
+                    className="group flex items-center justify-between rounded-2xl border border-[#E3E3E3] bg-white p-4 text-left transition-colors hover:border-[#0B57D0] hover:bg-[#F8FAFD] cursor-pointer"
+                  >
+                    <div className="flex items-center gap-3">
+                      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#D3E3FD] text-[#0B57D0]">
+                        <Activity className="h-4 w-4" />
+                      </div>
+                      <div>
+                        <p className="text-sm font-medium text-[#1F1F1F]">
+                          Forecast &amp; Pollutants
+                        </p>
+                        <p className="text-xs text-[#444746]">
+                          Hourly trend &amp; WHO safe limits
+                        </p>
+                      </div>
+                    </div>
+                    <ArrowRight className="h-4 w-4 text-[#444746] transition-transform group-hover:translate-x-0.5 group-hover:text-[#0B57D0]" />
+                  </button>
 
-          {/* 5. Today's Hourly Trend & Multi-Day Forecast */}
-          <HourlyTrendCard openMeteo={openMeteo} />
+                  <button
+                    type="button"
+                    onClick={() => onSelectTab('hospitals')}
+                    className="group flex items-center justify-between rounded-2xl border border-[#E3E3E3] bg-white p-4 text-left transition-colors hover:border-[#0B57D0] hover:bg-[#F8FAFD] cursor-pointer"
+                  >
+                    <div className="flex items-center gap-3">
+                      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#FCE8E6] text-[#B3261E]">
+                        <Hospital className="h-4 w-4" />
+                      </div>
+                      <div>
+                        <p className="text-sm font-medium text-[#1F1F1F]">
+                          Nearby Medical Care
+                        </p>
+                        <p className="text-xs text-[#444746]">
+                          Interactive hospital map &amp; routes
+                        </p>
+                      </div>
+                    </div>
+                    <ArrowRight className="h-4 w-4 text-[#444746] transition-transform group-hover:translate-x-0.5 group-hover:text-[#0B57D0]" />
+                  </button>
+                </div>
+              </>
+            )}
 
-          <ForecastSection pm25Forecast={result.data.forecast?.daily?.pm25} />
+            {activeTab === 'assistant' && (
+              <AiChatCard
+                aqiData={result.data}
+                profile={profile}
+                aqiStandard={aqiStandard}
+                bestWindow={openMeteo?.bestWindow ?? null}
+                nearestHospital={nearestHospital}
+              />
+            )}
 
-          {/* 6. Nearby Medical Care Map */}
-          <NearbyHospitalsSection
-            userLat={resolvedLat}
-            userLng={resolvedLng}
-            hasHighRiskCondition={hasHighRiskCondition(profile)}
-            emergencyTriggerCount={emergencyTriggerCount}
-            onNearestHospitalChange={setNearestHospital}
-          />
+            {activeTab === 'forecast' && (
+              <>
+                <HourlyTrendCard openMeteo={openMeteo} />
+
+                <PollutantBreakdown
+                  iaqi={result.data.iaqi}
+                  dominantPollutant={result.data.dominentpol}
+                />
+
+                <ForecastSection
+                  pm25Forecast={result.data.forecast?.daily?.pm25}
+                />
+              </>
+            )}
+
+            {activeTab === 'hospitals' && (
+              <NearbyHospitalsSection
+                userLat={resolvedLat}
+                userLng={resolvedLng}
+                hasHighRiskCondition={hasHighRiskCondition(profile)}
+                emergencyTriggerCount={emergencyTriggerCount}
+                onNearestHospitalChange={setNearestHospital}
+              />
+            )}
+          </div>
 
           {result.data.attributions.length > 0 && (
             <footer className="flex flex-wrap items-center justify-between gap-2 px-1 pt-1 text-xs text-[#444746]">

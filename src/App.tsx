@@ -1,6 +1,6 @@
 import { useCallback, useState } from 'react';
 import { HomeView } from './components/home/HomeView';
-import { Header } from './components/layout/Header';
+import { Header, type AppSectionTab } from './components/layout/Header';
 import { OnboardingFlow } from './components/onboarding/OnboardingFlow';
 import { ProfileModal } from './components/profile/ProfileModal';
 import { Snackbar } from './components/ui/Snackbar';
@@ -11,17 +11,36 @@ import {
 } from './services/profileStorage';
 import type { UserProfile } from './types/profile';
 
+const TAB_ORDER: Record<AppSectionTab, number> = {
+  overview: 0,
+  assistant: 1,
+  forecast: 2,
+  hospitals: 3,
+};
+
 export function App() {
   const [profile, setProfile] = useState<UserProfile | null>(() =>
     profileRepository.getProfile()
   );
   const [isProfileOpen, setIsProfileOpen] = useState(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
-  const [stickySummary, setStickySummary] = useState<{
+  const [activeTab, setActiveTab] = useState<AppSectionTab>('overview');
+  const [slideDirection, setSlideDirection] = useState<'left' | 'right'>('right');
+  const [headerSummary, setHeaderSummary] = useState<{
     city: string;
     aqi: number | '-';
-    visible: boolean;
-  }>({ city: '', aqi: '-', visible: false });
+  }>({ city: '', aqi: '-' });
+
+  const handleSelectTab = useCallback(
+    (nextTab: AppSectionTab) => {
+      if (nextTab === activeTab) return;
+      setSlideDirection(
+        TAB_ORDER[nextTab] >= TAB_ORDER[activeTab] ? 'right' : 'left'
+      );
+      setActiveTab(nextTab);
+    },
+    [activeTab]
+  );
 
   const handleOnboardingComplete = (savedProfile: UserProfile) => {
     setProfile(savedProfile);
@@ -135,18 +154,21 @@ export function App() {
       <Header
         fullName={profile.fullName}
         onOpenProfile={() => setIsProfileOpen(true)}
-        stickyCity={stickySummary.city}
-        stickyAqi={stickySummary.aqi}
-        showStickyPill={stickySummary.visible}
-        activeCityLabel={profile.location.city || stickySummary.city}
+        activeTab={activeTab}
+        onSelectTab={handleSelectTab}
+        activeCityLabel={profile.location.city || headerSummary.city}
+        activeAqi={headerSummary.aqi}
         onSelectCityLocation={handleSelectCityLocation}
         onUseGpsLocation={() => void handleUseGpsLocation()}
       />
 
       <HomeView
         profile={profile}
+        activeTab={activeTab}
+        slideDirection={slideDirection}
+        onSelectTab={handleSelectTab}
         onResolvedLocationMeta={handleResolvedLocationMeta}
-        onStickySummaryChange={setStickySummary}
+        onHeaderSummaryChange={setHeaderSummary}
       />
 
       <ProfileModal

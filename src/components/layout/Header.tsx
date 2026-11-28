@@ -1,35 +1,50 @@
 import { useEffect, useRef, useState } from 'react';
-import { ChevronDown, LocateFixed, MapPin, Search } from 'lucide-react';
+import {
+  Activity,
+  ChevronDown,
+  Hospital,
+  LayoutDashboard,
+  LocateFixed,
+  MapPin,
+  MessageSquare,
+  Search,
+} from 'lucide-react';
 import {
   searchLocationAutocomplete,
   type AutocompleteLocation,
 } from '../../services/geoapifyService';
 
+export type AppSectionTab = 'overview' | 'assistant' | 'forecast' | 'hospitals';
+
 interface HeaderProps {
   fullName: string;
   onOpenProfile: () => void;
-  stickyCity?: string | null;
-  stickyAqi?: number | '-' | null;
-  showStickyPill?: boolean;
+  activeTab: AppSectionTab;
+  onSelectTab: (tab: AppSectionTab) => void;
   activeCityLabel?: string | null;
+  activeAqi?: number | '-' | null;
   onSelectCityLocation?: (loc: AutocompleteLocation) => void;
   onUseGpsLocation?: () => void;
 }
 
-const NAV_LINKS = [
-  { id: 'section-overview', label: 'Overview' },
-  { id: 'section-assistant', label: 'Assistant' },
-  { id: 'section-forecast', label: 'Forecast' },
-  { id: 'section-hospitals', label: 'Hospitals' },
-] as const;
+const NAV_TABS: ReadonlyArray<{
+  id: AppSectionTab;
+  label: string;
+  Icon: typeof LayoutDashboard;
+}> = [
+  { id: 'overview', label: 'Overview', Icon: LayoutDashboard },
+  { id: 'assistant', label: 'Assistant', Icon: MessageSquare },
+  { id: 'forecast', label: 'Forecast', Icon: Activity },
+  { id: 'hospitals', label: 'Hospitals', Icon: Hospital },
+];
 
 export function Header({
   fullName,
   onOpenProfile,
-  stickyCity,
-  stickyAqi,
-  showStickyPill = false,
+  activeTab,
+  onSelectTab,
   activeCityLabel,
+  activeAqi,
   onSelectCityLocation,
   onUseGpsLocation,
 }: HeaderProps) {
@@ -72,48 +87,57 @@ export function Header({
     };
   }, [query, switcherOpen]);
 
-  const scrollToSection = (sectionId: string) => {
-    const el = document.getElementById(sectionId);
-    if (el) {
-      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
-  };
-
   return (
     <header className="sticky top-0 z-30 border-b border-[#E3E3E3] bg-white/95 backdrop-blur-xs">
       <div className="mx-auto flex h-16 max-w-5xl items-center justify-between gap-3 px-4 sm:px-6">
-        {/* Left: Wordmark + Sticky Summary Pill */}
+        {/* Left: Wordmark + Compact AQI Badge when not on Overview */}
         <div className="flex items-center gap-3">
-          <span className="text-xl font-medium tracking-[-0.02em] text-[#1F1F1F]">
+          <button
+            type="button"
+            onClick={() => onSelectTab('overview')}
+            className="text-xl font-medium tracking-[-0.02em] text-[#1F1F1F] cursor-pointer"
+          >
             Urban <span className="font-semibold text-[#0B57D0]">Air</span>
-          </span>
+          </button>
 
-          {showStickyPill && stickyCity && stickyAqi !== undefined && stickyAqi !== null && (
-            <span className="animate-reveal hidden shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-[#E3E3E3] bg-[#F0F4F9] px-3 py-1 text-xs font-medium text-[#1F1F1F] sm:inline-flex">
-              <span className="max-w-[140px] truncate">{stickyCity}</span>
-              <span className="text-[#444746]">·</span>
-              <span className="whitespace-nowrap font-semibold text-[#0B57D0]">
-                {stickyAqi} AQI
+          {activeTab !== 'overview' &&
+            activeCityLabel &&
+            activeAqi !== undefined &&
+            activeAqi !== null && (
+              <span className="animate-reveal hidden shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-[#E3E3E3] bg-[#F0F4F9] px-3 py-1 text-xs font-medium text-[#1F1F1F] sm:inline-flex">
+                <span className="max-w-[130px] truncate">{activeCityLabel}</span>
+                <span className="text-[#444746]">·</span>
+                <span className="whitespace-nowrap font-semibold text-[#0B57D0]">
+                  {activeAqi} AQI
+                </span>
               </span>
-            </span>
-          )}
+            )}
         </div>
 
-        {/* Center: Jump Navigation (Desktop) */}
+        {/* Center: Slide Navigation (Desktop) */}
         <nav
           aria-label="Page sections"
           className="hidden items-center gap-1 md:flex"
         >
-          {NAV_LINKS.map((link) => (
-            <button
-              key={link.id}
-              type="button"
-              onClick={() => scrollToSection(link.id)}
-              className="rounded-full px-3 py-1.5 text-xs font-medium text-[#444746] transition-colors hover:bg-[#F0F4F9] hover:text-[#1F1F1F] cursor-pointer"
-            >
-              {link.label}
-            </button>
-          ))}
+          {NAV_TABS.map(({ id, label, Icon }) => {
+            const active = activeTab === id;
+            return (
+              <button
+                key={id}
+                type="button"
+                onClick={() => onSelectTab(id)}
+                className={[
+                  'inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium transition-all duration-150 cursor-pointer',
+                  active
+                    ? 'bg-[#D3E3FD] text-[#041E49]'
+                    : 'text-[#444746] hover:bg-[#F0F4F9] hover:text-[#1F1F1F]',
+                ].join(' ')}
+              >
+                <Icon className="h-3.5 w-3.5" />
+                {label}
+              </button>
+            );
+          })}
         </nav>
 
         {/* Right: Location Switcher + Greeting + Profile Avatar */}
@@ -200,6 +224,32 @@ export function Header({
           </button>
         </div>
       </div>
+
+      {/* Mobile Slide Bar */}
+      <nav
+        aria-label="Mobile sections"
+        className="flex items-center justify-around border-t border-[#E3E3E3] bg-white px-2 py-1.5 md:hidden"
+      >
+        {NAV_TABS.map(({ id, label, Icon }) => {
+          const active = activeTab === id;
+          return (
+            <button
+              key={id}
+              type="button"
+              onClick={() => onSelectTab(id)}
+              className={[
+                'inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer',
+                active
+                  ? 'bg-[#D3E3FD] text-[#041E49]'
+                  : 'text-[#444746] hover:bg-[#F0F4F9]',
+              ].join(' ')}
+            >
+              <Icon className="h-3.5 w-3.5" />
+              <span>{label}</span>
+            </button>
+          );
+        })}
+      </nav>
     </header>
   );
 }

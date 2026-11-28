@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react';
-import { MessageSquare, RotateCcw, Send, Trash2 } from 'lucide-react';
+import { ArrowUp, RotateCcw, Sparkles, Trash2 } from 'lucide-react';
 import { NONE_HEALTH_OPTION } from '../../constants/onboardingOptions';
 import {
   clearStoredChatHistory,
@@ -128,6 +128,7 @@ export function AiChatCard({
   } | null>(null);
   const scrollContainerRef = useRef<HTMLDivElement | null>(null);
 
+  const firstName = profile.fullName.trim().split(/\s+/)[0] || profile.fullName;
   const quickPrompts = useMemo(() => buildDynamicQuickPrompts(profile), [profile]);
 
   useEffect(() => {
@@ -220,13 +221,21 @@ export function AiChatCard({
   return (
     <section
       id="section-assistant"
-      className="scroll-mt-24 rounded-3xl border border-[#E3E3E3] bg-white p-6"
+      className="relative flex min-h-[540px] flex-col justify-between overflow-hidden rounded-[28px] border border-[#E3E3E3] bg-white p-6 sm:p-8"
     >
+      {/* Subtle Gemini-inspired ambient aura while thinking */}
+      {isSending && (
+        <div
+          aria-hidden="true"
+          className="ua-gemini-aura pointer-events-none absolute inset-0 z-0"
+        />
+      )}
+
       {/* Header */}
-      <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+      <div className="relative z-10 flex flex-col justify-between gap-3 border-b border-[#E3E3E3] pb-4 sm:flex-row sm:items-center">
         <div className="flex items-center gap-3">
           <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#D3E3FD] text-[#0B57D0]">
-            <MessageSquare className="h-4 w-4" />
+            <Sparkles className="h-4 w-4" />
           </div>
           <div>
             <div className="flex flex-wrap items-center gap-2">
@@ -238,7 +247,7 @@ export function AiChatCard({
               </span>
             </div>
             <p className="text-xs text-[#444746]">
-              Ask about your work, routine, travel, or food based on today&apos;s air quality
+              Personalized for {firstName} · Live AQI {aqiData.aqi}
             </p>
           </div>
         </div>
@@ -256,96 +265,113 @@ export function AiChatCard({
         )}
       </div>
 
-      {/* Quick Prompts or Message Thread */}
-      {messages.length === 0 ? (
-        <div className="mt-5 flex flex-wrap gap-2">
-          {quickPrompts.map((prompt) => (
-            <button
-              key={prompt}
-              type="button"
-              onClick={() => void sendQuestion(prompt)}
-              className="rounded-full border border-[#E3E3E3] bg-[#F8FAFD] px-3.5 py-2 text-left text-xs font-medium text-[#1F1F1F] transition-colors hover:border-[#0B57D0] hover:bg-[#D3E3FD] hover:text-[#041E49] cursor-pointer"
-            >
-              {prompt}
-            </button>
-          ))}
-        </div>
-      ) : (
-        <div
-          ref={scrollContainerRef}
-          className="mt-5 max-h-[420px] space-y-3 overflow-y-auto pr-1"
-        >
-          {messages.map((msg) => {
-            const isUser = msg.role === 'user';
-            return (
-              <div
-                key={msg.id}
-                className={`flex ${isUser ? 'justify-end' : 'justify-start'}`}
-              >
-                <div
-                  className={[
-                    'max-w-[85%] rounded-2xl px-4 py-3',
-                    isUser
-                      ? 'bg-[#D3E3FD] text-sm leading-relaxed text-[#041E49]'
-                      : 'border border-[#E3E3E3] bg-[#F0F4F9] text-[#1F1F1F]',
-                  ].join(' ')}
+      {/* Chat Body */}
+      <div
+        ref={scrollContainerRef}
+        className="relative z-10 my-5 flex-1 space-y-4 overflow-y-auto pr-1 max-h-[380px]"
+      >
+        {messages.length === 0 ? (
+          <div className="flex h-full flex-col justify-center py-6">
+            <p className="text-xl font-medium tracking-[-0.01em] text-[#1F1F1F]">
+              Hi {firstName}, how can I help today?
+            </p>
+            <p className="mt-1 text-sm text-[#444746]">
+              Ask about commuting, outdoor plans, daily work, or food based on today&apos;s air quality.
+            </p>
+            <div className="mt-5 flex flex-col gap-2.5">
+              {quickPrompts.map((prompt) => (
+                <button
+                  key={prompt}
+                  type="button"
+                  onClick={() => void sendQuestion(prompt)}
+                  className="flex items-center gap-3 self-start rounded-2xl border border-[#E3E3E3] bg-[#F8FAFD] px-4 py-3 text-left text-sm font-medium text-[#1F1F1F] transition-all duration-150 hover:border-[#0B57D0] hover:bg-[#D3E3FD] hover:text-[#041E49] cursor-pointer"
                 >
-                  {isUser ? (
-                    <span className="whitespace-pre-wrap">{msg.text}</span>
-                  ) : (
-                    <FormattedMarkdown content={msg.text} />
-                  )}
+                  <Sparkles className="h-4 w-4 shrink-0 text-[#0B57D0]" />
+                  <span>{prompt}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+        ) : (
+          <>
+            {messages.map((msg) => {
+              const isUser = msg.role === 'user';
+              return (
+                <div
+                  key={msg.id}
+                  className={`animate-reveal flex ${
+                    isUser ? 'justify-end' : 'justify-start'
+                  }`}
+                >
+                  <div
+                    className={[
+                      'max-w-[85%] rounded-2xl px-4 py-3',
+                      isUser
+                        ? 'bg-[#D3E3FD] text-sm leading-relaxed text-[#041E49]'
+                        : 'border border-[#E3E3E3] bg-[#F8FAFD] text-[#1F1F1F]',
+                    ].join(' ')}
+                  >
+                    {isUser ? (
+                      <span className="whitespace-pre-wrap">{msg.text}</span>
+                    ) : (
+                      <FormattedMarkdown content={msg.text} />
+                    )}
+                  </div>
+                </div>
+              );
+            })}
+
+            {isSending && (
+              <div className="animate-reveal flex justify-start">
+                <div className="inline-flex items-center gap-1.5 rounded-2xl border border-[#E3E3E3] bg-[#F8FAFD] px-4 py-3">
+                  <span className="ua-dot-1 h-2 w-2 rounded-full bg-[#0B57D0]" />
+                  <span className="ua-dot-2 h-2 w-2 rounded-full bg-[#0B57D0]" />
+                  <span className="ua-dot-3 h-2 w-2 rounded-full bg-[#0B57D0]" />
                 </div>
               </div>
-            );
-          })}
+            )}
 
-          {isSending && (
-            <div className="flex justify-start">
-              <div className="rounded-2xl border border-[#E3E3E3] bg-[#F0F4F9] px-4 py-2.5 text-xs text-[#444746]">
-                Thinking...
+            {failedPrompt && !isSending && (
+              <div className="animate-reveal flex justify-start">
+                <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-[#E3E3E3] bg-[#FCE8E6]/40 px-4 py-2.5 text-xs text-[#B3261E]">
+                  <span>Urban Air Assistant is busy right now.</span>
+                  <button
+                    type="button"
+                    onClick={handleRetry}
+                    className="inline-flex items-center gap-1 rounded-full bg-[#0B57D0] px-3 py-1 text-xs font-medium text-white transition-colors hover:bg-[#0842A0] cursor-pointer"
+                  >
+                    <RotateCcw className="h-3 w-3" />
+                    Retry
+                  </button>
+                </div>
               </div>
-            </div>
-          )}
+            )}
+          </>
+        )}
+      </div>
 
-          {failedPrompt && !isSending && (
-            <div className="flex justify-start">
-              <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-[#E3E3E3] bg-[#FCE8E6]/40 px-4 py-2.5 text-xs text-[#B3261E]">
-                <span>Urban Air Assistant is busy right now.</span>
-                <button
-                  type="button"
-                  onClick={handleRetry}
-                  className="inline-flex items-center gap-1 rounded-full bg-[#0B57D0] px-3 py-1 text-xs font-medium text-white transition-colors hover:bg-[#0842A0] cursor-pointer"
-                >
-                  <RotateCcw className="h-3 w-3" />
-                  Retry
-                </button>
-              </div>
-            </div>
-          )}
-        </div>
-      )}
-
-      {/* Input Bar */}
-      <form onSubmit={handleSubmit} className="mt-5 flex items-center gap-2.5">
+      {/* Floating Pill Composer */}
+      <form
+        onSubmit={handleSubmit}
+        className="relative z-10 flex items-center gap-2 rounded-full border border-[#E3E3E3] bg-[#F8FAFD] p-1.5 transition-colors focus-within:border-[#0B57D0] focus-within:bg-white"
+      >
         <input
           type="text"
           value={input}
           onChange={(e) => setInput(e.target.value)}
-          placeholder="Ask about air quality, travel, work, routine, or food..."
+          placeholder="Ask Urban Air about travel, work, routine, or food..."
           aria-label="Ask Urban Air"
           disabled={isSending}
-          className="flex-1 rounded-full border border-[#747775] bg-white px-4 py-2.5 text-sm text-[#1F1F1F] placeholder:text-[#747775] focus:border-[#0B57D0] focus:outline-none focus:ring-2 focus:ring-[#0B57D0] disabled:bg-[#F8FAFD]"
+          className="flex-1 bg-transparent px-4 py-2 text-sm text-[#1F1F1F] placeholder:text-[#747775] focus:outline-none"
         />
-        <Button
+        <button
           type="submit"
-          variant="primary"
           disabled={!input.trim() || isSending}
-          className="px-5 py-2.5"
+          aria-label="Send message"
+          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#0B57D0] text-white transition-colors hover:bg-[#0842A0] disabled:bg-[#E3E3E3] disabled:text-[#8E918F] cursor-pointer disabled:cursor-not-allowed"
         >
-          <Send className="h-4 w-4" />
-          <span className="hidden sm:inline">Ask</span>
-        </Button>
+          <ArrowUp className="h-4 w-4" />
+        </button>
       </form>
     </section>
   );
