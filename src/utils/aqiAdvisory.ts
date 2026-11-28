@@ -401,3 +401,53 @@ export function formatStationTimestamp(isoString: string, fallbackStr: string): 
     isDelayed: diffMs > 2 * 60 * 60 * 1000,
   };
 }
+
+/**
+ * Converts a US EPA PM2.5 AQI value to approximate India NAQI (CPCB) value
+ * via µg/m³ concentration breakpoints.
+ */
+export function convertUsAqiToIndiaNaqi(usAqi: number): number {
+  if (!Number.isFinite(usAqi) || usAqi <= 0) return 0;
+
+  let pm25Ug = 0;
+  if (usAqi <= 50) {
+    pm25Ug = (usAqi / 50) * 12.0;
+  } else if (usAqi <= 100) {
+    pm25Ug = ((usAqi - 51) / 49) * (35.4 - 12.1) + 12.1;
+  } else if (usAqi <= 150) {
+    pm25Ug = ((usAqi - 101) / 49) * (55.4 - 35.5) + 35.5;
+  } else if (usAqi <= 200) {
+    pm25Ug = ((usAqi - 151) / 49) * (150.4 - 55.5) + 55.5;
+  } else if (usAqi <= 300) {
+    pm25Ug = ((usAqi - 201) / 99) * (250.4 - 150.5) + 150.5;
+  } else {
+    pm25Ug = ((usAqi - 301) / 199) * (500.4 - 250.5) + 250.5;
+  }
+
+  let naqi = 0;
+  if (pm25Ug <= 30) {
+    naqi = (pm25Ug / 30) * 50;
+  } else if (pm25Ug <= 60) {
+    naqi = ((pm25Ug - 30) / 30) * 50 + 50;
+  } else if (pm25Ug <= 90) {
+    naqi = ((pm25Ug - 60) / 30) * 100 + 100;
+  } else if (pm25Ug <= 120) {
+    naqi = ((pm25Ug - 90) / 30) * 100 + 200;
+  } else if (pm25Ug <= 250) {
+    naqi = ((pm25Ug - 120) / 130) * 100 + 300;
+  } else {
+    naqi = ((pm25Ug - 250) / 250) * 100 + 400;
+  }
+
+  return Math.round(naqi);
+}
+
+export function getDisplayAqi(
+  rawUsAqi: number | '-',
+  standard: AqiStandard
+): number | '-' {
+  if (rawUsAqi === '-' || Number.isNaN(rawUsAqi)) return '-';
+  return standard === 'india_naqi'
+    ? convertUsAqiToIndiaNaqi(rawUsAqi)
+    : rawUsAqi;
+}

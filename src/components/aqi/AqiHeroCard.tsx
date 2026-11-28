@@ -13,6 +13,7 @@ import {
   formatStationTimestamp,
   getAqiCategory,
   getDeterministicQuickActions,
+  getDisplayAqi,
 } from '../../utils/aqiAdvisory';
 import { Button } from '../ui/Button';
 
@@ -35,11 +36,12 @@ export function AqiHeroCard({
   isRefreshing,
   onRefresh,
 }: AqiHeroCardProps) {
-  const category = getAqiCategory(data.aqi, aqiStandard);
+  const displayAqi = getDisplayAqi(data.aqi, aqiStandard);
+  const category = getAqiCategory(displayAqi, aqiStandard);
   const quickActions = getDeterministicQuickActions(data.aqi, profile);
   const timestamp = formatStationTimestamp(data.time.iso, data.time.s);
 
-  const numericAqi = typeof data.aqi === 'number' ? data.aqi : 0;
+  const numericAqi = typeof displayAqi === 'number' ? displayAqi : 0;
   const maxScale = aqiStandard === 'india_naqi' ? 400 : 300;
   const markerPercent = Math.min(Math.max((numericAqi / maxScale) * 100, 2), 98);
 
@@ -82,12 +84,12 @@ export function AqiHeroCard({
           </h1>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 self-start">
+        <div className="flex shrink-0 flex-nowrap items-center gap-2 self-start">
           {/* Segmented Toggle: US EPA AQI | India NAQI */}
           <div
             role="group"
             aria-label="AQI Scale Standard"
-            className="inline-flex rounded-full border border-[#E3E3E3] bg-[#F0F4F9] p-0.5"
+            className="inline-flex shrink-0 rounded-full border border-[#E3E3E3] bg-[#F0F4F9] p-0.5"
           >
             {(
               [
@@ -102,7 +104,7 @@ export function AqiHeroCard({
                   type="button"
                   onClick={() => onChangeAqiStandard(opt.value)}
                   className={[
-                    'rounded-full px-3 py-1 text-xs font-medium transition-colors cursor-pointer',
+                    'whitespace-nowrap rounded-full px-3 py-1 text-xs font-medium transition-colors cursor-pointer',
                     active
                       ? 'bg-[#FFFFFF] text-[#0B57D0] border border-[#E3E3E3]'
                       : 'text-[#444746] hover:text-[#1F1F1F]',
@@ -118,7 +120,7 @@ export function AqiHeroCard({
             variant="outlined"
             onClick={onRefresh}
             disabled={isRefreshing}
-            className="px-4 py-1.5 text-xs"
+            className="shrink-0 whitespace-nowrap px-4 py-1.5 text-xs"
           >
             <RefreshCw
               className={`h-3.5 w-3.5 ${isRefreshing ? 'animate-spin' : ''}`}
@@ -136,7 +138,7 @@ export function AqiHeroCard({
               {aqiStandard === 'india_naqi' ? 'India NAQI' : 'US EPA AQI'}
             </span>
             <span className="mt-1 text-5xl font-semibold tracking-tight text-[#1F1F1F] sm:text-6xl">
-              {data.aqi}
+              {displayAqi}
             </span>
           </div>
 

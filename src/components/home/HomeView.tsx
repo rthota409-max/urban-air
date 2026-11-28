@@ -15,7 +15,7 @@ import type {
 } from '../../types/aqi';
 import type { MedicalFacility } from '../../types/hospital';
 import type { UserProfile } from '../../types/profile';
-import { hasHighRiskCondition } from '../../utils/aqiAdvisory';
+import { getDisplayAqi, hasHighRiskCondition } from '../../utils/aqiAdvisory';
 import { AiAdvisoryCard } from '../aqi/AiAdvisoryCard';
 import { AiChatCard } from '../aqi/AiChatCard';
 import { AqiHeroCard } from '../aqi/AqiHeroCard';
@@ -216,7 +216,7 @@ export function HomeView({
     const handleScroll = () => {
       onStickySummaryChange({
         city: cityShort,
-        aqi: result.data.aqi,
+        aqi: getDisplayAqi(result.data.aqi, aqiStandard),
         visible: window.scrollY > 340,
       });
     };
@@ -224,7 +224,7 @@ export function HomeView({
     handleScroll();
     window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
-  }, [result, onStickySummaryChange]);
+  }, [result, aqiStandard, onStickySummaryChange]);
 
   const showEmergencyBanner =
     !bannerDismissed &&

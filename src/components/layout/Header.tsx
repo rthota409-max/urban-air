@@ -89,10 +89,12 @@ export function Header({
           </span>
 
           {showStickyPill && stickyCity && stickyAqi !== undefined && stickyAqi !== null && (
-            <span className="animate-reveal hidden items-center gap-1.5 rounded-full border border-[#E3E3E3] bg-[#F0F4F9] px-3 py-1 text-xs font-medium text-[#1F1F1F] sm:inline-flex">
+            <span className="animate-reveal hidden shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-[#E3E3E3] bg-[#F0F4F9] px-3 py-1 text-xs font-medium text-[#1F1F1F] sm:inline-flex">
               <span className="max-w-[140px] truncate">{stickyCity}</span>
               <span className="text-[#444746]">·</span>
-              <span className="font-semibold text-[#0B57D0]">{stickyAqi} AQI</span>
+              <span className="whitespace-nowrap font-semibold text-[#0B57D0]">
+                {stickyAqi} AQI
+              </span>
             </span>
           )}
         </div>
