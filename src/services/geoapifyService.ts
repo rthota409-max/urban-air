@@ -45,6 +45,29 @@ interface GeoapifyAutocompleteResponse {
   }>;
 }
 
+export async function reverseGeocodeCity(
+  lat: number,
+  lng: number
+): Promise<string | null> {
+  const apiKey = getGeoapifyApiKey();
+  if (!apiKey) return null;
+  try {
+    const res = await fetch(
+      `https://api.geoapify.com/v1/geocode/reverse?lat=${lat}&lon=${lng}&apiKey=${apiKey}`
+    );
+    if (!res.ok) return null;
+    const json = (await res.json()) as {
+      features?: Array<{
+        properties?: { city?: string; county?: string; state_district?: string };
+      }>;
+    };
+    const props = json.features?.[0]?.properties;
+    return props?.city || props?.state_district || props?.county || null;
+  } catch {
+    return null;
+  }
+}
+
 export async function searchLocationAutocomplete(
   query: string,
   signal?: AbortSignal

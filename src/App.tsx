@@ -5,7 +5,10 @@ import { OnboardingFlow } from './components/onboarding/OnboardingFlow';
 import { ProfileModal } from './components/profile/ProfileModal';
 import { Snackbar } from './components/ui/Snackbar';
 import type { PresetCityOption } from './constants/onboardingOptions';
-import type { AutocompleteLocation } from './services/geoapifyService';
+import {
+  reverseGeocodeCity,
+  type AutocompleteLocation,
+} from './services/geoapifyService';
 import {
   applyTheme,
   captureBrowserLocation,
@@ -181,11 +184,13 @@ export function App() {
     const now = new Date().toISOString();
     const captured = await captureBrowserLocation(profile.location.preference);
     if (captured.status === 'granted' && captured.coordinates) {
+      const { latitude, longitude, accuracy } = captured.coordinates;
+      const detectedCity = await reverseGeocodeCity(latitude, longitude);
       const updated: UserProfile = {
         ...profile,
         location: {
           ...captured,
-          city: '',
+          city: detectedCity ?? '',
           stationName: '',
           sourceMode: 'gps',
           updatedAt: now,
@@ -194,7 +199,20 @@ export function App() {
       };
       profileRepository.saveProfile(updated);
       setProfile(updated);
-      setToastMessage('Switched to live GPS location');
+
+      if (typeof accuracy === 'number' && accuracy > 1000) {
+        const km = Math.max(1, Math.round(accuracy / 1000));
+        setLocationPromptRequest({
+          id: Date.now(),
+          message: `Browser Wi-Fi/IP estimated ${detectedCity || 'this area'} (±${km} km). Type your city if you're elsewhere:`,
+        });
+      } else {
+        setToastMessage(
+          detectedCity
+            ? `Switched to live GPS (${detectedCity})`
+            : 'Switched to live GPS location'
+        );
+      }
     } else {
       setLocationPromptRequest({
         id: Date.now(),
