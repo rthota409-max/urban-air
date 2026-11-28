@@ -16,6 +16,10 @@ export default defineConfig({
       provider: 'v8',
       include: ['src/**/*.{ts,tsx}'],
       exclude: ['src/**/__tests__/**', 'src/test/**'],
+      thresholds: {
+        statements: 55,
+        lines: 55,
+      },
     },
   },
 });

@@ -65,4 +65,15 @@ describe('geoapifyService', () => {
     const city = await reverseGeocodeCity(12.3, 76.6);
     expect(city).toBeNull();
   });
+
+  it('handles zero or missing distance and non-general clinic classification', () => {
+    expect(formatDistance(0)).toBe('0 m');
+    const eyeClinic = makeFacility({
+      id: 'eye-1',
+      name: 'Vision Eye Care Center',
+      type: 'Clinic',
+    });
+    expect(isNarrowSpecialtyFacility(eyeClinic)).toBe(true);
+    expect(isGeneralOrEmergencyHospital(eyeClinic)).toBe(false);
+  });
 });

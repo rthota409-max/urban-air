@@ -13,7 +13,10 @@ import {
   computeProfileHash,
   getAqiBucket,
 } from '../geminiAdvisoryService';
-import { callGeminiWithFallback } from '../geminiClient';
+import {
+  callGeminiWithFallback,
+  streamGeminiWithFallback,
+} from '../geminiClient';
 import {
   buildDeterministicBriefFallback,
   buildDeterministicImpactBullets,
@@ -155,5 +158,35 @@ describe('AI services (advisory, routine, and geminiClient)', () => {
       contents: [{ role: 'user', parts: [{ text: 'Hi' }] }],
     });
     expect(result).toBe('Proxy OK');
+  });
+
+  it('parses SSE chunks in streamGeminiWithFallback', async () => {
+    const encoder = new TextEncoder();
+    const stream = new ReadableStream({
+      start(controller) {
+        controller.enqueue(
+          encoder.encode(
+            'data: {"text":"Hello "}\n\ndata: {"text":"Mysuru"}\n\n'
+          )
+        );
+        controller.enqueue(encoder.encode('data: [DONE]\n\n'));
+        controller.close();
+      },
+    });
+
+    vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+      new Response(stream, {
+        status: 200,
+        headers: { 'Content-Type': 'text/event-stream' },
+      })
+    );
+
+    const onChunk = vi.fn();
+    const full = await streamGeminiWithFallback(
+      { contents: [{ role: 'user', parts: [{ text: 'Hi' }] }] },
+      onChunk
+    );
+    expect(full).toBe('Hello Mysuru');
+    expect(onChunk).toHaveBeenLastCalledWith('Hello Mysuru');
   });
 });

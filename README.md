@@ -140,7 +140,7 @@ urban-air/
 
 ## Running Tests
 
-Urban Air includes **71 deterministic tests across 16 suites** (Vitest + React Testing Library + `vitest-axe`) covering AQI policy bands, routine impact calculations, WAQI station resolution, Open-Meteo & Geoapify services, `/api/gemini` proxy security/fallback, error boundaries, accessibility, and core UI flows:
+Urban Air includes **78 deterministic tests across 18 suites** (Vitest + React Testing Library + `vitest-axe`) covering AQI policy bands, routine impact calculations, WAQI station resolution, Open-Meteo & Geoapify services, `/api/gemini` proxy security/fallback, error boundaries, accessibility, and core UI flows:
 
 ```bash
 # Run all unit, accessibility & component tests
