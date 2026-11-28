@@ -70,6 +70,7 @@ function computeBestOutdoorWindow(
     startLabel: startPoint.hourLabel,
     endLabel,
     avgAqi: roundedAvg,
+    isHighPollution: roundedAvg >= 151,
     summaryText: `${startPoint.hourLabel} – ${endLabel} (avg ~${roundedAvg} AQI)`,
   };
 }

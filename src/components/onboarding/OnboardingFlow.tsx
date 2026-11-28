@@ -77,6 +77,46 @@ export function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
     setStep((s) => s - 1);
   };
 
+  const handleSkipDemo = () => {
+    if (isFinishing) return;
+    const now = new Date().toISOString();
+    const demoProfile: UserProfile = {
+      id:
+        typeof crypto !== 'undefined' && crypto.randomUUID
+          ? crypto.randomUUID()
+          : `ua-demo-${Date.now()}`,
+      fullName: 'Aarav Mehta',
+      age: 34,
+      profession: 'Daily Commuter / Driver',
+      maritalStatus: 'Married',
+      hasChildren: 'Yes',
+      commuteMode: 'Two-Wheeler',
+      outdoorSports: null,
+      hasAirPurifier: 'No',
+      healthSensitivities: ['Asthma'],
+      location: {
+        preference: 'always',
+        status: 'granted',
+        coordinates: {
+          latitude: 28.6139,
+          longitude: 77.209,
+          capturedAt: now,
+        },
+        city: 'Delhi-NCR',
+        stationName: 'Delhi-NCR (Winter Smog)',
+        updatedAt: now,
+        sourceMode: 'preset',
+        statusNote: 'Preset city: Delhi-NCR (Winter Smog)',
+      },
+      createdAt: now,
+      updatedAt: now,
+    };
+
+    profileRepository.saveProfile(demoProfile);
+    profileRepository.clearDraft();
+    onComplete(demoProfile);
+  };
+
   const handleFinish = async () => {
     if (!canProceed || isFinishing || !draft.profession) {
       return;
@@ -252,9 +292,9 @@ export function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
           </div>
 
           {/* Footer Navigation */}
-          <div className="mt-8 flex items-center justify-between pt-2">
+          <div className="mt-8 flex flex-wrap items-center justify-between gap-3 pt-2">
             <div>
-              {step > 1 && (
+              {step > 1 ? (
                 <Button
                   variant="ghost"
                   onClick={handleBack}
@@ -262,6 +302,14 @@ export function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
                 >
                   Back
                 </Button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={handleSkipDemo}
+                  className="text-xs font-medium text-[#0B57D0] hover:underline cursor-pointer"
+                >
+                  Skip setup &amp; preview Delhi Winter Smog
+                </button>
               )}
             </div>
 

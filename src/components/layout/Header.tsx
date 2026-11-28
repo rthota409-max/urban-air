@@ -12,6 +12,10 @@ import {
   Sun,
 } from 'lucide-react';
 import {
+  PRESET_CITIES,
+  type PresetCityOption,
+} from '../../constants/onboardingOptions';
+import {
   searchLocationAutocomplete,
   type AutocompleteLocation,
 } from '../../services/geoapifyService';
@@ -29,6 +33,7 @@ interface HeaderProps {
   activeCityLabel?: string | null;
   activeAqi?: number | '-' | null;
   onSelectCityLocation?: (loc: AutocompleteLocation) => void;
+  onSelectPresetCity?: (preset: PresetCityOption) => void;
   onUseGpsLocation?: () => void;
 }
 
@@ -53,6 +58,7 @@ export function Header({
   activeCityLabel,
   activeAqi,
   onSelectCityLocation,
+  onSelectPresetCity,
   onUseGpsLocation,
 }: HeaderProps) {
   const firstName = fullName.trim().split(/\s+/)[0] || 'User';
@@ -187,8 +193,33 @@ export function Header({
                       className="mt-2 flex w-full items-center gap-2 rounded-xl px-2.5 py-2 text-left text-xs font-medium text-[#0B57D0] hover:bg-[#F0F4F9] cursor-pointer"
                     >
                       <LocateFixed className="h-3.5 w-3.5" />
-                      Use my current GPS location
+                      My Live Location (GPS)
                     </button>
+                  )}
+
+                  {onSelectPresetCity && results.length === 0 && (
+                    <div className="mt-2 border-t border-[#E3E3E3] pt-2">
+                      <p className="px-2.5 pb-1 text-[10px] font-semibold uppercase tracking-wider text-[#444746]">
+                        Quick Presets
+                      </p>
+                      <ul className="space-y-0.5">
+                        {PRESET_CITIES.map((preset) => (
+                          <li key={preset.id}>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setSwitcherOpen(false);
+                                setQuery('');
+                                onSelectPresetCity(preset);
+                              }}
+                              className="flex w-full items-center justify-between rounded-xl px-2.5 py-1.5 text-left text-xs text-[#1F1F1F] hover:bg-[#F0F4F9] cursor-pointer"
+                            >
+                              <span>{preset.label}</span>
+                            </button>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
                   )}
 
                   {results.length > 0 && (

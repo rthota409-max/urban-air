@@ -190,6 +190,40 @@ interface GeoapifyPlacesResponse {
   features?: GeoapifyPlaceFeature[];
 }
 
+function normalizeFacilityName(name: string): string {
+  return name
+    .toLowerCase()
+    .trim()
+    .replace(/[^\w\s]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function haversineMeters(
+  lat1: number,
+  lon1: number,
+  lat2: number,
+  lon2: number
+): number {
+  const R = 6371000;
+  const toRad = (deg: number) => (deg * Math.PI) / 180;
+  const dLat = toRad(lat2 - lat1);
+  const dLon = toRad(lon2 - lon1);
+  const a =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
+  return 2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
+
+function metadataRichnessScore(f: MedicalFacility): number {
+  let score = 0;
+  if (f.phone) score += 2;
+  if (f.openingHours) score += 2;
+  if (f.address) score += 1;
+  if (f.type === 'Hospital') score += 1;
+  return score;
+}
+
 export async function fetchNearbyMedicalCare(params: {
   lat: number;
   lng: number;
@@ -223,7 +257,6 @@ export async function fetchNearbyMedicalCare(params: {
   const features = Array.isArray(data.features) ? data.features : [];
 
   const seenIds = new Set<string>();
-  const seenNameCoord = new Set<string>();
   const facilities: MedicalFacility[] = [];
 
   for (const feature of features) {
@@ -239,16 +272,12 @@ export async function fetchNearbyMedicalCare(params: {
     const rawName = props.name?.trim();
     if (!rawName) continue;
 
-    const dedupKey = `${rawName.toLowerCase()}|${props.lat.toFixed(4)}|${props.lon.toFixed(4)}`;
-    if (seenNameCoord.has(dedupKey)) continue;
-
     seenIds.add(id);
-    seenNameCoord.add(dedupKey);
 
     const categoriesList = Array.isArray(props.categories) ? props.categories : [];
     const isHospital = categoriesList.includes('healthcare.hospital');
 
-    facilities.push({
+    const candidate: MedicalFacility = {
       id,
       name: rawName || 'Unnamed Medical Center',
       address: props.formatted || props.address_line2 || '',
@@ -259,7 +288,35 @@ export async function fetchNearbyMedicalCare(params: {
       type: isHospital ? 'Hospital' : 'Clinic',
       phone: props.contact?.phone || null,
       openingHours: props.opening_hours || null,
+    };
+
+    const candidateNorm = normalizeFacilityName(candidate.name);
+    const existingIndex = facilities.findIndex((existing) => {
+      if (normalizeFacilityName(existing.name) !== candidateNorm) return false;
+      return (
+        haversineMeters(
+          existing.lat,
+          existing.lng,
+          candidate.lat,
+          candidate.lng
+        ) <= 150
+      );
     });
+
+    if (existingIndex === -1) {
+      facilities.push(candidate);
+    } else {
+      const existing = facilities[existingIndex];
+      const existingScore = metadataRichnessScore(existing);
+      const candidateScore = metadataRichnessScore(candidate);
+      if (
+        candidateScore > existingScore ||
+        (candidateScore === existingScore &&
+          candidate.distanceMeters < existing.distanceMeters)
+      ) {
+        facilities[existingIndex] = candidate;
+      }
+    }
   }
 
   facilities.sort((a, b) => a.distanceMeters - b.distanceMeters);

@@ -71,6 +71,7 @@ export interface BestOutdoorWindow {
   startLabel: string;
   endLabel: string;
   avgAqi: number;
+  isHighPollution: boolean;
   summaryText: string;
 }
 

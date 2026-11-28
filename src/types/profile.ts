@@ -48,7 +48,7 @@ export interface LocationState {
   city?: string;
   stationName?: string;
   updatedAt?: string;
-  sourceMode?: 'gps' | 'manual' | 'ip';
+  sourceMode?: 'gps' | 'manual' | 'ip' | 'preset';
 }
 
 export type ThemeMode = 'light' | 'dark';

@@ -1,8 +1,10 @@
-import type { WaqiForecastDay } from '../../types/aqi';
-import { getAqiCategory } from '../../utils/aqiAdvisory';
+import type { AqiStandard, WaqiForecastDay } from '../../types/aqi';
+import { getAqiCategory, getDisplayAqi } from '../../utils/aqiAdvisory';
 
 interface ForecastSectionProps {
   pm25Forecast?: WaqiForecastDay[];
+  aqiStandard: AqiStandard;
+  todayHourlySummary?: { min: number; avg: number; max: number } | null;
 }
 
 function formatForecastDate(dateStr: string): string {
@@ -17,7 +19,11 @@ function formatForecastDate(dateStr: string): string {
   });
 }
 
-export function ForecastSection({ pm25Forecast }: ForecastSectionProps) {
+export function ForecastSection({
+  pm25Forecast,
+  aqiStandard,
+  todayHourlySummary,
+}: ForecastSectionProps) {
   if (!pm25Forecast || pm25Forecast.length === 0) return null;
 
   const todayStr = new Date().toISOString().slice(0, 10);
@@ -25,20 +31,37 @@ export function ForecastSection({ pm25Forecast }: ForecastSectionProps) {
 
   if (upcoming.length === 0) return null;
 
+  const standardLabel = aqiStandard === 'india_naqi' ? 'India NAQI' : 'US EPA AQI';
+
   return (
     <section className="rounded-3xl border border-[#E3E3E3] bg-white p-6">
       <div className="mb-4">
         <h2 className="text-base font-medium text-[#1F1F1F]">
-          Multi-Day PM2.5 Forecast
+          Multi-Day PM2.5 Forecast ({standardLabel})
         </h2>
         <p className="text-xs text-[#444746]">
-          Projected 24h station average (includes early-morning &amp; night peaks)
+          Projected 24h average aligned to {standardLabel} (Today matches the 24-hour curve above)
         </p>
       </div>
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
         {upcoming.map((day) => {
-          const cat = getAqiCategory(day.avg);
+          const isToday = day.day === todayStr;
+          const avg =
+            isToday && todayHourlySummary
+              ? todayHourlySummary.avg
+              : (getDisplayAqi(day.avg, aqiStandard) as number);
+          const min =
+            isToday && todayHourlySummary
+              ? todayHourlySummary.min
+              : (getDisplayAqi(day.min, aqiStandard) as number);
+          const max =
+            isToday && todayHourlySummary
+              ? todayHourlySummary.max
+              : (getDisplayAqi(day.max, aqiStandard) as number);
+
+          const cat = getAqiCategory(avg, aqiStandard);
+
           return (
             <div
               key={day.day}
@@ -58,12 +81,12 @@ export function ForecastSection({ pm25Forecast }: ForecastSectionProps) {
               <div className="mt-3 flex items-baseline justify-between lg:mt-4">
                 <div>
                   <span className="text-2xl font-semibold text-[#1F1F1F]">
-                    {day.avg}
+                    {avg}
                   </span>
                   <span className="ml-1 text-xs text-[#444746]">avg</span>
                 </div>
                 <span className="text-xs text-[#444746]">
-                  {day.min}–{day.max}
+                  {min}–{max}
                 </span>
               </div>
             </div>

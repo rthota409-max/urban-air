@@ -1,5 +1,9 @@
 import { NONE_HEALTH_OPTION } from '../constants/onboardingOptions';
-import type { AqiStandard } from '../types/aqi';
+import type {
+  AqiStandard,
+  BestOutdoorWindow,
+  OpenMeteoHourlyPoint,
+} from '../types/aqi';
 import type { UserProfile } from '../types/profile';
 
 export interface AqiCategoryMeta {
@@ -498,4 +502,127 @@ export function getScaleMarkerPercent(
     }
   }
   return 50;
+}
+
+export function pm25UgToIndiaNaqi(pm25Ug: number): number {
+  if (!Number.isFinite(pm25Ug) || pm25Ug <= 0) return 0;
+  if (pm25Ug <= 30) return Math.round((pm25Ug / 30) * 50);
+  if (pm25Ug <= 60) return Math.round(((pm25Ug - 30) / 30) * 50 + 50);
+  if (pm25Ug <= 90) return Math.round(((pm25Ug - 60) / 30) * 100 + 100);
+  if (pm25Ug <= 120) return Math.round(((pm25Ug - 90) / 30) * 100 + 200);
+  if (pm25Ug <= 250) return Math.round(((pm25Ug - 120) / 130) * 100 + 300);
+  return Math.round(((pm25Ug - 250) / 250) * 100 + 400);
+}
+
+export function pm25UgToUsAqi(pm25Ug: number): number {
+  if (!Number.isFinite(pm25Ug) || pm25Ug <= 0) return 0;
+  if (pm25Ug <= 12.0) return Math.round((pm25Ug / 12.0) * 50);
+  if (pm25Ug <= 35.4) return Math.round(((pm25Ug - 12.1) / 23.3) * 49 + 51);
+  if (pm25Ug <= 55.4) return Math.round(((pm25Ug - 35.5) / 19.9) * 49 + 101);
+  if (pm25Ug <= 150.4) return Math.round(((pm25Ug - 55.5) / 94.9) * 49 + 151);
+  if (pm25Ug <= 250.4) return Math.round(((pm25Ug - 150.5) / 99.9) * 99 + 201);
+  return Math.round(((pm25Ug - 250.5) / 249.9) * 199 + 301);
+}
+
+export function getHourlyPointAqi(
+  point: OpenMeteoHourlyPoint,
+  standard: AqiStandard
+): number | null {
+  if (standard === 'india_naqi') {
+    if (typeof point.pm25 === 'number') {
+      return pm25UgToIndiaNaqi(point.pm25);
+    }
+    if (typeof point.usAqi === 'number') {
+      return convertUsAqiToIndiaNaqi(point.usAqi);
+    }
+    return null;
+  }
+
+  if (typeof point.usAqi === 'number') return point.usAqi;
+  if (typeof point.pm25 === 'number') return pm25UgToUsAqi(point.pm25);
+  return null;
+}
+
+/**
+ * Scans daytime hours (6 AM - 8 PM) for the lowest 2-3 hour AQI window
+ * normalized to the active AQI standard.
+ */
+export function getBestVentilationWindow(
+  hourlyData: OpenMeteoHourlyPoint[],
+  standard: AqiStandard
+): BestOutdoorWindow | null {
+  if (!hourlyData || hourlyData.length === 0) return null;
+
+  const daytime = hourlyData
+    .filter((p) => p.hour24 >= 6 && p.hour24 <= 20)
+    .map((p) => ({ point: p, val: getHourlyPointAqi(p, standard) }))
+    .filter((item): item is { point: OpenMeteoHourlyPoint; val: number } =>
+      typeof item.val === 'number'
+    );
+
+  const pool =
+    daytime.length >= 3
+      ? daytime
+      : hourlyData
+          .map((p) => ({ point: p, val: getHourlyPointAqi(p, standard) }))
+          .filter((item): item is { point: OpenMeteoHourlyPoint; val: number } =>
+            typeof item.val === 'number'
+          );
+
+  if (pool.length < 2) return null;
+
+  const windowSize = pool.length >= 3 ? 3 : 2;
+  let bestStartIdx = 0;
+  let bestAvg = Number.POSITIVE_INFINITY;
+
+  for (let i = 0; i <= pool.length - windowSize; i++) {
+    let sum = 0;
+    for (let j = 0; j < windowSize; j++) {
+      sum += pool[i + j].val;
+    }
+    const avg = sum / windowSize;
+    if (avg < bestAvg) {
+      bestAvg = avg;
+      bestStartIdx = i;
+    }
+  }
+
+  const startPoint = pool[bestStartIdx].point;
+  const endPoint = pool[bestStartIdx + windowSize - 1].point;
+  const endHour24 = (endPoint.hour24 + 1) % 24;
+  const endPeriod = endHour24 >= 12 ? 'PM' : 'AM';
+  const endHour12 = endHour24 % 12 === 0 ? 12 : endHour24 % 12;
+  const endLabel = `${endHour12} ${endPeriod}`;
+  const roundedAvg = Math.round(bestAvg);
+
+  const highThreshold = standard === 'india_naqi' ? 201 : 151;
+  const isHighPollution = roundedAvg >= highThreshold;
+  const unitLabel = standard === 'india_naqi' ? 'NAQI' : 'AQI';
+
+  const summaryText = isHighPollution
+    ? `Lowest-pollution window: ${startPoint.hourLabel} – ${endLabel} (avg ~${roundedAvg} ${unitLabel} · Keep windows closed & wear N95 outdoors)`
+    : `${startPoint.hourLabel} – ${endLabel} (avg ~${roundedAvg} ${unitLabel})`;
+
+  return {
+    startLabel: startPoint.hourLabel,
+    endLabel,
+    avgAqi: roundedAvg,
+    isHighPollution,
+    summaryText,
+  };
+}
+
+export function getHourlyTodaySummary(
+  hourlyData: OpenMeteoHourlyPoint[],
+  standard: AqiStandard
+): { min: number; avg: number; max: number } | null {
+  const values = hourlyData
+    .map((p) => getHourlyPointAqi(p, standard))
+    .filter((v): v is number => typeof v === 'number');
+
+  if (values.length === 0) return null;
+  const min = Math.min(...values);
+  const max = Math.max(...values);
+  const avg = Math.round(values.reduce((a, b) => a + b, 0) / values.length);
+  return { min, avg, max };
 }

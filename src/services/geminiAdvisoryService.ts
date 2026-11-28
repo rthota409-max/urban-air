@@ -247,3 +247,90 @@ export async function generateAiAdvisory(
 
   return inFlightAdvisoryPromise;
 }
+
+export function buildDeterministicFallbackAdvisory(
+  data: WaqiData,
+  profile: UserProfile,
+  standard: AqiStandard,
+  bestWindow: BestOutdoorWindow | null
+): CachedAiAdvisory {
+  const displayAqi = typeof data.aqi === 'number' ? data.aqi : 50;
+  const category = getAqiCategory(displayAqi, standard);
+  const hasSensitive =
+    profile.healthSensitivities.length > 0 &&
+    !profile.healthSensitivities.includes(NONE_HEALTH_OPTION);
+  const firstName = profile.fullName.trim().split(/\s+/)[0] || profile.fullName;
+
+  let headline = `${firstName}, air quality is ${category.label} (${displayAqi}) for your ${profile.profession.toLowerCase()} routine.`;
+  const recommendations: string[] = [];
+
+  if (displayAqi <= 50) {
+    recommendations.push(
+      `Safe for all outdoor activities and your ${profile.commuteMode ?? profile.profession} schedule today.`
+    );
+    recommendations.push(
+      hasSensitive
+        ? `Even with ${profile.healthSensitivities[0]}, no special air-quality restrictions or mask are needed.`
+        : 'Normal outdoor exercise and natural home ventilation are safe.'
+    );
+    recommendations.push('No mask needed; keep windows open for fresh airflow.');
+  } else if (displayAqi <= 100) {
+    recommendations.push(
+      `Generally safe for your ${profile.profession.toLowerCase()} routine; pace intense outdoor exertion near heavy traffic.`
+    );
+    recommendations.push(
+      hasSensitive
+        ? `With ${profile.healthSensitivities[0]}, keep rescue medication handy and avoid peak-traffic corridors.`
+        : 'Standard outdoor plans are fine; stay hydrated during commutes.'
+    );
+    recommendations.push('No N95 mask needed at this level; ventilate away from busy roads.');
+  } else if (displayAqi <= 150) {
+    recommendations.push(
+      `Reduce prolonged outdoor exertion for your ${profile.profession.toLowerCase()} routine.`
+    );
+    recommendations.push(
+      hasSensitive
+        ? `Because of ${profile.healthSensitivities[0]}, carry rescue medication and limit outdoor time.`
+        : 'Consider shifting strenuous outdoor workouts indoors today.'
+    );
+    recommendations.push(
+      'A well-fitting mask is optional during long commutes; close windows during peak traffic.'
+    );
+  } else {
+    headline = `${firstName}, air quality is ${category.label} (${displayAqi})—limit outdoor exposure today.`;
+    recommendations.push(
+      `Avoid prolonged outdoor activity during your ${profile.profession.toLowerCase()} routine${
+        profile.maritalStatus === 'Married' && profile.hasChildren === 'Yes'
+          ? ' and keep children indoors'
+          : ''
+      }.`
+    );
+    recommendations.push(
+      hasSensitive
+        ? `With ${profile.healthSensitivities[0]}, keep rescue medication accessible and stay indoors.`
+        : 'Keep indoor air clean and avoid outdoor exercise.'
+    );
+    recommendations.push(
+      profile.hasAirPurifier === 'Yes'
+        ? 'Wear a well-fitting N95/KN95 mask outdoors, keep windows closed, and run your air purifier.'
+        : 'Wear a well-fitting N95/KN95 mask outdoors and keep windows closed.'
+    );
+  }
+
+  return {
+    cacheKey: buildAdvisoryCacheKey(profile, displayAqi, standard),
+    aqi: displayAqi,
+    aqiBucket: getAqiBucket(displayAqi),
+    aqiStandard: standard,
+    profileHash: computeProfileHash(profile),
+    city: data.city.name,
+    generatedAt: new Date().toISOString(),
+    advisory: {
+      headline,
+      recommendations,
+      bestTimeNote: bestWindow
+        ? bestWindow.summaryText
+        : 'Monitor local AQI before extended outdoor activity.',
+    },
+  };
+}

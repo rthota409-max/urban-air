@@ -24,7 +24,7 @@ import {
   chatRepository,
   createNewChatSession,
   generateChatTitle,
-  sendUrbanAirChatMessage,
+  streamUrbanAirChatMessage,
   type ChatMessage,
   type ChatSession,
 } from '../../services/geminiChatService';
@@ -169,6 +169,7 @@ export function AiChatCard({
 
   const [input, setInput] = useState('');
   const [isSending, setIsSending] = useState(false);
+  const [streamingText, setStreamingText] = useState('');
   const [failedPrompt, setFailedPrompt] = useState<{
     chatId: string;
     text: string;
@@ -207,7 +208,7 @@ export function AiChatCard({
 
   useEffect(() => {
     feedEndRef.current?.scrollIntoView({ behavior: 'smooth' });
-  }, [activeChat?.messages.length, isSending, failedPrompt]);
+  }, [activeChat?.messages.length, streamingText, isSending, failedPrompt]);
 
   useEffect(() => {
     if (!showProfilePopover) return;
@@ -278,18 +279,24 @@ export function AiChatCard({
     promptText: string
   ) => {
     setFailedPrompt(null);
+    setStreamingText('');
     setIsSending(true);
 
     try {
-      const replyText = await sendUrbanAirChatMessage(
+      const replyText = await streamUrbanAirChatMessage(
         historyForRequest,
         promptText,
         aqiData,
         profile,
         aqiStandard,
         bestWindow,
-        nearestHospital
+        nearestHospital,
+        (partial) => setStreamingText(partial)
       );
+
+      if (!replyText.trim()) {
+        throw new Error('Empty response');
+      }
 
       const modelMsg: ChatMessage = {
         id: `m-${Date.now()}`,
@@ -316,6 +323,7 @@ export function AiChatCard({
         historySnapshot: historyForRequest,
       });
     } finally {
+      setStreamingText('');
       setIsSending(false);
     }
   };
@@ -688,11 +696,17 @@ export function AiChatCard({
                     <div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#D3E3FD] text-[#0B57D0]">
                       <Sparkles className="h-3.5 w-3.5 animate-pulse" />
                     </div>
-                    <div className="inline-flex items-center gap-1.5 py-2">
-                      <span className="ua-dot-1 h-2 w-2 rounded-full bg-[#0B57D0]" />
-                      <span className="ua-dot-2 h-2 w-2 rounded-full bg-[#0B57D0]" />
-                      <span className="ua-dot-3 h-2 w-2 rounded-full bg-[#0B57D0]" />
-                    </div>
+                    {streamingText ? (
+                      <div className="min-w-0 flex-1">
+                        <FormattedMarkdown content={streamingText} />
+                      </div>
+                    ) : (
+                      <div className="inline-flex items-center gap-1.5 py-2">
+                        <span className="ua-dot-1 h-2 w-2 rounded-full bg-[#0B57D0]" />
+                        <span className="ua-dot-2 h-2 w-2 rounded-full bg-[#0B57D0]" />
+                        <span className="ua-dot-3 h-2 w-2 rounded-full bg-[#0B57D0]" />
+                      </div>
+                    )}
                   </div>
                 )}
 

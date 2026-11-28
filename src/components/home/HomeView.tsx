@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Activity,
   AlertCircle,
@@ -9,6 +9,7 @@ import {
   X,
 } from 'lucide-react';
 import {
+  buildDeterministicFallbackAdvisory,
   computeProfileHash,
   generateAiAdvisory,
   getCachedAiAdvisory,
@@ -23,7 +24,12 @@ import type {
 } from '../../types/aqi';
 import type { MedicalFacility } from '../../types/hospital';
 import type { UserProfile } from '../../types/profile';
-import { getDisplayAqi, hasHighRiskCondition } from '../../utils/aqiAdvisory';
+import {
+  getBestVentilationWindow,
+  getDisplayAqi,
+  getHourlyTodaySummary,
+  hasHighRiskCondition,
+} from '../../utils/aqiAdvisory';
 import { AiAdvisoryCard } from '../aqi/AiAdvisoryCard';
 import { AiChatCard } from '../aqi/AiChatCard';
 import { AqiHeroCard } from '../aqi/AqiHeroCard';
@@ -79,7 +85,24 @@ export function HomeView({
   const [bannerDismissed, setBannerDismissed] = useState(false);
 
   const lastSyncedProfileHashRef = useRef<string>(computeProfileHash(profile));
+  const aiRequestIdRef = useRef<number>(0);
   const firstName = profile.fullName.trim().split(/\s+/)[0] || profile.fullName;
+
+  const bestWindow = useMemo(
+    () =>
+      openMeteo
+        ? getBestVentilationWindow(openMeteo.hourly, aqiStandard)
+        : null,
+    [openMeteo, aqiStandard]
+  );
+
+  const todayHourlySummary = useMemo(
+    () =>
+      openMeteo
+        ? getHourlyTodaySummary(openMeteo.hourly, aqiStandard)
+        : null,
+    [openMeteo, aqiStandard]
+  );
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -155,25 +178,29 @@ export function HomeView({
     return () => window.clearInterval(timer);
   }, [profile.location.preference, loadAqi]);
 
-  // Profile-sync & AQI-sync effect for AI Suggestions
+  // Profile-sync & AQI-sync effect for AI Suggestions with monotonic request ID
   const runAiSync = useCallback(
     async (
       targetProfile: UserProfile,
       aqiData: AqiFetchResult['data'],
       standard: AqiStandard,
-      bestWindow: OpenMeteoData['bestWindow'],
+      windowInfo: OpenMeteoData['bestWindow'],
       force = false,
       signal?: AbortSignal
     ) => {
       if (typeof aqiData.aqi !== 'number') return;
 
+      const requestId = ++aiRequestIdRef.current;
+
       const cached = force
         ? null
         : getCachedAiAdvisory(targetProfile, aqiData.aqi, standard);
       if (cached) {
-        setAiAdvisory(cached);
-        setAiError(null);
-        setIsAiLoading(false);
+        if (requestId === aiRequestIdRef.current) {
+          setAiAdvisory(cached);
+          setAiError(null);
+          setIsAiLoading(false);
+        }
         return;
       }
 
@@ -186,19 +213,30 @@ export function HomeView({
           aqiData,
           targetProfile,
           standard,
-          bestWindow,
+          windowInfo,
           signal
         );
-        setAiAdvisory(fresh);
+        if (requestId === aiRequestIdRef.current) {
+          setAiAdvisory(fresh);
+        }
       } catch (err) {
         if ((err as Error).name === 'AbortError') return;
-        setAiError(
-          err instanceof Error
-            ? err.message
-            : 'Urban Air Assistant is busy right now.'
-        );
+        // On timeout or rate-limit, smoothly display deterministic profile-aware summary
+        if (requestId === aiRequestIdRef.current) {
+          setAiAdvisory(
+            buildDeterministicFallbackAdvisory(
+              aqiData,
+              targetProfile,
+              standard,
+              windowInfo
+            )
+          );
+          setAiError(null);
+        }
       } finally {
-        setIsAiLoading(false);
+        if (requestId === aiRequestIdRef.current) {
+          setIsAiLoading(false);
+        }
       }
     },
     []
@@ -217,12 +255,12 @@ export function HomeView({
       profile,
       result.data,
       aqiStandard,
-      openMeteo?.bestWindow ?? null,
+      bestWindow,
       false,
       controller.signal
     );
     return () => controller.abort();
-  }, [profile, result, aqiStandard, openMeteo?.bestWindow, runAiSync]);
+  }, [profile, result, aqiStandard, bestWindow, runAiSync]);
 
   useEffect(() => {
     if (!onHeaderSummaryChange || !result) return;
@@ -247,9 +285,11 @@ export function HomeView({
     profile.location.coordinates?.longitude ?? result?.data.city.geo?.[1];
 
   const heroSourceMode =
-    profile.location.sourceMode === 'manual'
-      ? 'manual'
-      : result?.sourceMode ?? 'ip';
+    profile.location.sourceMode === 'preset'
+      ? 'preset'
+      : profile.location.sourceMode === 'manual'
+        ? 'manual'
+        : result?.sourceMode ?? 'ip';
 
   const slideAnimClass =
     slideDirection === 'right' ? 'animate-slide-right' : 'animate-slide-left';
@@ -362,7 +402,7 @@ export function HomeView({
                       profile,
                       result.data,
                       aqiStandard,
-                      openMeteo?.bestWindow ?? null,
+                      bestWindow,
                       true
                     )
                   }
@@ -441,14 +481,18 @@ export function HomeView({
                 aqiData={result.data}
                 profile={profile}
                 aqiStandard={aqiStandard}
-                bestWindow={openMeteo?.bestWindow ?? null}
+                bestWindow={bestWindow}
                 nearestHospital={nearestHospital}
               />
             )}
 
             {activeTab === 'forecast' && (
               <>
-                <HourlyTrendCard openMeteo={openMeteo} />
+                <HourlyTrendCard
+                  openMeteo={openMeteo}
+                  aqiStandard={aqiStandard}
+                  bestWindow={bestWindow}
+                />
 
                 <PollutantBreakdown
                   iaqi={result.data.iaqi}
@@ -457,6 +501,8 @@ export function HomeView({
 
                 <ForecastSection
                   pm25Forecast={result.data.forecast?.daily?.pm25}
+                  aqiStandard={aqiStandard}
+                  todayHourlySummary={todayHourlySummary}
                 />
               </>
             )}

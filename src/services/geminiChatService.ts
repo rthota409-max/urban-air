@@ -8,7 +8,7 @@ import {
   getDisplayAqi,
   STRICT_AQI_RULES_TEXT,
 } from '../utils/aqiAdvisory';
-import { callGeminiWithFallback } from './geminiClient';
+import { callGeminiWithFallback, streamGeminiWithFallback } from './geminiClient';
 
 const CHATS_STORAGE_KEY = 'urban_air.chat_sessions.v2';
 const ACTIVE_CHAT_ID_KEY = 'urban_air.active_chat_id.v2';
@@ -41,13 +41,29 @@ export interface ChatRepository {
   setActiveChatId(id: string | null): void;
 }
 
+function sanitizeChatSessions(sessions: ChatSession[]): ChatSession[] {
+  return sessions.map((chat) => {
+    // Strip empty assistant messages and trailing orphaned user messages if they had no reply
+    const cleanedMsgs = chat.messages.filter(
+      (m) => !(m.role === 'model' && !m.text.trim())
+    );
+    return {
+      ...chat,
+      messages: cleanedMsgs,
+    };
+  });
+}
+
 class LocalStorageChatRepository implements ChatRepository {
   getChats(): ChatSession[] {
     try {
       const raw = window.localStorage.getItem(CHATS_STORAGE_KEY);
       if (raw) {
         const parsed = JSON.parse(raw) as ChatSession[];
-        return Array.isArray(parsed) ? parsed : [];
+        if (Array.isArray(parsed)) {
+          return sanitizeChatSessions(parsed);
+        }
+        return [];
       }
 
       // Migrate legacy v1 single-thread history if it exists
@@ -220,6 +236,56 @@ RESPONSE STYLE:
 - Start with a clear, direct answer tailored to their profile and current AQI.
 - Keep replies concise and easy to read: 3-5 short sentences or a brief summary with clean bullet points using "- " and **bold** key phrases.
 - Do not use emojis or markdown # headings.`;
+}
+
+export async function streamUrbanAirChatMessage(
+  history: ChatMessage[],
+  userText: string,
+  aqiData: WaqiData,
+  profile: UserProfile,
+  standard: AqiStandard,
+  bestWindow: BestOutdoorWindow | null,
+  nearestHospital: MedicalFacility | null,
+  onChunk: (partialFullText: string) => void,
+  signal?: AbortSignal
+): Promise<string> {
+  const recentHistory = history.slice(-MAX_TURNS_IN_CONTEXT);
+
+  const contents = [
+    ...recentHistory.map((msg) => ({
+      role: msg.role,
+      parts: [{ text: msg.text }],
+    })),
+    {
+      role: 'user',
+      parts: [{ text: userText }],
+    },
+  ];
+
+  return streamGeminiWithFallback(
+    {
+      systemInstruction: {
+        parts: [
+          {
+            text: buildSystemInstruction(
+              aqiData,
+              profile,
+              standard,
+              bestWindow,
+              nearestHospital
+            ),
+          },
+        ],
+      },
+      contents,
+      generationConfig: {
+        temperature: 0.35,
+        maxOutputTokens: 2048,
+      },
+    },
+    onChunk,
+    signal
+  );
 }
 
 export async function sendUrbanAirChatMessage(

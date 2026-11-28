@@ -68,3 +68,42 @@ export const LOCATION_PREFERENCE_OPTIONS: readonly LocationChoiceMeta[] = [
 
 export const AGE_MIN = 5;
 export const AGE_MAX = 120;
+
+export interface PresetCityOption {
+  id: string;
+  label: string;
+  city: string;
+  lat: number;
+  lng: number;
+}
+
+export const PRESET_CITIES: readonly PresetCityOption[] = [
+  {
+    id: 'delhi-ncr',
+    label: 'Delhi-NCR (Winter Smog)',
+    city: 'Delhi-NCR',
+    lat: 28.6139,
+    lng: 77.209,
+  },
+  {
+    id: 'lucknow',
+    label: 'Lucknow',
+    city: 'Lucknow',
+    lat: 26.8467,
+    lng: 80.9462,
+  },
+  {
+    id: 'mumbai',
+    label: 'Mumbai',
+    city: 'Mumbai',
+    lat: 19.076,
+    lng: 72.8777,
+  },
+  {
+    id: 'bengaluru',
+    label: 'Bengaluru',
+    city: 'Bengaluru',
+    lat: 12.9716,
+    lng: 77.5946,
+  },
+] as const;

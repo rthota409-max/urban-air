@@ -25,7 +25,7 @@ import { AirStudyScene } from './AirStudyScene';
 
 interface AqiHeroCardProps {
   data: WaqiData;
-  sourceMode: 'coordinates' | 'ip' | 'manual';
+  sourceMode: 'coordinates' | 'ip' | 'manual' | 'preset';
   profile: UserProfile;
   aqiStandard: AqiStandard;
   onChangeAqiStandard: (standard: AqiStandard) => void;
@@ -97,11 +97,13 @@ export function AqiHeroCard({
             <div className="flex flex-wrap items-center gap-2">
               <span className="inline-flex items-center gap-1.5 rounded-full bg-[#D3E3FD] px-3 py-1 text-xs font-medium text-[#041E49]">
                 <MapPin className="h-3.5 w-3.5 text-[#0B57D0]" />
-                {sourceMode === 'manual'
-                  ? 'Selected City'
-                  : sourceMode === 'coordinates'
-                    ? 'Local Station (GPS)'
-                    : 'Nearest Station'}
+                {sourceMode === 'preset'
+                  ? 'Preset City'
+                  : sourceMode === 'manual'
+                    ? 'Selected City'
+                    : sourceMode === 'coordinates'
+                      ? 'Local Station (GPS)'
+                      : 'Nearest Station'}
               </span>
               <span className="inline-flex items-center gap-1 text-xs text-[#444746]">
                 <Clock className="h-3.5 w-3.5" />

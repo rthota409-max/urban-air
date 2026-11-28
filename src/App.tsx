@@ -4,6 +4,7 @@ import { Header, type AppSectionTab } from './components/layout/Header';
 import { OnboardingFlow } from './components/onboarding/OnboardingFlow';
 import { ProfileModal } from './components/profile/ProfileModal';
 import { Snackbar } from './components/ui/Snackbar';
+import type { PresetCityOption } from './constants/onboardingOptions';
 import type { AutocompleteLocation } from './services/geoapifyService';
 import {
   applyTheme,
@@ -67,12 +68,14 @@ export function App() {
 
   const handleOnboardingComplete = (savedProfile: UserProfile) => {
     setProfile(savedProfile);
+    setActiveTab('overview');
   };
 
   const handleProfileSave = (updatedProfile: UserProfile) => {
     profileRepository.saveProfile(updatedProfile);
     setProfile(updatedProfile);
     setIsProfileOpen(false);
+    setActiveTab('overview');
     setToastMessage('Profile updated');
   };
 
@@ -142,6 +145,32 @@ export function App() {
     setToastMessage(`Location switched to ${loc.city}`);
   };
 
+  const handleSelectPresetCity = (preset: PresetCityOption) => {
+    if (!profile) return;
+    const now = new Date().toISOString();
+    const updated: UserProfile = {
+      ...profile,
+      location: {
+        ...profile.location,
+        status: 'granted',
+        coordinates: {
+          latitude: preset.lat,
+          longitude: preset.lng,
+          capturedAt: now,
+        },
+        city: preset.city,
+        stationName: preset.label,
+        sourceMode: 'preset',
+        updatedAt: now,
+        statusNote: `Preset city: ${preset.label}`,
+      },
+      updatedAt: now,
+    };
+    profileRepository.saveProfile(updated);
+    setProfile(updated);
+    setToastMessage(`Switched to ${preset.label}`);
+  };
+
   const handleUseGpsLocation = async () => {
     if (!profile) return;
     const now = new Date().toISOString();
@@ -186,6 +215,7 @@ export function App() {
         activeCityLabel={profile.location.city || headerSummary.city}
         activeAqi={headerSummary.aqi}
         onSelectCityLocation={handleSelectCityLocation}
+        onSelectPresetCity={handleSelectPresetCity}
         onUseGpsLocation={() => void handleUseGpsLocation()}
       />
 
