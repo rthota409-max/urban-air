@@ -14,6 +14,9 @@ import {
   getAqiCategory,
   getDeterministicQuickActions,
   getDisplayAqi,
+  getScaleMarkerPercent,
+  INDIA_NAQI_SCALE_SEGMENTS,
+  US_EPA_SCALE_SEGMENTS,
 } from '../../utils/aqiAdvisory';
 import { Button } from '../ui/Button';
 
@@ -41,9 +44,12 @@ export function AqiHeroCard({
   const quickActions = getDeterministicQuickActions(data.aqi, profile);
   const timestamp = formatStationTimestamp(data.time.iso, data.time.s);
 
+  const segments =
+    aqiStandard === 'india_naqi'
+      ? INDIA_NAQI_SCALE_SEGMENTS
+      : US_EPA_SCALE_SEGMENTS;
   const numericAqi = typeof displayAqi === 'number' ? displayAqi : 0;
-  const maxScale = aqiStandard === 'india_naqi' ? 400 : 300;
-  const markerPercent = Math.min(Math.max((numericAqi / maxScale) * 100, 2), 98);
+  const markerPercent = getScaleMarkerPercent(numericAqi, segments);
 
   const CategoryIcon =
     category.severityLevel === 'good'
@@ -165,37 +171,26 @@ export function AqiHeroCard({
         {/* Clean Linear AQI Scale */}
         <div className="lg:col-span-6">
           <div className="space-y-2">
-            <div className="flex justify-between text-[11px] font-medium text-[#444746]">
-              {aqiStandard === 'india_naqi' ? (
-                <>
-                  <span>0 Good</span>
-                  <span>50</span>
-                  <span>100</span>
-                  <span>200</span>
-                  <span>300</span>
-                  <span>400+</span>
-                </>
-              ) : (
-                <>
-                  <span>0 Good</span>
-                  <span>50</span>
-                  <span>100</span>
-                  <span>150</span>
-                  <span>200</span>
-                  <span>300+</span>
-                </>
-              )}
+            <div className="grid grid-cols-6 text-center text-[10px] font-medium text-[#444746]">
+              {segments.map((seg) => (
+                <div key={seg.label} className="px-0.5">
+                  <div className="truncate font-semibold text-[#1F1F1F]">
+                    {seg.label}
+                  </div>
+                  <div>{seg.rangeText}</div>
+                </div>
+              ))}
             </div>
             <div className="relative h-2.5 w-full overflow-visible rounded-full bg-[#F0F4F9]">
               <div className="grid h-full w-full grid-cols-6 overflow-hidden rounded-full">
-                <div className="bg-[#1E8E3E]" />
-                <div className="bg-[#F9AB00]" />
-                <div className="bg-[#E37400]" />
-                <div className="bg-[#D93025]" />
-                <div className="bg-[#A50E0E]" />
-                <div className="bg-[#680000]" />
+                {segments.map((seg) => (
+                  <div
+                    key={seg.label}
+                    style={{ backgroundColor: seg.color }}
+                  />
+                ))}
               </div>
-              {typeof data.aqi === 'number' && (
+              {typeof displayAqi === 'number' && (
                 <div
                   aria-hidden="true"
                   className="absolute top-1/2 h-4 w-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white bg-[#1F1F1F]"

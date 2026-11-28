@@ -32,18 +32,29 @@ export function getAqiCategory(
     if (aqi <= 50) {
       return {
         label: 'Good',
-        description: 'Minimal health impact under India NAQI guidelines.',
+        description: 'Minimal health impact under India NAQI (0–50).',
         pillBg: 'bg-[#E6F4EA]',
         pillText: 'text-[#137333]',
-        accentColor: '#1E8E3E',
-        barColor: '#1E8E3E',
+        accentColor: '#137333',
+        barColor: '#137333',
         severityLevel: 'good',
       };
     }
     if (aqi <= 100) {
       return {
         label: 'Satisfactory',
-        description: 'Minor breathing discomfort possible only for sensitive people.',
+        description: 'Minor breathing discomfort possible only for sensitive people (51–100).',
+        pillBg: 'bg-[#E6F4EA]',
+        pillText: 'text-[#1E8E3E]',
+        accentColor: '#34A853',
+        barColor: '#34A853',
+        severityLevel: 'good',
+      };
+    }
+    if (aqi <= 200) {
+      return {
+        label: 'Moderate',
+        description: 'Breathing discomfort for people with asthma, lung, or heart conditions (101–200).',
         pillBg: 'bg-[#FEF7E0]',
         pillText: 'text-[#B06000]',
         accentColor: '#F9AB00',
@@ -51,10 +62,10 @@ export function getAqiCategory(
         severityLevel: 'moderate',
       };
     }
-    if (aqi <= 200) {
+    if (aqi <= 300) {
       return {
-        label: 'Moderate',
-        description: 'Breathing discomfort for people with asthma, lung, or heart conditions.',
+        label: 'Poor',
+        description: 'Breathing discomfort to most people on prolonged exposure (201–300).',
         pillBg: 'bg-[#FEEFE3]',
         pillText: 'text-[#B06000]',
         accentColor: '#E37400',
@@ -62,10 +73,10 @@ export function getAqiCategory(
         severityLevel: 'sensitive',
       };
     }
-    if (aqi <= 300) {
+    if (aqi <= 400) {
       return {
-        label: 'Poor',
-        description: 'Breathing discomfort to most people on prolonged exposure.',
+        label: 'Very Poor',
+        description: 'Respiratory illness risk on prolonged exposure; limit outdoor activity (301–400).',
         pillBg: 'bg-[#FCE8E6]',
         pillText: 'text-[#B3261E]',
         accentColor: '#D93025',
@@ -73,20 +84,9 @@ export function getAqiCategory(
         severityLevel: 'unhealthy',
       };
     }
-    if (aqi <= 400) {
-      return {
-        label: 'Very Poor',
-        description: 'Respiratory illness risk on prolonged exposure; limit outdoor activity.',
-        pillBg: 'bg-[#FCE8E6]',
-        pillText: 'text-[#8C1D18]',
-        accentColor: '#A50E0E',
-        barColor: '#A50E0E',
-        severityLevel: 'severe',
-      };
-    }
     return {
       label: 'Severe',
-      description: 'Affects healthy people and seriously impacts those with existing conditions.',
+      description: 'Affects healthy people and seriously impacts those with existing conditions (401+).',
       pillBg: 'bg-[#F9DEDC]',
       pillText: 'text-[#410E0B]',
       accentColor: '#8C1D18',
@@ -450,4 +450,52 @@ export function getDisplayAqi(
   return standard === 'india_naqi'
     ? convertUsAqiToIndiaNaqi(rawUsAqi)
     : rawUsAqi;
+}
+
+export interface AqiScaleSegment {
+  label: string;
+  rangeText: string;
+  min: number;
+  max: number;
+  color: string;
+}
+
+export const US_EPA_SCALE_SEGMENTS: readonly AqiScaleSegment[] = [
+  { label: 'Good', rangeText: '0–50', min: 0, max: 50, color: '#1E8E3E' },
+  { label: 'Moderate', rangeText: '51–100', min: 50, max: 100, color: '#F9AB00' },
+  { label: 'Sensitive', rangeText: '101–150', min: 100, max: 150, color: '#E37400' },
+  { label: 'Unhealthy', rangeText: '151–200', min: 150, max: 200, color: '#D93025' },
+  { label: 'Very Unhealthy', rangeText: '201–300', min: 200, max: 300, color: '#A50E0E' },
+  { label: 'Hazardous', rangeText: '301+', min: 300, max: 500, color: '#680000' },
+];
+
+export const INDIA_NAQI_SCALE_SEGMENTS: readonly AqiScaleSegment[] = [
+  { label: 'Good', rangeText: '0–50', min: 0, max: 50, color: '#137333' },
+  { label: 'Satisfactory', rangeText: '51–100', min: 50, max: 100, color: '#34A853' },
+  { label: 'Moderate', rangeText: '101–200', min: 100, max: 200, color: '#F9AB00' },
+  { label: 'Poor', rangeText: '201–300', min: 200, max: 300, color: '#E37400' },
+  { label: 'Very Poor', rangeText: '301–400', min: 300, max: 400, color: '#D93025' },
+  { label: 'Severe', rangeText: '401+', min: 400, max: 500, color: '#8C1D18' },
+];
+
+/**
+ * Computes exact marker percentage on an equal-segment 6-band bar
+ * so the indicator always aligns inside its matching category color band.
+ */
+export function getScaleMarkerPercent(
+  value: number,
+  segments: readonly AqiScaleSegment[]
+): number {
+  const segCount = segments.length;
+  const segWidth = 100 / segCount;
+
+  for (let i = 0; i < segCount; i++) {
+    const seg = segments[i];
+    if (value <= seg.max || i === segCount - 1) {
+      const clamped = Math.min(Math.max(value, seg.min), seg.max);
+      const ratio = (clamped - seg.min) / Math.max(seg.max - seg.min, 1);
+      return Math.min(Math.max(i * segWidth + ratio * segWidth, 2), 98);
+    }
+  }
+  return 50;
 }
