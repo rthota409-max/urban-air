@@ -13,6 +13,25 @@
 
 ---
 
+## Chosen Vertical, Approach & Assumptions
+
+### Chosen Vertical
+- **Challenge 06 — Urban Air Quality Assistant:** Designed around families, daily commuters, students, and sensitive-group households (*Asthma, COPD, Heart Conditions, Pregnancy*) navigating urban smog and indoor air pollution.
+
+### Approach & Logic
+1. **Deterministic Safety First (`aqiPolicy.ts`):** All mask, outdoor activity, ventilation window, and inhaler rules are computed deterministically from `(aqi, standard, userProfile, hourlyData)` *before* invoking Gemini. The LLM only phrases and translates these verified policy fields, preventing contradictory or unsafe medical advice.
+2. **Real-Time Impact Separation (`routineImpact.ts`):** Personal exposure swaps (*Exercise Timing, Home Ventilation*) reduce personal inhaled PM2.5 only, while community emission swaps (*Commute, Cooking, Floor Cleaning*) drive neighborhood CO₂, fine PM2.5, and equivalent diesel cars removed.
+3. **Resilient AI Proxy (`/api/gemini.js`):** Keeps `GEMINI_API_KEY` server-side on Vercel and automatically shifts across an 8-model priority fallback chain if a model hits quota or transient errors, degrading gracefully to deterministic templates if offline.
+
+### Assumptions Made
+- **Adult Daily Breathing Volume:** `15 m³/day` for daily inhaled PM2.5 (`µg/day`) calculations.
+- **Unmitigated Indoor Baseline:** `28 µg/m³` indoor PM2.5 spike from unvented cooking and dry sweeping (`jhadu`), reduced proportionally by active indoor swaps and air purifier usage (`0.62×` factor when purifier is active).
+- **Cigarette-Equivalent Baseline:** Berkeley Earth equivalence of `22 µg/m³` over 24 hours ≈ `1 cigarette/day` (`330 µg` inhaled/day) projected over a `90-day` winter season.
+- **Community / RWA Scaling (90 Days):** `125 kg CO₂` & `0.016 kg PM2.5` per family for commute swaps, `65 kg CO₂` & `0.008 kg PM2.5` for cooking swaps, `0.0025 kg PM2.5` for damp mopping, and `~1,150 kg CO₂` per equivalent diesel car removed.
+- **Station & Geolocation Accuracy:** When WAQI coordinate lookup snaps to a distant metro station (`> 25 km` away), the app searches local bounds/keywords for the nearest active station; when browser geolocation returns coarse Wi-Fi/IP accuracy (`> 1 km`), it prompts the user to confirm or type their city.
+
+---
+
 ## Key Features
 
 ### 1. Overview — Live Telemetry & Personalized Health Policy
